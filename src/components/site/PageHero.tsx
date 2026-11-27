@@ -11,12 +11,14 @@ type Props = {
   lead?: ReactNode;
   /** Ilustração da marca (img/ic-*.png). */
   art?: string;
+  /** Texto alternativo da ilustração (vazio = decorativa). */
+  artAlt?: string;
   /** Classe de área (a-arq, a-etn, a-jar) para mudar a cor de fundo. */
   area?: string;
 };
 
 /** Cabeçalho das páginas interiores (.phero), como no protótipo. */
-export function PageHero({ crumb, eyebrow, title, lead, art, area }: Props) {
+export function PageHero({ crumb, eyebrow, title, lead, art, artAlt = "", area }: Props) {
   const t = useTranslations("Site");
   return (
     <section className={`phero${area ? ` ${area}` : ""}`}>
@@ -30,7 +32,7 @@ export function PageHero({ crumb, eyebrow, title, lead, art, area }: Props) {
         <h1>{title}</h1>
         {lead && <p className="lead">{lead}</p>}
       </div>
-      {art && <img alt="" className="art" src={art} />}
+      {art && <img alt={artAlt} className="art" src={art} />}
     </section>
   );
 }

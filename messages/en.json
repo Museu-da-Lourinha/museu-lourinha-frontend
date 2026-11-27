@@ -21,21 +21,6 @@
     "notConfigured": "Search is not configured yet."
   },
   "Pages": {
-    "geal": {
-      "title": "GEAL",
-      "eyebrow": "Research group",
-      "sections": {
-        "historia-fundadores": "History / Founders",
-        "areas-de-atuacao": "Areas of Activity",
-        "estatutos": "Statutes",
-        "orgaos-sociais": "Governing Bodies",
-        "mesa-assembleia-geral": "General Assembly Board",
-        "direccao": "Board of Directors",
-        "conselho-fiscal": "Audit Committee",
-        "conselho-cientifico": "Scientific Council",
-        "colaboracoes": "Collaborations"
-      }
-    },
     "investigacao": {
       "title": "Scientific Research",
       "eyebrow": "Science at the museum",
@@ -1032,6 +1017,149 @@
     "next": {
       "small": "Come and visit us",
       "label": "Visit the museum"
+    }
+  },
+  "GealPage": {
+    "meta": "GEAL",
+    "crumb": "GEAL",
+    "eyebrow": "Research group",
+    "title": "GEAL",
+    "lead": "Lourinhã Ethnology and Archaeology Group.",
+    "logoAlt": "GEAL logo — Lourinhã Ethnology and Archaeology Group",
+    "subnav": {
+      "label": "GEAL",
+      "items": [
+        [
+          "historia-fundadores",
+          "History / Founders"
+        ],
+        [
+          "areas-de-atuacao",
+          "Areas of Activity"
+        ],
+        [
+          "estatutos",
+          "Statutes"
+        ],
+        [
+          "orgaos-sociais",
+          "Governing Bodies"
+        ],
+        [
+          "colaboracoes",
+          "Collaborations"
+        ]
+      ]
+    },
+    "history": {
+      "eyebrow": "01 · History / Founders",
+      "title": "A history of initiative and community",
+      "text": "GEAL was born from the will of a group of friends united by a curiosity for the history, ethnology and archaeology of the Lourinhã region.",
+      "items": [
+        {
+          "y": "1981",
+          "title": "15 December",
+          "text": "As activities grew, along with their impact on the community, it became clear that the association needed to be formalised. On 15 December 1981, GEAL was officially established, later being recognised as an institution of Public Utility.",
+          "imgs": []
+        },
+        {
+          "y": "1984",
+          "title": "Museu da Lourinhã",
+          "text": "A few years later, in 1984, it achieved one of its most significant projects: the creation of Museu da Lourinhã.",
+          "imgs": [
+            [
+              "museuPb",
+              "Old museum building, with the inscription “Museu, futuras instalações”"
+            ]
+          ]
+        },
+        {
+          "y": "1990",
+          "title": "A turning point",
+          "text": "The 1990s marked a turning point. The discovery of significant palaeontological heritage in Lourinhã brought GEAL and the Museum national and international recognition.",
+          "imgs": [
+            [
+              "paimogo94",
+              "Team at the Paimogo egg excavation, Lourinhã, 1994"
+            ],
+            [
+              "paimogo96",
+              "Paimogo egg excavation, Lourinhã, 1996"
+            ]
+          ]
+        },
+        {
+          "y": "Today",
+          "title": "Today and tomorrow",
+          "text": "Today, GEAL has more than 800 members and a strong network of volunteers, maintaining continuous activity in research, education and scientific outreach.",
+          "imgs": [
+            [
+              "hoje",
+              "Museu da Lourinhã team at a current palaeontological excavation"
+            ]
+          ]
+        }
+      ],
+      "foundersTitle": "Founders",
+      "founders": [
+        "Mário João Ribeiro da Silva",
+        "Luís Alberto Fidalgo de Mesquita",
+        "Olímpio José de Almeida Leitão",
+        "Maria Augusta da Silva Roque",
+        "Maria Isabel Dias Madeira Mateus",
+        "Carlos Gentil Horta Tello de Oliveira",
+        "José Carlos Rodrigo Máximo da Costa",
+        "Carlos Manuel Marques dos Santos",
+        "Maria de Lurdes Alves",
+        "Horácio Mateus"
+      ]
+    },
+    "areas": {
+      "eyebrow": "02 · Areas of Activity",
+      "title": "Areas of Activity",
+      "text": "GEAL is a non-profit cultural association that brings together science, history and community.",
+      "aims": [
+        "Value and protect natural and cultural heritage",
+        "Promote scientific research and outreach",
+        "Encourage scientific thinking and curiosity",
+        "Contribute to environmental preservation"
+      ]
+    },
+    "docsSoon": {
+      "eyebrow": "03 · Documents and bodies",
+      "title": "Statutes and Governing Bodies",
+      "soon": "Coming soon",
+      "soonText": "Content coming soon.",
+      "items": [
+        [
+          "Statutes",
+          ""
+        ],
+        [
+          "Governing Bodies",
+          "orgaos-sociais"
+        ],
+        [
+          "General Assembly Board",
+          ""
+        ],
+        [
+          "Board of Directors",
+          ""
+        ],
+        [
+          "Audit Committee",
+          ""
+        ],
+        [
+          "Collaborations",
+          "colaboracoes"
+        ]
+      ]
+    },
+    "next": {
+      "small": "Discover also",
+      "label": "The Museum"
     }
   }
 }

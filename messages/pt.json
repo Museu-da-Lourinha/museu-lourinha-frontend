@@ -21,21 +21,6 @@
     "notConfigured": "A pesquisa ainda não está configurada."
   },
   "Pages": {
-    "geal": {
-      "title": "GEAL",
-      "eyebrow": "Grupo de Estudos",
-      "sections": {
-        "historia-fundadores": "História / Fundadores",
-        "areas-de-atuacao": "Áreas de Atuação",
-        "estatutos": "Estatutos",
-        "orgaos-sociais": "Orgãos Sociais",
-        "mesa-assembleia-geral": "Mesa Assembleia Geral",
-        "direccao": "Direcção",
-        "conselho-fiscal": "Conselho Fiscal",
-        "conselho-cientifico": "Conselho Científico",
-        "colaboracoes": "Colaborações"
-      }
-    },
     "investigacao": {
       "title": "Investigação Científica",
       "eyebrow": "Ciência no museu",
@@ -1095,6 +1080,478 @@
     "next": {
       "small": "Venha conhecer-nos",
       "label": "Visitar o museu"
+    }
+  },
+  "GealPage": {
+    "meta": "GEAL",
+    "crumb": "GEAL",
+    "eyebrow": "Grupo de Estudos",
+    "title": "GEAL",
+    "lead": "Grupo de Etnologia e Arqueologia da Lourinhã.",
+    "logoAlt": "Logo do GEAL — Grupo de Etnologia e Arqueologia da Lourinhã",
+    "subnav": {
+      "label": "GEAL",
+      "items": [
+        [
+          "historia-fundadores",
+          "História / Fundadores"
+        ],
+        [
+          "areas-de-atuacao",
+          "Áreas de Atuação"
+        ],
+        [
+          "estatutos",
+          "Estatutos"
+        ],
+        [
+          "orgaos-sociais",
+          "Órgãos Sociais"
+        ],
+        [
+          "assembleia-geral",
+          "Assembleia Geral"
+        ],
+        [
+          "colaboracoes",
+          "Colaborações"
+        ]
+      ]
+    },
+    "history": {
+      "eyebrow": "01 · História / Fundadores",
+      "title": "Uma história de iniciativa e comunidade",
+      "text": "O GEAL nasceu da vontade de um grupo de amigos unidos pela curiosidade pela história, etnologia e arqueologia da região da Lourinhã.",
+      "items": [
+        {
+          "y": "1979",
+          "title": "Início informal do grupo",
+          "text": "Em 1979, ainda de forma informal, começaram a desenvolver projetos nos seus tempos livres, dando origem a uma verdadeira dinâmica cultural local.",
+          "imgs": [
+            [
+              "gruta",
+              "Grupo do GEAL em exploração espeleológica numa gruta"
+            ]
+          ]
+        },
+        {
+          "y": "1981",
+          "title": "15 de dezembro",
+          "text": "Com o crescimento das atividades e do seu impacto na comunidade, tornou-se evidente a necessidade de formalizar a associação. A 15 de dezembro de 1981, o GEAL é oficialmente constituído, vindo mais tarde a ser reconhecido como instituição de Utilidade Pública.",
+          "imgs": []
+        },
+        {
+          "y": "1984",
+          "title": "O Museu da Lourinhã",
+          "text": "Poucos anos depois, em 1984, concretiza um dos seus projetos mais marcantes: a criação do Museu da Lourinhã.",
+          "imgs": [
+            [
+              "museuPb",
+              "Antigo edifício do museu, com a inscrição “Museu, futuras instalações”"
+            ]
+          ]
+        },
+        {
+          "y": "1990",
+          "title": "Um momento decisivo",
+          "text": "A década de 1990 marcou um ponto de viragem. A descoberta de um importante património paleontológico na Lourinhã projetou o GEAL e o Museu a nível nacional e internacional.",
+          "imgs": [
+            [
+              "paimogo94",
+              "Equipa na escavação dos ovos de Paimogo, Lourinhã, 1994"
+            ],
+            [
+              "paimogo96",
+              "Escavação dos ovos de Paimogo, Lourinhã, 1996"
+            ]
+          ]
+        },
+        {
+          "y": "Hoje",
+          "title": "Hoje e amanhã",
+          "text": "Atualmente, o GEAL conta com mais de 800 associados e uma forte rede de voluntários, mantendo uma atividade contínua nas áreas da investigação, educação e divulgação científica.",
+          "imgs": [
+            [
+              "hoje",
+              "Equipa do Museu da Lourinhã numa escavação paleontológica atual"
+            ]
+          ]
+        }
+      ],
+      "foundersTitle": "Fundadores",
+      "founders": [
+        "Mário João Ribeiro da Silva",
+        "Luís Alberto Fidalgo de Mesquita",
+        "Olímpio José de Almeida Leitão",
+        "Maria Augusta da Silva Roque",
+        "Maria Isabel Dias Madeira Mateus",
+        "Carlos Gentil Horta Tello de Oliveira",
+        "José Carlos Rodrigo Máximo da Costa",
+        "Carlos Manuel Marques dos Santos",
+        "Maria de Lurdes Alves",
+        "Horácio Mateus"
+      ]
+    },
+    "areas": {
+      "eyebrow": "02 · Áreas de Atuação",
+      "title": "Áreas de Atuação",
+      "text": "O GEAL é uma associação cultural sem fins lucrativos que cruza ciência, história e comunidade.",
+      "aims": [
+        "Valorizar e proteger o património natural e cultural",
+        "Promover a investigação e a divulgação científica",
+        "Incentivar o pensamento científico e a curiosidade",
+        "Contribuir para a preservação ambiental"
+      ]
+    },
+    "docs": {
+      "eyebrow": "03 · Documentos e órgãos",
+      "title": "Estatutos e Órgãos Sociais",
+      "keys": [
+        [
+          "2008",
+          "Estatutos aprovados em"
+        ],
+        [
+          "3",
+          "Órgãos sociais eleitos"
+        ],
+        [
+          "34",
+          "Documentos da Assembleia Geral (2021–2026)"
+        ]
+      ],
+      "statutesTitle": "Estatutos",
+      "statutesFund": "Estatutos do GEAL aprovados em 13 de dezembro de 2008",
+      "statutesLink": "Consultar Estatutos (PDF)",
+      "portal": "Pode também confirmar a publicação oficial dos Estatutos do GEAL no Portal da Justiça:",
+      "portalSteps": [
+        "Introduza o NIF: 501 419 500",
+        "Em “Tipo de Publicação” selecione “Associações e Fundações”",
+        "Introduza o código de validação apresentado na página do Portal"
+      ],
+      "bodiesTitle": "Órgãos Sociais",
+      "bodies": [
+        {
+          "title": "Mesa da Assembleia-Geral",
+          "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
+          "members": [
+            [
+              "VR",
+              "Vital Rosário",
+              "Presidente"
+            ],
+            [
+              "DM",
+              "David Margarido",
+              "Vice-Presidente"
+            ],
+            [
+              "MM",
+              "Marta Mateus",
+              "Secretária"
+            ]
+          ]
+        },
+        {
+          "title": "Direção",
+          "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
+          "members": [
+            [
+              "MN",
+              "Margarida Nobre",
+              "Presidente"
+            ],
+            [
+              "RG",
+              "Ricardo Gomes",
+              "Vice-Presidente"
+            ],
+            [
+              "AR",
+              "Alexandre Rovisco",
+              "Tesoureiro"
+            ],
+            [
+              "SL",
+              "Sofia Cabral Lopes",
+              "Secretária"
+            ],
+            [
+              "PS",
+              "Pedro Silva",
+              "Vogal"
+            ],
+            [
+              "SS",
+              "Sofia Simões",
+              "Vogal"
+            ],
+            [
+              "MS",
+              "Mário Silva",
+              "Vogal"
+            ],
+            [
+              "HS",
+              "Hernâni Santos",
+              "Suplente"
+            ]
+          ]
+        },
+        {
+          "title": "Conselho Fiscal",
+          "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
+          "members": [
+            [
+              "PF",
+              "Pedro Fonseca",
+              "Presidente"
+            ],
+            [
+              "JF",
+              "João Ferreira",
+              "Secretário"
+            ],
+            [
+              "LC",
+              "Luís Correia",
+              "Relator"
+            ]
+          ]
+        }
+      ],
+      "assemblyTitle": "Assembleia Geral",
+      "assemblyText": "Convocatórias e documentos aprovados em Assembleia-Geral, organizados por ano.",
+      "years": [
+        {
+          "year": "2026",
+          "groups": [
+            {
+              "title": "Plano Anual de Atividades e Orçamento",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2026/paa-e-oa-2026/convocatoria-geal-12-2025.pdf"
+                ],
+                [
+                  "Plano Anual de Atividades 2026",
+                  "/ficheiros/geal/assembleia-geral/2026/paa-e-oa-2026/plano-de-atividades-2026.pdf"
+                ],
+                [
+                  "Plano Anual de Atividades — Departamento de Investigação 2026",
+                  "/ficheiros/geal/assembleia-geral/2026/paa-e-oa-2026/paa2026-departamento-de-investigacao.pdf"
+                ],
+                [
+                  "Orçamento Anual 2026",
+                  "/ficheiros/geal/assembleia-geral/2026/paa-e-oa-2026/orcamento-geal-2026.pdf"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "year": "2025",
+          "groups": [
+            {
+              "title": "Plano Anual de Atividades e Orçamento",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2025/paa-e-oa-2025/convocatoria-ag-geal.pdf"
+                ],
+                [
+                  "Plano Anual de Atividades 2025",
+                  "/ficheiros/geal/assembleia-geral/2025/paa-e-oa-2025/plano-de-atividade-2025.pdf"
+                ],
+                [
+                  "Orçamento Anual 2025",
+                  "/ficheiros/geal/assembleia-geral/2025/paa-e-oa-2025/orcamento-2025-final.pdf"
+                ]
+              ]
+            },
+            {
+              "title": "Relatório Anual de Atividades e de Contas",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2025/raa-e-rc-de-2025/convocatoria-geal-marco-2026.pdf"
+                ],
+                [
+                  "Relatório Anual de Atividades 2025",
+                  "/ficheiros/geal/assembleia-geral/2025/raa-e-rc-de-2025/relatorio-anual-atividades-2025.pdf"
+                ],
+                [
+                  "Relatório Anual do Departamento de Investigação Científica 2025",
+                  "/ficheiros/geal/assembleia-geral/2025/raa-e-rc-de-2025/relatorio-anual-do-dic-2025.pdf"
+                ],
+                [
+                  "Relatório Anual de Contas 2025",
+                  "/ficheiros/geal/assembleia-geral/2025/raa-e-rc-de-2025/relatorio-de-contas-2025.pdf"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "year": "2024",
+          "groups": [
+            {
+              "title": "Assembleia Geral Extraordinária Eletiva",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2024/ag-extraordinario-electiva/convocatoria-ag-geal-eletiva-20241004.pdf"
+                ],
+                [
+                  "Lista Candidata — Triénio 2024/2027",
+                  "/ficheiros/geal/assembleia-geral/2024/ag-extraordinario-electiva/lista-candidata-2024-2027.pdf"
+                ]
+              ]
+            },
+            {
+              "title": "Relatório Anual de Atividades e de Contas",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2024/raa-e-rc-de-2024/convocatoria-ag-geal-202403.pdf"
+                ],
+                [
+                  "Relatório Anual de Atividades 2024",
+                  "/ficheiros/geal/assembleia-geral/2024/raa-e-rc-de-2024/relatorio-anual-atividades-2024-consulta.pdf"
+                ],
+                [
+                  "Anexo 1 — Relatório Anual de Atividades do Departamento de Investigação 2024",
+                  "/ficheiros/geal/assembleia-geral/2024/raa-e-rc-de-2024/anexo-1-raa-di-2024-1.pdf"
+                ],
+                [
+                  "Relatório Anual de Contas 2024",
+                  "/ficheiros/geal/assembleia-geral/2024/raa-e-rc-de-2024/relatorio-de-contas-2024-consulta-1.pdf"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "year": "2023",
+          "groups": [
+            {
+              "title": "Plano Anual de Atividades e Orçamento",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2023/paa-e-oa-2023/convocatoria-ag-geal-202212.pdf"
+                ],
+                [
+                  "Plano Anual de Atividades 2023",
+                  "/ficheiros/geal/assembleia-geral/2023/paa-e-oa-2023/plano-actividade-2023.pdf"
+                ],
+                [
+                  "Orçamento Anual 2023",
+                  "/ficheiros/geal/assembleia-geral/2023/paa-e-oa-2023/orcamento-2023.pdf"
+                ]
+              ]
+            },
+            {
+              "title": "Relatório Anual de Atividades e de Contas",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2023/raa-e-rc-de-2023/convocatoria-ag-geal-202303.pdf"
+                ],
+                [
+                  "Relatório Anual de Atividades 2023",
+                  "/ficheiros/geal/assembleia-geral/2023/raa-e-rc-de-2023/relatorio-de-actividades-2023.pdf"
+                ],
+                [
+                  "Relatório Anual de Contas 2023",
+                  "/ficheiros/geal/assembleia-geral/2023/raa-e-rc-de-2023/relatorio-de-contas-2023.pdf"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "year": "2022",
+          "groups": [
+            {
+              "title": "Plano Anual de Atividades e Orçamento",
+              "docs": [
+                [
+                  "Plano Anual de Atividades 2022",
+                  "/ficheiros/geal/assembleia-geral/2022/paa-e-oa-2022/paa2022.pdf"
+                ]
+              ]
+            },
+            {
+              "title": "Relatório Anual de Atividades e de Contas",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2022/raa-e-rc-de-2022/convocatoria-ag-geal-202303.pdf"
+                ],
+                [
+                  "Relatório Anual de Atividades 2022",
+                  "/ficheiros/geal/assembleia-geral/2022/raa-e-rc-de-2022/relatorio-de-actividades-2022.pdf"
+                ],
+                [
+                  "Relatório Anual de Contas 2022",
+                  "/ficheiros/geal/assembleia-geral/2022/raa-e-rc-de-2022/relatorio-de-contas-2022.pdf"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "year": "2021",
+          "groups": [
+            {
+              "title": "Plano Anual de Atividades e Orçamento",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2021/paa-e-oa-2021/convocatoria-geal-ag-28-11-20.pdf"
+                ],
+                [
+                  "Plano Anual de Atividades 2021",
+                  "/ficheiros/geal/assembleia-geral/2021/paa-e-oa-2021/paa2021.pdf"
+                ],
+                [
+                  "Orçamento Anual 2021",
+                  "/ficheiros/geal/assembleia-geral/2021/paa-e-oa-2021/oa2021.pdf"
+                ]
+              ]
+            },
+            {
+              "title": "Relatório Anual de Atividades e de Contas",
+              "docs": [
+                [
+                  "Convocatória",
+                  "/ficheiros/geal/assembleia-geral/2021/raa-e-rc-de-2021/convocatoria-ag-geal-mar2022.pdf"
+                ],
+                [
+                  "Relatório Anual de Atividades 2021",
+                  "/ficheiros/geal/assembleia-geral/2021/raa-e-rc-de-2021/raa2021.pdf"
+                ],
+                [
+                  "Relatório Anual de Contas 2021",
+                  "/ficheiros/geal/assembleia-geral/2021/raa-e-rc-de-2021/rc2021.pdf"
+                ],
+                [
+                  "Regulamento do Departamento de Investigação do GEAL / Museu da Lourinhã",
+                  "/ficheiros/geal/assembleia-geral/2021/raa-e-rc-de-2021/regulamento-departamento-de-investigacao-do-geal-museu-da-lourinha.pdf"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "collabTitle": "Colaborações",
+      "soon": "Em breve",
+      "soonText": "Conteúdo em breve."
+    },
+    "next": {
+      "small": "Conheça também",
+      "label": "O Museu"
     }
   }
 }
