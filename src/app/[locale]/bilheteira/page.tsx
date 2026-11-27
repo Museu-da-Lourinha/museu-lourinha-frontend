@@ -1,33 +1,77 @@
+/* eslint-disable @next/next/no-img-element */
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { PageShell } from "@/components/PageShell";
-import { Section } from "@/components/Section";
+import { Link } from "@/i18n/navigation";
+import { ROUTES } from "@/data/navigation";
+import { PageHero } from "@/components/site/PageHero";
+import { NextPage } from "@/components/site/NextPage";
+import { PageMotion } from "@/components/site/SiteMotion";
+import { RegiondoWidget } from "@/components/bilheteira/RegiondoWidget";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
+/** Widget do catálogo de produtos do Museu no Regiondo. */
+const REGIONDO_WIDGET_ID = "30b7ab0a-e819-47f7-8c2c-46880c9c64d8";
+
+const CARD_IMGS = [
+  "/img/assets/visitar/planear-visita/visita-livre.jpg",
+  "/img/visitar-guiada-museu.jpg",
+  "/img/assets/visitar/planear-visita/visita-guiada-campo.jpg",
+  "/img/assets/visitar/planear-visita/workshop-paleontologia.jpg",
+];
+
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Pages.bilheteira" });
-  return { title: t("title") };
+  const t = await getTranslations({ locale, namespace: "BilheteiraPage" });
+  return { title: t("meta") };
 }
 
 export default async function BilheteiraPage({ params }: Props) {
   const { locale } = await params;
-
-  if (!hasLocale(routing.locales, locale)) {
-    notFound();
-  }
-
+  if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("Pages.bilheteira");
+  const t = await getTranslations("BilheteiraPage");
 
   return (
-    <PageShell eyebrow={t("eyebrow")} title={t("title")}>
-      <Section id="introducao" title={t("sections.introducao")} />
-    </PageShell>
+    <>
+      <PageHero crumb={t("crumb")} eyebrow={t("eyebrow")} title={t("title")} art="/img/ic-bilha-lima.png" />
+
+      <section className="sec" id="introducao">
+        <div className="container">
+          <div className="reveal" style={{ marginTop: 40 }}>
+            <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} />
+          </div>
+          <div className="shead reveal" style={{ marginTop: 80 }}>
+            <div className="eyebrow">{t("types.eyebrow")}</div>
+            <h2>{t("types.title")}</h2>
+          </div>
+          <div className="vgrid">
+            {(t.raw("types.cards") as [string, string, string][]).map(([title, text, alt], k) => (
+              <Link key={title} className="vcard reveal" href={`${ROUTES.visitar}#planear-visita`}>
+                <div className="ph curtain">
+                  <span className="n">{String(k + 1).padStart(2, "0")}</span>
+                  <img alt={alt} src={CARD_IMGS[k]} />
+                </div>
+                <h3>
+                  {title} <span className="ar">→</span>
+                </h3>
+                <p>{text}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="contacts reveal" style={{ marginTop: 50 }}>
+            <a href="tel:+351261414003">+351 261 414 003</a>
+            <a href="mailto:reservas@museulourinha.org">reservas@museulourinha.org</a>
+          </div>
+        </div>
+      </section>
+
+      <NextPage href={ROUTES.visitar} small={t("next.small")} label={t("next.label")} />
+      <PageMotion />
+    </>
   );
 }

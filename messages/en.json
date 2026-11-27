@@ -36,13 +36,6 @@
         "colaboracoes": "Collaborations"
       }
     },
-    "bilheteira": {
-      "title": "Tickets",
-      "eyebrow": "Tickets and rates",
-      "sections": {
-        "introducao": "Introduction"
-      }
-    },
     "investigacao": {
       "title": "Scientific Research",
       "eyebrow": "Science at the museum",
@@ -54,23 +47,6 @@
         "laboratorio": "Laboratory",
         "coleccoes": "Collections",
         "coleccoesLead": "Palaeontology · Archaeology · Ethnography · ZBY · CIID"
-      }
-    },
-    "lojaOnline": {
-      "title": "Online Shop",
-      "eyebrow": "Take home a piece of the museum",
-      "sections": {
-        "introducao": "Introduction"
-      }
-    },
-    "guardioes": {
-      "title": "Guardians",
-      "eyebrow": "Support our mission",
-      "sections": {
-        "como-apoiar": "How to Support",
-        "apoio-corporativo": "Corporate Support",
-        "doar": "Donate",
-        "ser-voluntario": "Volunteer"
       }
     }
   },
@@ -749,6 +725,313 @@
     "next": {
       "small": "Plan your visit",
       "label": "Visit"
+    }
+  },
+  "BilheteiraPage": {
+    "meta": "Tickets",
+    "crumb": "Tickets",
+    "eyebrow": "Tickets and rates",
+    "title": "Tickets",
+    "types": {
+      "eyebrow": "Types of visit",
+      "title": "Choose your visit",
+      "cards": [
+        [
+          "Self-Guided Visit",
+          "Average duration: 1h to 1h30",
+          "Family visiting Museu da Lourinhã"
+        ],
+        [
+          "Guided Museum Tour",
+          "Average duration: 1h30",
+          "Guided tour of Museu da Lourinhã, next to a dinosaur skeleton"
+        ],
+        [
+          "Museum + Field",
+          "Minimum 10 participants",
+          "Field visit by the cliffs"
+        ],
+        [
+          "Palaeontology Workshop",
+          "Max. 8 participants",
+          "Palaeontology workshop"
+        ]
+      ]
+    },
+    "next": {
+      "small": "Before you come",
+      "label": "Plan your visit"
+    }
+  },
+  "GuardioesPage": {
+    "meta": "Guardians",
+    "crumb": "Become a Guardian",
+    "eyebrow": "Support our mission",
+    "title": "Guardians",
+    "lead": "Did you know you can become a Guardian of the Museum and help protect our natural and cultural heritage?",
+    "subnav": {
+      "label": "Become a Guardian",
+      "ser-guardiao": "Be a Guardian",
+      "formas-de-apoio": "Ways to Support",
+      "junte-se-aos-guardioes": "Join the Guardians"
+    },
+    "be": {
+      "eyebrow": "01 · Be a Guardian",
+      "title": "Being a Guardian means being part of it",
+      "prose": [
+        "Being a Guardian is more than supporting. It is protecting who we are.",
+        "There are stories that deserve to be preserved, heritage that needs to be cared for, and knowledge that must continue to be shared.",
+        "Museu da Lourinhã holds millions of years of Earth's history, evidence of the evolution of life and memories of the communities that built this territory's identity. Preserving this heritage, researching, educating and sharing knowledge is a mission that is built every day.",
+        "But this mission cannot be done alone.",
+        "Being a Guardian of the Museum means being part of this story. It means helping to protect our natural and cultural heritage, supporting scientific research and helping future generations keep discovering, learning and being amazed. For every person, family or company, there is a way to contribute. Because every contribution counts, at your own measure."
+      ],
+      "fossilAlt": "Fossil held in the palm of a Museu da Lourinhã researcher's hand",
+      "thanksAlt": "Museu da Lourinhã members at a social gathering",
+      "thanksTitle": "To our Guardians, thank you!",
+      "thanks": [
+        "If you are already one of our members, then you are already a Guardian of the Museum. Thank you for being part of this mission.",
+        "To all GEAL members who, over the years, have believed in Museu da Lourinhã and contributed to its mission, we extend our deepest gratitude.",
+        "It is thanks to this community that we continue to preserve collections, develop research, share knowledge and showcase the heritage that makes Lourinhã a unique place."
+      ]
+    },
+    "ways": {
+      "eyebrow": "02 · Ways to be a Guardian",
+      "title": "Find your way to be a Guardian",
+      "text": "Learn about the different Guardian levels and membership fees.",
+      "prices": [
+        [
+          "Individual",
+          "12€",
+          "per year",
+          "Become a Guardian of the Museum and contribute to protecting and valuing Lourinhã's natural and material heritage.",
+          "Select →"
+        ],
+        [
+          "Youth / Student",
+          "10€",
+          "per year, up to age 18",
+          "Lets younger people support the Museum and start being part of the community that protects our heritage.",
+          "Select →"
+        ],
+        [
+          "Family",
+          "34€",
+          "per year, 3 to 6 people",
+          "For a group of 3 to 6 people, including up to 3 adults and up to 3 children or young people under 18.",
+          "Select →"
+        ],
+        [
+          "Patron / Companies",
+          "Open",
+          "defined in conversation with the Museum",
+          "Support is open-ended and can take different forms, according to the possibilities and goals of whoever wants to contribute.",
+          "Talk to us →"
+        ]
+      ],
+      "payment": "Membership fees can be paid at the Museum's front desk, by bank transfer or through MB WAY."
+    },
+    "join": {
+      "eyebrow": "03 · Join the Guardians",
+      "title": "Join the Guardians",
+      "text": "Being a Guardian has its advantages. And a greater meaning.",
+      "perks": [
+        [
+          "Experience the Museum more closely",
+          "Free visits, shop discounts, privileged information about initiatives and activities, and special invitations to experience the Museum even more closely."
+        ],
+        [
+          "Be part of a community",
+          "A community that shares curiosity, a love of discovery and a commitment to preserving and valuing Lourinhã's heritage."
+        ],
+        [
+          "Contribute to science and heritage",
+          "Your support helps us preserve collections, develop scientific research and share knowledge, ensuring this heritage continues to inspire future generations."
+        ]
+      ],
+      "imgAlt": "Guardian of Museu da Lourinhã",
+      "storyTitle": "Be part of this story",
+      "story": [
+        "Choose the membership that best suits you and join the community of Guardians of Museu da Lourinhã.",
+        "Museu da Lourinhã is everyone's heritage, and its preservation also depends on the people who choose to be part of this mission.",
+        "Your support helps us preserve heritage, develop research and keep alive the mission of a Museum that belongs to everyone."
+      ],
+      "howTitle": "How to join?",
+      "how1": "Fill in the <form>membership form</form>.",
+      "how2": "Send it to <email>geral@museulourinha.org</email> or hand it in at the Museum's front desk.",
+      "how3": "Once your membership is confirmed, you will receive the information needed to settle your membership fee.",
+      "how4": "Membership fees can be paid at the Museum's front desk, by bank transfer or through MB WAY."
+    },
+    "band": {
+      "title": "Every contribution counts.<br></br>Share this idea and join us!",
+      "cta": "Share by email →",
+      "href": "mailto:?subject=You%20can%20be%20a%20Guardian%20of%20Museu%20da%20Lourinh%C3%A3%20too!&body=Do%20you%20know%20Museu%20da%20Lourinh%C3%A3%20and%20the%20importance%20of%20the%20work%20we%20do%20here%3F%0A%0ADiscover%20how%20you%20can%20become%20a%20Guardian%20of%20the%20Museum%20and%20help%20preserve%20our%20heritage%2C%20support%20science%20and%20keep%20this%20mission%20alive."
+    }
+  },
+  "ApoiarPage": {
+    "meta": "Support",
+    "crumb": "Support",
+    "eyebrow": "Support the mission",
+    "title": "Support",
+    "lead": "There are many ways to support Museu da Lourinhã — with a donation, an everyday gesture, or your time.",
+    "subnav": {
+      "label": "Support",
+      "apoie-a-sua-maneira": "Support Your Way",
+      "ser-voluntario": "Volunteer"
+    },
+    "way": {
+      "eyebrow": "01 · Support the Museum Your Way",
+      "title": "Support the Museum Your Way",
+      "prose": [
+        "There are many ways to help preserve what belongs to everyone.",
+        "Every contribution helps us care for the collections, develop research, improve preservation conditions and bring heritage closer to the community. What matters most is finding the form of support that makes sense for you."
+      ],
+      "imgAlt": "Guardian of Museu da Lourinhã",
+      "cards": [
+        [
+          "Make a Donation",
+          "A one-off or regular contribution helps keep the Museum's work going. Every donation is an opportunity to support heritage preservation and the development of new projects."
+        ],
+        [
+          "Support with Goods or Services",
+          "Do you have materials, equipment, skills or services that could make a difference? Your contribution can help us meet concrete needs and bring projects to life."
+        ],
+        [
+          "Create a Partnership",
+          "Companies and other organisations can join the Museum's mission, supporting research, conservation, education and scientific outreach projects."
+        ]
+      ]
+    },
+    "band": {
+      "title": "Talk to us about the form of support that best suits you",
+      "cta": "Talk to us →"
+    },
+    "vol": {
+      "eyebrow": "02 · Give Your Time. Make a Difference.",
+      "title": "Give Your Time.<br></br>Make a Difference.",
+      "prose": [
+        "The Museum is also built with the hands, ideas and time of those who join us.",
+        "Every year, more than 60 national and international volunteers collaborate with Museu da Lourinhã, contributing to different areas of activity. There are many ways to get involved, learn and help look after our heritage.",
+        "Each volunteer receives guidance and training tailored to the tasks they will carry out. At the end of the experience, a certificate of participation is issued, and all activity is covered by insurance.",
+        "If you're curious, eager to learn and available to help, there's a place for you in this mission. Everyone contributes their own knowledge, interests and availability. What matters most is the will to be part of it."
+      ],
+      "profileTitle": "Volunteer Guardian Profile",
+      "profile": [
+        "People motivated by heritage, scientific and cultural curiosity",
+        "Team spirit, responsibility and a willingness to learn",
+        "Availability and ethical commitment",
+        "Knowledge of or interest in specific areas (optional)"
+      ],
+      "imgAlt": "Volunteer cataloguing collection items in the Museum's laboratory",
+      "rolesTitle": "Where can you make a difference?",
+      "roles": [
+        {
+          "title": "Guardians of the Jurassic",
+          "alt": "Volunteer preparing a fossil in the Museu da Lourinhã laboratory",
+          "items": [
+            "Support with fossil preparation and cataloguing",
+            "Laboratory support",
+            "Standardising the storage system in the museum's collections stores"
+          ]
+        },
+        {
+          "title": "Guardians of Heritage",
+          "alt": "Volunteer organising catalogued fossils in a storage box",
+          "items": [
+            "Support with collections inventory: Palaeontology, Archaeology and Ethnography",
+            "Preventive conservation",
+            "Organising collection stores"
+          ]
+        },
+        {
+          "title": "Guardians of Hospitality",
+          "alt": "School group being welcomed at Museu da Lourinhã",
+          "items": [
+            "Welcoming visitors",
+            "Support for visits and educational activities",
+            "Event support"
+          ]
+        }
+      ],
+      "contact": "Interested in volunteering?",
+      "contactCta": "Get in touch with us"
+    }
+  },
+  "LojaPage": {
+    "meta": "Online Shop",
+    "crumb": "Online Shop",
+    "eyebrow": "Take home a piece of the museum",
+    "title": "Online Shop",
+    "lead": "A selection of souvenirs, books and local products inspired by the museum.",
+    "note": "Photos and prices coming soon.",
+    "cats": [
+      [
+        "Kids",
+        [
+          "Plush Toys",
+          "Dig-it Eggs",
+          "Eggs",
+          "Dinosaurs"
+        ]
+      ],
+      [
+        "Family",
+        [
+          "Puzzles",
+          "Games"
+        ]
+      ],
+      [
+        "Books",
+        [
+          "Portugal Jurássico",
+          "Arqueologia na Lourinhã",
+          "Horácio",
+          "Isabel book",
+          "Lourinhã Antes e Depois",
+          "Orchids"
+        ]
+      ],
+      [
+        "Local Products",
+        [
+          "Brandy",
+          "Gin",
+          "Sweets",
+          "Windmills"
+        ]
+      ],
+      [
+        "T-shirts",
+        [
+          "Hand Made",
+          "Torvosaurus",
+          "Sauropod",
+          "Palaeoart (new and vintage)"
+        ]
+      ],
+      [
+        "Textiles",
+        [
+          "Cushions",
+          "Bags",
+          "Pouches",
+          "Tote Bags",
+          "Keychains"
+        ]
+      ],
+      [
+        "Gift Ideas",
+        [
+          "Mugs",
+          "Palaeoart Prints",
+          "Museum Pencils",
+          "Lanyards"
+        ]
+      ]
+    ],
+    "next": {
+      "small": "Come and visit us",
+      "label": "Visit the museum"
     }
   }
 }

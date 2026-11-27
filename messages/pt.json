@@ -36,13 +36,6 @@
         "colaboracoes": "Colaborações"
       }
     },
-    "bilheteira": {
-      "title": "Bilheteira",
-      "eyebrow": "Bilhetes e tarifas",
-      "sections": {
-        "introducao": "Introdução"
-      }
-    },
     "investigacao": {
       "title": "Investigação Científica",
       "eyebrow": "Ciência no museu",
@@ -54,23 +47,6 @@
         "laboratorio": "Laboratório",
         "coleccoes": "Colecções",
         "coleccoesLead": "Paleontologia · Arqueologia · Etnografia · ZBY · CIID"
-      }
-    },
-    "lojaOnline": {
-      "title": "Loja Online",
-      "eyebrow": "Leve um pedacinho do museu",
-      "sections": {
-        "introducao": "Introdução"
-      }
-    },
-    "guardioes": {
-      "title": "Guardiões",
-      "eyebrow": "Apoie a missão",
-      "sections": {
-        "como-apoiar": "Como apoiar",
-        "apoio-corporativo": "Apoio corporativo",
-        "doar": "Doar",
-        "ser-voluntario": "Ser voluntário"
       }
     }
   },
@@ -812,6 +788,313 @@
     "next": {
       "small": "Planeie a sua visita",
       "label": "Visitar"
+    }
+  },
+  "BilheteiraPage": {
+    "meta": "Bilheteira",
+    "crumb": "Bilheteira",
+    "eyebrow": "Bilhetes e tarifas",
+    "title": "Bilheteira",
+    "types": {
+      "eyebrow": "Tipos de visita",
+      "title": "Escolha a sua visita",
+      "cards": [
+        [
+          "Visita Livre",
+          "Duração média: 1h a 1h30",
+          "Família a visitar o Museu da Lourinhã"
+        ],
+        [
+          "Visita Guiada Museu",
+          "Duração média: 1h30",
+          "Visita guiada ao Museu da Lourinhã, junto a um esqueleto de dinossauro"
+        ],
+        [
+          "Museu + Campo",
+          "Mínimo 10 participantes",
+          "Visita de campo junto às arribas"
+        ],
+        [
+          "Workshop de Paleontologia",
+          "Máx. 8 participantes",
+          "Workshop de paleontologia"
+        ]
+      ]
+    },
+    "next": {
+      "small": "Antes de vir",
+      "label": "Planear a visita"
+    }
+  },
+  "GuardioesPage": {
+    "meta": "Guardiões",
+    "crumb": "Ser Guardião",
+    "eyebrow": "Apoie a missão",
+    "title": "Guardiões",
+    "lead": "Sabia que pode ser um Guardião do Museu e contribuir para a proteção do nosso património natural e cultural?",
+    "subnav": {
+      "label": "Ser Guardião",
+      "ser-guardiao": "Ser Guardião",
+      "formas-de-apoio": "Formas de Apoio",
+      "junte-se-aos-guardioes": "Junte-se aos Guardiões"
+    },
+    "be": {
+      "eyebrow": "01 · Ser Guardião",
+      "title": "Ser Guardião é fazer parte",
+      "prose": [
+        "Ser Guardião é mais do que apoiar. É proteger o que somos.",
+        "Há histórias que merecem ser preservadas, património que precisa de ser cuidado e conhecimento que deve continuar a ser partilhado.",
+        "O Museu da Lourinhã guarda milhões de anos de história da Terra, testemunhos da evolução da vida e memórias das comunidades que construíram a identidade deste território. Preservar este património, investigar, educar e partilhar conhecimento é uma missão que se constrói todos os dias.",
+        "Mas esta missão não se faz sozinha.",
+        "Ser Guardião do Museu é fazer parte desta história. É ajudar a proteger o nosso património natural e cultural, apoiar a investigação científica e contribuir para que as gerações futuras continuem a descobrir, aprender e surpreender-se. A cada pessoa, família ou empresa, há uma forma de contribuir. Porque cada apoio conta, à sua medida."
+      ],
+      "fossilAlt": "Fóssil na palma da mão de um investigador do Museu da Lourinhã",
+      "thanksAlt": "Associados do Museu da Lourinhã num encontro de confraternização",
+      "thanksTitle": "Aos nossos Guardiões, obrigado!",
+      "thanks": [
+        "Se já é nosso associado, então, já é um Guardião do Museu. Obrigado por fazer parte desta missão.",
+        "A todos os associados do GEAL que, ao longo dos anos, têm acreditado no Museu da Lourinhã e contribuído para a sua missão, deixamos o nosso profundo agradecimento.",
+        "É graças a esta comunidade que continuamos a preservar coleções, desenvolver investigação, partilhar conhecimento e dar a conhecer o património que faz da Lourinhã um lugar único."
+      ]
+    },
+    "ways": {
+      "eyebrow": "02 · Formas de ser Guardião",
+      "title": "Encontre a sua forma de ser Guardião",
+      "text": "Conheça os diferentes níveis de Guardião e os valores das quotas.",
+      "prices": [
+        [
+          "Individual",
+          "12€",
+          "por ano",
+          "Torne-se Guardião do Museu e contribua para a proteção e valorização do património natural e material da Lourinhã.",
+          "Selecionar →"
+        ],
+        [
+          "Jovem / Estudante",
+          "10€",
+          "por ano, até aos 18 anos",
+          "Permite aos mais jovens apoiar o Museu e começar a fazer parte da comunidade que protege o património.",
+          "Selecionar →"
+        ],
+        [
+          "Família",
+          "34€",
+          "por ano, de 3 a 6 pessoas",
+          "Para um grupo de 3 a 6 pessoas, incluindo até 3 adultos e até 3 crianças ou jovens menores de 18 anos.",
+          "Selecionar →"
+        ],
+        [
+          "Mecenas / Empresas",
+          "Livre",
+          "definido em diálogo com o Museu",
+          "O apoio é livre e pode assumir diferentes formas, de acordo com as possibilidades e os objetivos de quem quer contribuir.",
+          "Falar connosco →"
+        ]
+      ],
+      "payment": "As quotas podem ser pagas na receção do Museu, por transferência bancária ou através de MB WAY."
+    },
+    "join": {
+      "eyebrow": "03 · Junte-se aos Guardiões",
+      "title": "Junte-se aos Guardiões",
+      "text": "Ser Guardião tem as suas vantagens. E um significado maior.",
+      "perks": [
+        [
+          "Viver o Museu de forma mais próxima",
+          "Visitas gratuitas, descontos na loja, informação privilegiada sobre iniciativas e atividades e convites especiais para viver o Museu de uma forma ainda mais próxima."
+        ],
+        [
+          "Fazer parte de uma comunidade",
+          "Uma comunidade que partilha a curiosidade, o gosto pela descoberta e o compromisso de preservar e valorizar o património da Lourinhã."
+        ],
+        [
+          "Contribuir para a ciência e para o património",
+          "O seu apoio ajuda-nos a preservar coleções, desenvolver investigação científica e partilhar conhecimento, garantindo que este património continua a inspirar as gerações futuras."
+        ]
+      ],
+      "imgAlt": "Guardião do Museu da Lourinhã",
+      "storyTitle": "Faça parte desta história",
+      "story": [
+        "Escolha a modalidade que melhor se adapta a si e junte-se à comunidade de Guardiões do Museu da Lourinhã.",
+        "O Museu da Lourinhã é um património de todos, e a sua preservação depende também das pessoas que escolhem fazer parte desta missão.",
+        "O seu apoio ajuda-nos a preservar o património, a desenvolver investigação e a manter viva a missão de um Museu que pertence a todos."
+      ],
+      "howTitle": "Como aderir?",
+      "how1": "Preencha a <form>ficha de inscrição</form>.",
+      "how2": "Envie-a para <email>geral@museulourinha.org</email> ou entregue-a na receção do Museu.",
+      "how3": "Após a confirmação da inscrição, receberá a informação necessária para regularizar a sua quota.",
+      "how4": "As quotas podem ser pagas na receção do Museu, por transferência bancária ou através de MB WAY."
+    },
+    "band": {
+      "title": "Cada apoio conta.<br></br>Partilhe esta ideia e junte-se a nós!",
+      "cta": "Partilhar por e-mail →",
+      "href": "mailto:?subject=Tamb%C3%A9m%20podes%20ser%20um%20Guardi%C3%A3o%20do%20Museu%20da%20Lourinh%C3%A3!&body=Conheces%20o%20Museu%20da%20Lourinh%C3%A3%20e%20a%20import%C3%A2ncia%20do%20trabalho%20que%20aqui%20desenvolvemos%3F%0A%0ADescobre%20como%20podes%20ser%20um%20Guardi%C3%A3o%20do%20Museu%20e%20ajudar%20a%20preservar%20o%20nosso%20patrim%C3%B3nio%2C%20apoiar%20a%20ci%C3%AAncia%20e%20manter%20viva%20esta%20miss%C3%A3o."
+    }
+  },
+  "ApoiarPage": {
+    "meta": "Apoiar",
+    "crumb": "Apoiar",
+    "eyebrow": "Apoie a missão",
+    "title": "Apoiar",
+    "lead": "Há muitas formas de apoiar o Museu da Lourinhã — com um donativo, um gesto do dia a dia ou o seu tempo.",
+    "subnav": {
+      "label": "Apoiar",
+      "apoie-a-sua-maneira": "Apoie à Sua Maneira",
+      "ser-voluntario": "Ser Voluntário"
+    },
+    "way": {
+      "eyebrow": "01 · Apoie o Museu à sua maneira",
+      "title": "Apoie o Museu à sua maneira",
+      "prose": [
+        "Há muitas formas de ajudar a preservar o que é de todos.",
+        "Cada contributo ajuda-nos a cuidar das coleções, desenvolver investigação, melhorar as condições de preservação e aproximar o património da comunidade. O importante é encontrar a forma de apoio que faz sentido para si."
+      ],
+      "imgAlt": "Guardião do Museu da Lourinhã",
+      "cards": [
+        [
+          "Fazer um donativo",
+          "Um contributo pontual ou regular ajuda a dar continuidade ao trabalho do Museu. Cada donativo é uma oportunidade para apoiar a preservação do património e o desenvolvimento de novos projetos."
+        ],
+        [
+          "Apoiar com bens ou serviços",
+          "Tem materiais, equipamentos, competências ou serviços que possam fazer a diferença? O seu contributo pode ajudar-nos a responder a necessidades concretas e a concretizar projetos."
+        ],
+        [
+          "Criar uma parceria",
+          "Empresas e outras organizações podem associar-se à missão do Museu, apoiando projetos de investigação, conservação, educação e comunicação científica."
+        ]
+      ]
+    },
+    "band": {
+      "title": "Fale connosco sobre a forma de apoio que melhor se adapta a si",
+      "cta": "Falar connosco →"
+    },
+    "vol": {
+      "eyebrow": "02 · Dê o seu tempo. Faça a diferença.",
+      "title": "Dê o seu tempo.<br></br>Faça a diferença.",
+      "prose": [
+        "O Museu também se constrói com as mãos, as ideias e o tempo de quem se junta a nós.",
+        "Todos os anos, mais de 60 voluntários nacionais e internacionais colaboram com o Museu da Lourinhã, contribuindo para diferentes áreas de atividade. Há muitas formas de participar, aprender e ajudar a cuidar do nosso património.",
+        "Cada voluntário recebe acompanhamento e formação adaptada às funções que irá desempenhar. No final da experiência é emitido um certificado de participação, estando toda a atividade abrangida por seguro.",
+        "Se tem curiosidade, vontade de aprender e disponibilidade para colaborar, há um lugar para si nesta missão. Cada pessoa contribui com os seus conhecimentos, interesses e disponibilidade. O mais importante é a vontade de fazer parte."
+      ],
+      "profileTitle": "Perfil do Guardião Voluntário",
+      "profile": [
+        "Pessoas motivadas pelo património, curiosidade científica e cultural",
+        "Espírito de equipa, responsabilidade e vontade de aprender",
+        "Disponibilidade e compromisso ético",
+        "Conhecimentos ou interesse em áreas específicas (opcional)"
+      ],
+      "imgAlt": "Voluntária a inventariar espólio no laboratório do Museu",
+      "rolesTitle": "Onde pode fazer a diferença?",
+      "roles": [
+        {
+          "title": "Guardiões do Jurássico",
+          "alt": "Voluntário a preparar um fóssil no laboratório do Museu da Lourinhã",
+          "items": [
+            "Apoio à preparação e catalogação de fósseis",
+            "Apoio ao laboratório",
+            "Uniformizar o sistema de armazenamento nas reservas museológicas"
+          ]
+        },
+        {
+          "title": "Guardiões do Património",
+          "alt": "Voluntário a organizar fósseis catalogados numa caixa de reserva",
+          "items": [
+            "Apoio ao inventário de coleções: Paleontologia, Arqueologia e Etnografia",
+            "Conservação preventiva",
+            "Organização de reservas"
+          ]
+        },
+        {
+          "title": "Guardiões do Bem Receber",
+          "alt": "Grupo escolar a ser recebido no Museu da Lourinhã",
+          "items": [
+            "Receção de visitantes",
+            "Apoio a visitas e atividades educativas",
+            "Apoio a eventos"
+          ]
+        }
+      ],
+      "contact": "Tem interesse em ser voluntário?",
+      "contactCta": "Entre em contacto connosco"
+    }
+  },
+  "LojaPage": {
+    "meta": "Loja Online",
+    "crumb": "Loja Online",
+    "eyebrow": "Leve um pedacinho do museu",
+    "title": "Loja Online",
+    "lead": "Uma seleção de recordações, livros e produtos locais inspirados no museu.",
+    "note": "Fotografias e preços brevemente disponíveis.",
+    "cats": [
+      [
+        "Crianças",
+        [
+          "Peluches",
+          "Ovos de Escavar",
+          "Ovos",
+          "Dinossauros"
+        ]
+      ],
+      [
+        "Família",
+        [
+          "Puzzles",
+          "Jogos"
+        ]
+      ],
+      [
+        "Livros",
+        [
+          "Portugal Jurássico",
+          "Arqueologia na Lourinhã",
+          "Horácio",
+          "Livro Isabel",
+          "Lourinhã Antes e Depois",
+          "Orquídeas"
+        ]
+      ],
+      [
+        "Produtos Locais",
+        [
+          "Aguardente",
+          "Gin",
+          "Doces",
+          "Moinhos"
+        ]
+      ],
+      [
+        "T-shirts",
+        [
+          "Hand Made",
+          "Torvossauros",
+          "Saurópode",
+          "Paleoarte (novas e antigas)"
+        ]
+      ],
+      [
+        "Têxtil",
+        [
+          "Almofadas",
+          "Sacos",
+          "Bolsas",
+          "Tote Bags",
+          "Porta-chaves"
+        ]
+      ],
+      [
+        "Sugestões de Presentes",
+        [
+          "Canecas",
+          "Prints Paleoarte",
+          "Lápis do Museu",
+          "Fitas de Pescoço"
+        ]
+      ]
+    ],
+    "next": {
+      "small": "Venha conhecer-nos",
+      "label": "Visitar o museu"
     }
   }
 }
