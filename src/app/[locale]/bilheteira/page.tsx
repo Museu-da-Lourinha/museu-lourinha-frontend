@@ -8,13 +8,17 @@ import { ROUTES } from "@/data/navigation";
 import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
-import { RegiondoWidget } from "@/components/bilheteira/RegiondoWidget";
+import { RegiondoWidget, type BookingTab } from "@/components/bilheteira/RegiondoWidget";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
-/** Widget do catálogo de produtos do Museu no Regiondo. */
+/**
+ * Widget do catálogo de produtos do Museu no Regiondo. Os separadores filtram
+ * pelas tags da conta: Escolas (26994), Público em geral (27012) e
+ * Programas - Público em geral (35912) — ver messages → BilheteiraPage.tabs.
+ */
 const REGIONDO_WIDGET_ID = "30b7ab0a-e819-47f7-8c2c-46880c9c64d8";
 
 const CARD_IMGS = [
@@ -43,7 +47,7 @@ export default async function BilheteiraPage({ params }: Props) {
       <section className="sec" id="introducao">
         <div className="container">
           <div className="reveal" style={{ marginTop: 40 }}>
-            <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} />
+            <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} tabs={t.raw("tabs") as BookingTab[]} />
           </div>
           <div className="shead reveal" style={{ marginTop: 80 }}>
             <div className="eyebrow">{t("types.eyebrow")}</div>

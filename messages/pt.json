@@ -794,7 +794,17 @@
     "next": {
       "small": "Antes de vir",
       "label": "Planear a visita"
-    }
+    },
+    "tabs": [
+      {
+        "label": "Público em geral",
+        "tags": "27012,35912"
+      },
+      {
+        "label": "Escolas",
+        "tags": "26994"
+      }
+    ]
   },
   "GuardioesPage": {
     "meta": "Guardiões",

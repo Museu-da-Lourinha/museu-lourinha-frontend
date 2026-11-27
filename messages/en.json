@@ -731,7 +731,17 @@
     "next": {
       "small": "Before you come",
       "label": "Plan your visit"
-    }
+    },
+    "tabs": [
+      {
+        "label": "General public",
+        "tags": "27012,35912"
+      },
+      {
+        "label": "Schools",
+        "tags": "26994"
+      }
+    ]
   },
   "GuardioesPage": {
     "meta": "Guardians",

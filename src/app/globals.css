@@ -58,3 +58,28 @@
   --font-display: var(--font-dosis);
   --font-sans: var(--font-barlow);
 }
+
+/*
+ * Componentes novos (não existem no protótipo), desenhados com os mesmos tokens.
+ * Separadores (.tabs): mesmo aspeto dos links do submenu "Nesta página" (.subnav).
+ */
+@layer components {
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 34px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: none;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .04em;
+    padding: 18px 14px;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color .25s, border-color .25s;
+    white-space: nowrap;
+  }
+  .tabs button:hover { color: var(--azulao); }
+  .tabs button.on { color: var(--azulao); border-color: var(--lima); }
+  @media (max-width: 860px) { .tabs button { padding: 15px 12px; font-size: 14px; } }
+}
