@@ -20,21 +20,6 @@
     "loading": "Searching…",
     "notConfigured": "Search is not configured yet."
   },
-  "Pages": {
-    "investigacao": {
-      "title": "Scientific Research",
-      "eyebrow": "Science at the museum",
-      "sections": {
-        "investigacao": "Research",
-        "equipa-de-investigacao": "Research Team",
-        "projectos-de-investigacao": "Research Projects",
-        "artigos-cientificos": "Scientific Articles",
-        "laboratorio": "Laboratory",
-        "coleccoes": "Collections",
-        "coleccoesLead": "Palaeontology · Archaeology · Ethnography · ZBY · CIID"
-      }
-    }
-  },
   "Home": {
     "title": "Museu da Lourinhã",
     "welcome": "Where Late Jurassic dinosaurs meet the history and traditions of the Portuguese coast."

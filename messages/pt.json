@@ -20,21 +20,6 @@
     "loading": "A pesquisar…",
     "notConfigured": "A pesquisa ainda não está configurada."
   },
-  "Pages": {
-    "investigacao": {
-      "title": "Investigação Científica",
-      "eyebrow": "Ciência no museu",
-      "sections": {
-        "investigacao": "Investigação",
-        "equipa-de-investigacao": "Equipa de Investigação",
-        "projectos-de-investigacao": "Projectos de Investigação",
-        "artigos-cientificos": "Artigos Científicos",
-        "laboratorio": "Laboratório",
-        "coleccoes": "Colecções",
-        "coleccoesLead": "Paleontologia · Arqueologia · Etnografia · ZBY · CIID"
-      }
-    }
-  },
   "Home": {
     "title": "Museu da Lourinhã",
     "welcome": "Onde os dinossauros do Jurássico Superior se encontram com a história e a tradição da costa portuguesa."

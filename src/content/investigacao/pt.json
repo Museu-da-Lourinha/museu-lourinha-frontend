@@ -1,0 +1,1018 @@
+{
+ "hero": {
+  "crumb": "Investigação Científica",
+  "eyebrow": "Ciência no museu",
+  "title": "Investigação Científica",
+  "art": "/img/ic-amonite-lima.png"
+ },
+ "subnav": {
+  "label": "Investigação",
+  "items": [
+   [
+    "investigacao",
+    "Investigação"
+   ],
+   [
+    "equipa-de-investigacao",
+    "Equipa de Investigação"
+   ],
+   [
+    "projectos-de-investigacao",
+    "Projetos de Investigação"
+   ],
+   [
+    "artigos-cientificos",
+    "Produção Científica"
+   ],
+   [
+    "laboratorio",
+    "Laboratório"
+   ],
+   [
+    "coleccoes",
+    "Coleções"
+   ]
+  ]
+ },
+ "sections": [
+  {
+   "id": "investigacao",
+   "cls": "sec",
+   "shead": null,
+   "blocks": [
+    {
+     "t": "split",
+     "cls": "split w",
+     "cols": [
+      {
+       "cls": "reveal",
+       "parts": [
+        {
+         "t": "shead",
+         "eyebrow": "01 · Investigação",
+         "title": "Investigação"
+        },
+        {
+         "t": "prose",
+         "cls": "prose",
+         "html": "<p>A investigação científica é um dos pontos focais desenvolvidos pelo Museu da Lourinhã. Graças à riqueza paleontológica e arqueológica da região da Lourinhã, o Museu conta um espólio museológico e patrimonial único. São estes artefactos que estão no centro da investigação produzida por várias gerações de investigadores associados ao nosso museu e a outras instituições nacionais e internacionais.</p><p>Mas a nossa investigação não se restringe ao património paleontológico, arqueológico e etnográfico local. Os nossos técnicos e investigadores contam com um longo historial de trabalhos focados em artefatos de outras regiões de Portugal e de outros países, graças às várias colaborações desenvolvidas pelo Museu ao longo dos anos. Devido a este crescimento da investigação e da sua equipa, no ano 2019 foi criado o Departamento de Investigação Científica (DIC) do Museu da Lourinhã, para gerir e regular o trabalho científico e de investigação ligado ao Museu. Com uma equipa internacional e multidisciplinar construída ao longo dos anos através de antigos estudantes e voluntários que têm-se tornado profissionais.</p>"
+        },
+        {
+         "t": "frame",
+         "cls": "frame r169 reveal",
+         "style": "margin-top:34px",
+         "img": {
+          "src": "/img/investigacao-preparacao-grupo.jpg",
+          "alt": "Investigadores a preparar um fóssil em laboratório",
+          "par": true,
+          "style": null
+         }
+        }
+       ]
+      },
+      {
+       "cls": "reveal",
+       "parts": [
+        {
+         "t": "gallery",
+         "cls": "gallery stagger",
+         "frames": [
+          {
+           "cls": "frame r43",
+           "img": {
+            "src": "/img/investigacao-equipa-porta.jpg",
+            "alt": "Equipa do Museu da Lourinhã à porta do Museu",
+            "par": false,
+            "style": null
+           }
+          },
+          {
+           "cls": "frame r43",
+           "img": {
+            "src": "/img/investigacao-escavacao-praia.jpg",
+            "alt": "Escavação de um esqueleto fóssil numa praia da Lourinhã pela equipa do Museu",
+            "par": false,
+            "style": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equipa-de-investigacao",
+   "cls": "sec alt",
+   "shead": {
+    "eyebrow": "02 · Equipa de Investigação",
+    "title": "Equipa de Investigação"
+   },
+   "blocks": [
+    {
+     "t": "prose",
+     "cls": "prose reveal",
+     "style": null,
+     "html": "<p>O Museu da Lourinhã conta com uma equipa de investigação multidisciplinar e internacional composta por investigadores de diversos graus académicos. Cada investigador contribui com o seu conhecimento nas áreas de Paleontologia, Arqueologia e Etnografia para desvendar a história do passado da região da Lourinhã e de outras partes do Mundo. O Departamento de Investigação Científica (DIC) foi criado em 2019 de modo a regular as diferentes linhas de investigação desenvolvidas pelos investigadores associados ao Museu.</p>"
+    },
+    {
+     "t": "team",
+     "cls": "roles team-grid stagger",
+     "cards": [
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/andre-saleiro.jpg",
+        "alt": "Dr. André Saleiro",
+        "par": false,
+        "style": null
+       },
+       "role": "Coordenador do DIC",
+       "name": "Dr. André Saleiro",
+       "aff": "Portugal · Investigador e Trabalhador em museu<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Olá! Sou paleontólogo e estudo a paleoecologia dos dinossauros herbívoros, com especial interesse nos saurópodes do Jurássico. Sou licenciado em Biologia pela Universidade do Porto, mestre em Paleontologia e doutorado em Geologia pela Universidade NOVA de Lisboa. A minha investigação levou-me a museus e a campanhas de campo por toda a Europa e América do Norte. O meu principal objetivo é compreender como tantos grandes herbívoros foram capazes de coexistir nos mesmos ecossistemas e como a divisão de nichos pode ter influenciado a sua dispersão geográfica e ambiental. Para tal, combino metodologias que envolvem a anatomia dentária e os padrões de microdesgaste registados nas superfícies dentárias, juntamente com abordagens geoquímicas e estatísticas. Tenho também uma longa experiência na preparação e conservação de fósseis, bem como na divulgação científica junto de todos os tipos de público. Na qualidade de coordenador do DIC, podem sempre enviar-me as vossa perguntas relativas à nossa equipa de investigação.</p><p style=\"margin-top:10px\"><a href=\"mailto:investigacao@museulourinha.org\">investigacao@museulourinha.org</a></p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/alexandre-guillaume.jpg",
+        "alt": "Dr. Alexandre R. D. Guillaume",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Dr. Alexandre R. D. Guillaume",
+       "aff": "França · Investigador Independente<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou um paleontólogo interdisciplinar com formação em Biologia Celular (Licenciatura) e Paleontologia (Mestrado, Doutoramento). A minha investigação tem três focus principais: (1) documentar sistematicamente a anatomia de microfósseis, em particular de anfíbios e pequenos répteis; (2) análise filogenética e inferência de paleobiologia e paleoecologia; e (3) identificar o desenvolvimento de ecossistemas modernos ao longo do tempo geológico. Tendo concluído o meu doutoramento em 2024, possuo uma vasta experiência na recolha, classificação e conservação de fósseis de microvertebrados, que constituem dados primários cruciais para preencher lacunas no registo fóssil entre esqueletos articulados mais completos; e em análises estatísticas univariadas/multivariadas na linguagem R. Sou também um grande defensor do envolvimento do público e contribuí para a organização de várias conferências e de um projeto de Ciência Cidadã. As minhas aspirações incluem adquirir mais formação e experiência em sistemática e análise macroevolutiva, com vista a uma abordagem integrada às questões evolutivas, e liderar os meus próprios projetos de investigação.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/arthur-marechal.jpg",
+        "alt": "Arthur Maréchal",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Arthur Maréchal",
+       "aff": "França · Collaborating Researcher<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou doutorando em Paleontologia na Universidade NOVA de Lisboa (Portugal), investigando as faunas de vertebrados marinhos do Maastrichtiano de Bentiaba (Angola), sob a orientação da Prof. Anne S. Schulp, da Prof.ª Cristina Sequero López e do Dr. Ricardo Pereira. A minha investigação centra-se na reconstrução de ecossistemas marinhos do Cretáceo Superior e na compreensão das condições paleoambientais, com especial interesse nos vertebrados marinhos, nomeadamente na evolução e diversificação dos mosassauros, dos crocodilomorfos dirossaurídeos e na diversidade de tubarões e peixes. Investigo também o Evento do Maastrichtiano Médio e os seus efeitos nestas comunidades faunísticas. Colaboro com o Projeto PaleoAngola, o Centro de Investigação GeoBioTec, o Centro de Biodiversidade Naturalis e o Museu da Lourinhã. Participei em campanhas de campo paleontológicas internacionais em França, Portugal, Países Baixos, Estados Unidos (incluindo o projeto «Jurassic Mile») e Angola. A minha investigação combina trabalho de campo, taxonomia, filogenética, modelação da diversificação, dados 3D e abordagens geoquímicas para investigar a evolução e a diversidade das comunidades de vertebrados marinhos ao longo do tempo.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/carla-abreu.jpg",
+        "alt": "Carla Abreu",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADORA COLABORADORA",
+       "name": "Carla Abreu",
+       "aff": "Portugal · Curadora de Arqueologia e Etnografia",
+       "bio": "<p>Sou museóloga e coordenadora operacional do Museu da Lourinhã. Obtive a minha licenciatura em História pela Universidade de Évora e uma pós-graduação em Museologia pela Faculdade de Ciências Sociais e Humanas da Universidade Nova de Lisboa. Estou também responsável pela curadoria das coleções de Arqueologia e Etnografia do Museu da Lourinhã. Neste momento estou encarregue de elaborar um trabalho de recolha do património imaterial relacionado com as profissões antigas da Lourinhã, uma componente central da nossa coleção de etnografia. Além de coordenar as áreas dos recursos humanos e logísticos do Museu da Lourinhã, colaboro igualmente com diversas associações culturais da região, mantendo uma relação próxima ao património cultural da região Oeste de Portugal.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/carla-tomas.jpg",
+        "alt": "Carla Tomás",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADORA INTEGRADA",
+       "name": "Carla Tomás",
+       "aff": "Portugal · Coordenadora científica, Curadora de Paleontologia, Preparadora Conservadora de fósseis<br/>Grupo Aragosaurus-IUCA, Universidad de Zaragoza, Espanha",
+       "bio": "<p>Sou geóloga, licenciada e Mestre em Geologia pela Universidade de Coimbra, e atualmente doutoranda em Geologia na Universidade de Saragoça (Espanha) com especialização em Paleontologia. Sou também Coordenadora Científica do Museu da Lourinhã e curadora da sua coleção de Paleontologia. Ocupo também o posto de Chefe do Laboratório de preparação de fósseis do Museu, estando responsável pelo Programa de Voluntariado. Possuo uma vasta experiência em escavação, preparação, conservação e gestão de coleções paleontológicas, tendo trabalhado com uma grande diversidade de vertebrados fósseis provenientes da Península Ibérica, África e América do Norte. Tenho igualmente experiência na coordenação de equipas, formação de estudantes e voluntários, tendo também organizado campanhas de escavação e desenvolvido projetos de divulgação científica. Os meus principais interesses centram-se na tafonomia, conservação de fósseis, processos de fossilização e preservação do património paleontológico, bem como na comunicação de ciência, na valorização e salvaguarda das coleções de Paleontologia.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/catia-ribeiro.jpg",
+        "alt": "Cátia Ribeiro",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADORA COLABORADORA",
+       "name": "Cátia Ribeiro",
+       "aff": "Portugal · Preparadora de fósseis",
+       "bio": "<p>Sou paleontóloga e bióloga, actualmente a trabalhar como preparadora de fósseis para o Museu da Lourinhã. O meu trabalho em Paleontologia é focado em dinossauros carnívoros terópodes, com especial interesse no grupo Ceratosauria. O estudo desenvolvido no âmbito da minha tese de mestrado baseou-se num pequeno dinossauro ceratossauro do Jurássico Superior da Formação de Lourinhã. Este trabalho focou-se na sua caracterização osteológica e nas suas relações filogenéticas. Enquanto investigadora, concentro-me em áreas como a osteologia, anatomia comparada e filogenia. Como preparadora, lido com a preparação e conservação de fósseis, inventariação museológica, produção de moldes e réplicas. Adicionalmente, tenho desenvolvido competências digitais, sobretudo em contexto museológico (pósteres, gráficos e ilustrações) e participado em eventos de comunicação científica em âmbito escolar.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/dario-estraviz-lopez.jpg",
+        "alt": "Dr. Darío Estraviz-López",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Darío Estraviz-López",
+       "aff": "Espanha · Candidato Pós-doutoral<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou paleontólogo de vertebrados, especializado na evolução, paleobiologia e paleoecologia dos vertebrados cenozóicos da Península Ibérica, principalmente do Pleistoceno, com alguns estudos sobre vertebrados mesozóicos. Obtive a licenciatura em Biologia pela Universidade de A Coruña (2016), seguida de um mestrado em Paleontologia (2019) e de um doutoramento em Geologia com a mais alta distinção (2025) pela Universidade NOVA de Lisboa. A minha investigação integra morfometria tradicional e geométrica, paleoneurologia virtual por tomografia computadorizada e isótopos estáveis. Os meus principais marcos científicos incluem a co-descrição do dinossauro espinossaurídeo Iberospinus natarioi, a identificação da linhagem do leopardo-das-neves na Península Ibérica com uma nova paleossubespécie de leopardo-das-neves (Panthera uncia lusitana) e a investigação da paleobiologia dos ursos-pardos do Pleistoceno e da paleobiodiversidade dos vertebrados do Pleistoceno em Portugal. Atualmente, exerço as funções de vice-presidente da Sociedade Portuguesa de Paleontologia (SPdP), desde o início de 2025, e fui membro do Conselho de Administração do Museu da Lourinhã entre 2021 e 2024.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/eduardo-puertolas-pascual.jpg",
+        "alt": "Dr. Eduardo Puértolas Pascual",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Eduardo Puértolas Pascual",
+       "aff": "Espanha · Investigador Pós-doutoral<br/>Instituto Geológico y Minero de España IGME-CSIC, Espanha",
+       "bio": "<p>Sou paleontólogo especializado em fauna mesozóica, com um doutoramento pela Universidade de Saragoça. A minha carreira internacional incluiu um pós-doutoramento na Universidade NOVA de Lisboa, onde estudei crocodilos fósseis portugueses, seguido de uma bolsa María Zambrano na Universidade de Saragoça, centrada na paleoneuroanatomia 3D. Atualmente, sou Investigador Principal (IP) no IGME-CSIC (Madrid) ao abrigo de uma bolsa «César Nombela», com um projeto pioneiro pela sua abordagem inovadora na aplicação da Inteligência Artificial (IA) aos dados paleontológicos. A minha investigação integra anatomia comparativa, filogenia, paleoneuroanatomia e paleoecologia de crocodilomorfos, dinossauros e répteis marinhos. Construí também uma extensa rede global através de visitas de investigação à Universidade de Iowa (EUA), à Universidade de Burgos (Espanha) e ao Museu de História Natural da Hungria, a par com trabalho de campo e visitas a coleções em França, Bélgica, Portugal, Austrália e nos EUA.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/filippo-rotatori.jpg",
+        "alt": "Dr. Filippo Maria Rotatori",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Filippo Maria Rotatori",
+       "aff": "Itália · Bolseiro de Investigação Alexander von Humboldt<br/>Freie Universität Berlin, Alemanha",
+       "bio": "<p>A minha investigação explora a história evolutiva dos dinossauros ornitópodes, analisando a sua diversidade, relações evolutivas e transformações em grande escala ao longo do Jurássico e do Cretáceo. Concluí o meu doutoramento na Universidade NOVA de Lisboa, com foco na sistemática e na paleobiogeografia dos iguanodontes. A minha investigação atual examina padrões macroevolutivos ao longo do tempo e do espaço, em particular a interação entre anagénese e cladogénese na formação da diversidade dos dinossauros e do registo fóssil. Também me interesso pelos fatores ecológicos e ambientais que podem ter impulsionado, facilitado ou limitado mudanças evolutivas. Atualmente, concentro-me nos iguanodontes do Jurássico Superior da icónica Formação de Morrison, no oeste dos Estados Unidos, investigando a sua taxonomia, relações filogenéticas e dinâmicas evolutivas. Ao integrar anatomia comparativa, filogenética e análises macroevolutivas, pretendo compreender melhor os processos subjacentes à diversificação e ao sucesso evolutivo dos ornitópodes, explorando simultaneamente como as alterações na biodiversidade se relacionam com padrões paleobiogeográficos e ambientais mais amplos ao longo da sua história evolutiva.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/francisco-costa.jpg",
+        "alt": "Dr. Francisco Costa",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Dr. Francisco Costa",
+       "aff": "Portugal · Investigador Independente<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou paleontólogo e paleoartista, Mestre em Paleontologia e Doutor em Geologia pela Universidade NOVA de Lisboa, especialista em dinossauros estegossauros. O foco da minha investigação é o estegossauro Miragaia longicollum do Jurássico Superior da Lourinhã, especificamente no estudo do estegossauro mais completo da Europa. A minha análise da sua paleoecologia, paleobiogeografia e da sua relação evolutiva com outros estegossauros baseia-se principalmente em osteologia, anatomia comparada e estudos filogenéticos. Adicionalmente, tenho experiência no estudo de colecções de trilobites de Arouca (Ordovícico) e da avifauna portuguesa.Aliado à minha investigação está o meu interesse pela reconstrução de animais vertebrados fósseis com recurso a fotogrametria, modelação 3D, escultura, replicação de ossos, ilustração (prática e digital), e edição gráfica digital. Numa vertente mais museológica, tenho prestado apoio na produção de várias exposições paleontológicas em museus portugueses. Sou também um apresentador regular em congressos científicos e em ações de divulgação científica para o público geral e para escolas.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/giacomo-gobbo.jpg",
+        "alt": "Giacomo Gobbo",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Giacomo Gobbo",
+       "aff": "Itália · Investigador Independente<br/>Institut Català de Paleontologia Miquel Crusafont, Barcelona, Espanha; Museu de la Conca Dellà, Lleida, Espanha",
+       "bio": "<p>Concluí tanto a minha licenciatura em Ciências Naturais como o meu mestrado em Biodiversidade e Evolução na Universidade de Bologna (Alma Mater Studiorum), onde centrei os meus estudos, estágios e teses no estudo da paleobiologia de dinossauros e vertebrados extintos. A minha investigação foca-se na paleobiologia dos dinossauros, com especial ênfase na reconstrução de tecidos moles cranianos e na paleopatologia. Atualmente, estou a investigar o sistema neurovascular craniano e o desenvolvimento dos tecidos moles periorais (ao redor da boca) dos dinossauros saurópodes e as suas implicações para a mastigação, comportamento alimentar, adaptações à sua dieta e para a termorregulação. Este trabalho aplica técnicas analíticas inovadoras, tais como a segmentação de tomografias computadorizadas (TAC) e micro-TAC e a modelação 3D, combinadas com conhecimentos interdisciplinares em anatomia comparada, fisiologia dos vertebrados e biologia moderna.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/joao-pratas-sousa.jpg",
+        "alt": "João Pratas e Sousa",
+        "par": false,
+        "style": "object-position:center 25%"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "João Pratas e Sousa",
+       "aff": "Portugal · Estudante de Doutoramento<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>A minha investigação centra-se no estudo e na identificação de ictiossauros do registo fóssil português. Tenho observado e analisado espécimes históricos em coleções de museus, fazendo comparações com espécimes anteriormente documentados de outras localidades e recorrendo à análise filogenética para identificar espécies. A minha investigação atual, no âmbito do meu doutoramento, envolve a utilização destes processos, bem como tomografias computadorizadas (TAC) e a criação de modelos 3D com base na segmentação dessas imagens, a fim de observar e identificar melhor as características dos espécimes, identificar melhor as descobertas mais recentes e obter uma melhor compreensão da taxonomia, paleoecologia e distribuição destes espécimes, estabelecendo ligações entre a fauna de répteis marinhos portugueses do Jurássico e a de outras localidades melhor documentadas.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/maria-rios.jpg",
+        "alt": "Dra. María Ríos",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADORA INTEGRADA",
+       "name": "Dra. María Ríos",
+       "aff": "Espanha · Investigadora Independente<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou uma paleontóloga de vertebrados especialista em evolução, sistemática e macroevolução dos girafídeos. Obtive a minha licenciatura e mestrado na Universidade de Valência e concluí o meu doutoramento em Biodiversidade e Biologia Evolutiva no Museu Nacional de Ciências Naturais (MNCN-CSIC), em Madrid, com foco na sistemática e evolução dos girafídeos do Mioceno Superior da Espanha. Entre 2020 e 2026, ocupei um cargo de pós-doutoramento FCT-CEEC na Universidade NOVA de Lisboa, no âmbito da unidade de investigação GeoBioTec. A minha investigação abrange a diversidade, a morfologia e a história evolutiva dos girafídeos fósseis de Espanha e da fauna Siwalik do Paquistão, bem como trabalhos em curso sobre girafídeos africanos e comunidades de grandes herbívoros. Os meus métodos incluem anatomia comparada, morfometria, análise filogenética e análise de redes ecológicas para investigar a evolução dos mamíferos e as alterações a longo prazo na biodiversidade.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/miguel-moreno-azanza.jpg",
+        "alt": "Miguel Moreno Azanza",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Miguel Moreno Azanza",
+       "aff": "Espanha · Professor Associado<br/>Grupo Aragosaurus-IUCA, Universidad de Zaragoza, Espanha",
+       "bio": "<p>Sou um paleontólogo especializado na evolução dos vertebrados e em biomateriais, com conhecimentos específicos sobre a estrutura das cascas de ovos e uma sólida base em geologia e cristalografia. Obtive o meu doutoramento em Ciências da Terra pela Universidade de Saragoça (Cum Laude, Menção Europeia) e sou autor de mais de 140 publicações e comunicações. O meu procedimento experimental inovador para a análise de cascas de ovos fósseis, utilizando a difração de elétrons retroespalhados (EBSD), é agora padrão entre os paleontólogos na Europa, nos EUA e na Coreia do Sul. Também escrevi scripts para análise cladística no TNT. Dirijo trabalhos de campo anuais em Espanha e Portugal. Os meus projetos colaborativos na América e na Europa garantiram quase 1 000 000 de euros em financiamento. Como investigador principal do OOdinolab, um laboratório e museu dedicado aos ovos fósseis, dedico-me à investigação e ao envolvimento do público. Contribuí igualmente para documentários e para a concessão do museu PALEOYMAS. Fui presidente da Sociedade Portuguesa de Paleontologia e trabalhei na primeira versão do projeto de lei sobre o património paleontológico de Portugal.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/mirella-lopez.jpg",
+        "alt": "Mirella López",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADORA COLABORADORA",
+       "name": "Mirella López",
+       "aff": "Espanha · Estudante de Doutoramento<br/>Universidad Complutense de Madrid, Espanha",
+       "bio": "<p>Licenciada em Geologia e com um mestrado em Paleontologia Avançada, estou atualmente a fazer um doutoramento na Universidade Complutense de Madrid, onde a minha investigação foca-se nos dentes de dinossauros terópodes da Península Ibérica. Tenho colaborado com várias instituições internacionais, incluindo a Universidade Nacional Autónoma do México, o Grupo de Biologia Evolutiva da UNED, o Centro Nacional de Investigação sobre a Evolução Humana (CENIEH) e o Museu da Lourinhã. Tenho experiência de trabalho em vários museus, incluindo o Centro Paleontológico de Enciso (La Rioja, Espanha), e participei em várias campanhas de escavação de fósseis de vertebrados em Espanha e Portugal. Participo também como assistente de ensino no Curso de Paleoicnologia e Restauro de Pegadas de Dinossauros em La Rioja (Espanha), na Universidade Complutense de Madrid.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/nicolai-christiansen.jpg",
+        "alt": "Nicolai A. Christiansen",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Nicolai A. Christiansen",
+       "aff": "Dinamarca · Investigador Independente",
+       "bio": "<p>A minha experiência abrange a coordenação de equipas de campo e o trabalho como preparador paleontológico no Museu da Lourinhã. Obtive um mestrado em paleontologia e sistemática pela Universidade Pierre e Marie Curie, em Paris, com um trabalho sobre a filogenia dos estegossauros e, no âmbito desse trabalho, participei na descrição do Miragaia longicollum, um dos incríveis holótipos que integram a coleção do museu. Atualmente, continuo a ter um grande interesse pelos estegossauros, mas estou a dedicar-me, de forma mais geral, aos conjuntos de vertebrados terrestres do Mesozóico. Até hoje, continuo a realizar trabalho de campo na Europa e em África.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/octavio-mateus.jpg",
+        "alt": "Dr. Octávio Mateus",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Octávio Mateus",
+       "aff": "Portugal · Professor Associado<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou licenciado em Biologia (Univ. de Évora) e Doutorado em Paleontologia pela Universidade NOVA de Lisboa. O meu principal tema de interesse é a paleontologia de dinossauros (ossos, ovos e pegadas), sobretudo do Jurássico de Portugal, mas também trabalhei com outros répteis (mosassauros, plesiossauros, crocodilos, tartarugas, etc.). Sou autor ou co-autor de mais 300 publicações (capítulos de livros, artigos científicos e resumos de conferências). Desde 1991 que participo e organizo escavações de dinossauros em Portugal, sobretudo em colaboração com o Museu da Lourinhã, conhecido por sua importante coleção de dinossauros. Em Angola descobri o primeiro dinossauro desse país no âmbito do Projecto PaleoAngola. O meu interesse por dinossauros já me levou a realizar escavações a Estados Unidos, Brasil, Gronelândia, Laos, Tunísia, Moçambique, Mongólia, Marrocos e Angola. Sou também fundador da Sociedade Portuguesa de Paleontologia.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/roberta-martino.jpg",
+        "alt": "Dra. Roberta Martino",
+        "par": false,
+        "style": "object-position:80% 15%"
+       },
+       "role": "INVESTIGADORA INTEGRADA",
+       "name": "Dra. Roberta Martino",
+       "aff": "Itália · Investigadora Independente<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Olá! Sou a Dra. Roberta Martino, uma investigadora italiana que estuda principalmente hipopotamídeos fósseis, desde o Neogénico até aos dias de hoje. Investiguei material proveniente de toda a Europa, incluindo Itália, Portugal, Espanha, Alemanha e Inglaterra. O meu principal objetivo é compreender a variabilidade craniana e pós-craniana dos hipopotamídeos fósseis, o seu paleoambiente, a sua distribuição paleobiogeográfica e as suas adaptações ao modo de vida semiaquático. Normalmente, aplico várias metodologias, que incluem uma abordagem mais clássica, como comparações morfológicas e morfométricas, aliadas a análises mais inovadoras, tais como a morfometria geométrica 3D e o microdesgaste dentário. Se quiserem saber mais sobre a minha investigação, não hesitem em contactar-me; estou sempre disponível para colaborar e ajudar outros investigadores!</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/simao-mateus.jpg",
+        "alt": "Dr. Simão Mateus",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Simão Mateus",
+       "aff": "Portugal · Diretor Científico<br/>Dino Parque Lourinhã, Portugal; GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Chamo-me Simão Mateus, sou Paleontólogo e o Diretor Científico do Dino Parque. Tenho um mestrado em Museologia, outro mestrado em Paleontologia e um Doutoramento em Estudos de Património com especialização em Museologia, no tema de Património Paleontológico. Trabalhei no Museu da Lourinhã, no Museu de História Natural e da Ciência da Universidade do Porto e atualmente no Dino Parque, onde sou o responsável pelo Laboratório de Preparação de Fósseis onde coopero com o Museu da Lourinhã na preparação de alguns dos seus achados. Fui o Investigador Responsável (IR) pelas equipas que nomearam duas espécies novas com base em espécimes do Museu da Lourinhã. Além da especialização em Museologia da Paleontologia também faço ilustração de fósseis, tema em que já fui convidado a dar seminários, interessando-me atualmente também na reconstituição 3D de espécimes.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/vicente-crespo.jpg",
+        "alt": "Dr. Vicente D. Crespo",
+        "par": false,
+        "style": null
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Dr. Vicente D. Crespo",
+       "aff": "Espanha · Professor Assistente<br/>Departamento de Botânica e Geologia, Universitat de València, Espanha",
+       "bio": "<p>A minha carreira científica centra-se na paleontologia dos vertebrados, em particular na evolução dos mamíferos fósseis, com um perfil de investigação internacional. A minha investigação incide sobre a sistemática, a paleobiogeografia, a paleoecologia e as respostas dos pequenos mamíferos às alterações climáticas do Mesozóico e do Cenozóico, integrando abordagens paleontológicas tradicionais com métodos quantitativos. Atualmente, sou Professor Assistente (Profesor Ayudante Doctor) na Universidade de Valência, onde concilio a investigação, o ensino e a orientação de estudantes. A minha carreira tem sido marcada por cargos de investigação competitivos e programas de financiamento em Espanha e Portugal, o que tem promovido uma linha de investigação independente e colaborações sustentadas com instituições em toda a Europa e nas Américas. A par da minha investigação e do ensino universitário, tenho orientado trabalhos de investigação de licenciatura, mestrado e doutoramento e promovido a comunicação científica internacional e a transferência de conhecimento. Sou também o fundador e organizador do Congresso Virtual de Paleontologia, uma iniciativa que alarga o acesso à divulgação científica e reforça a colaboração internacional no seio da comunidade paleontológica.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/victor-beccari.jpg",
+        "alt": "Dr. Victor Beccari",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Dr. Victor Beccari",
+       "aff": "Brasil · Investigador Pós-doutoral<br/>SNSB - Bayerische Staatssammlung für Paläontologie und Geologie, Alemanha",
+       "bio": "<p>Sou um paleontólogo brasileiro especializado em vertebrados, licenciado em Ciências Biológicas pela Universidade de São Paulo (USP), mestre em Universidade NOVA de Lisboa e doutorado em Ciências Geológicas pela Ludwig-Maximilians-Universität München (LMU). A minha investigação centra-se na osteologia e na taxonomia dos répteis, em particular dos rincocefálios e dos pterossauros, recorrendo a técnicas 3D (tomografia computadorizada e modelação 3D), à análise filogenética de máxima parcimónia e a métodos estatísticos para inferências ecomorfológicas. Interesso-me pela história evolutiva dos répteis mesozóicos, mas, para compreender melhor a sua diversidade ecológica e filogenética, estudo também a osteologia dos lepidosauros e crocodilos atuais.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/victor-lopez-rojas.jpg",
+        "alt": "Víctor López-Rojas",
+        "par": false,
+        "style": "object-position:top"
+       },
+       "role": "INVESTIGADOR INTEGRADO",
+       "name": "Víctor López-Rojas",
+       "aff": "Espanha · Estudante de Doutoramento<br/>GeoBioTec - Universidade NOVA de Lisboa, Portugal",
+       "bio": "<p>Sou um paleontólogo espanhol com formação em Biologia. Trabalhei como preparador de fósseis em laboratório, coordenei algumas escavações de campo na Lourinhã e ajudei a coordenar atividades com o Geoparque Oeste; atualmente, trabalho no Museu da Lourinhã. A minha investigação tem-se centrado na linhagem dos arcossauros crocodilianos. Fiz um doutoramento na Universidade NOVA de Lisboa, centrado na região pós-craniana dos fitossauros, um arcossauro muito semelhante aos crocodilos atuais, mas do Triássico Superior. Como a investigação sobre estes animais têm-se centrado na sua bizarra morfologia craniana, o resto do esqueleto tem sido negligenciado. A minha investigação ajudou a compreender melhor as suas relações internas e os seus diferentes estilos de vida graças ao enfoque pelo esqueleto axial e apendicular dos fitossauros. Além disso, tenho trabalhado e continuo a trabalhar com crocodilomorfos da Formação da Lourinhã.</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      },
+      {
+       "cls": "role team reveal",
+       "img": {
+        "src": "/img/equipa/xairo-calvo-perez.jpg",
+        "alt": "Xairo Calvo Pérez",
+        "par": false,
+        "style": "object-position:center 85%"
+       },
+       "role": "INVESTIGADOR COLABORADOR",
+       "name": "Xairo Calvo Pérez",
+       "aff": "Espanha · Investigador Independente",
+       "bio": "<p>Sou licenciado em Biologia pela Universidade de Santiago de Compostela e mestre em Paleontologia Aplicada pelas universidades de Alacant e Valência. O meu percurso de investigação em paleontologia teve início durante o mestrado, com um estudo sobre a reconstrução da estrutura esquelética do dinossauro Pelecanimimus polyodon e a sua interpretação paleoecológica. Desde então, tenho mantido um historial constante de participação em conferências científicas, tanto como participante, como também membro de comités organizadores, como foi o caso do «XXIII Encontro de Jovens Investigadores em Paleontologia». Também colaborei com o Museu, trabalhando no laboratório de preparação de fósseis durante um programa de estágios Erasmus, o que me levou a tornar-me, posteriormente, colaborador oficial da equipa de investigação. Até hoje, continuo a desenvolver e a publicar o meu trabalho sobre a paleoneuroanatomia do Pelecanimimus e participei em diversas atividades de divulgação, tais como a “EXPOCIENCIA” (Valência, 2022) e o “Pint of Science” (Brión, 2026).</p>",
+       "more": [
+        "Ler mais",
+        "Ler menos"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projectos-de-investigacao",
+   "cls": "sec",
+   "shead": {
+    "eyebrow": "03 · Projetos de Investigação",
+    "title": "Projetos de Investigação"
+   },
+   "blocks": [
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": null,
+     "html": "Projetos a Decorrer"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "Jurassic Horizon",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Sem financiamento</p><p>Esta colaboração com o FantiLab da Universidade de Bolonha tem como objetivo destacar a Lourinhã como uma das zonas mais fascinantes da Europa no domínio da paleontologia dos vertebrados, através da investigação científica, da divulgação pública das coleções e da valorização do património geo-paleontológico. Através da organização de uma escola de verão com o apoio do Museu da Lourinhã, os estudantes italianos têm acesso a intercâmbios educativos e formação prática no campo em áreas como o mapeamento geológico, a estratigrafia, a paleoecologia e a paleontologia. Os estudantes aprendem também os princípios básicos da preparação e conservação de fósseis, da gestão de coleções e da promoção e digitalização do património geológico. Estas ações valorizam o património científico do museu, sublinhando como o empenho de profissionais, voluntários e colaborações académicas tornou a região da Lourinhã num centro de excelência mundial em paleontologia e num local fundamental para a compreensão da evolução dos ecossistemas jurássicos.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Filippo Maria Rotatori, Carla Tomás</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã,  Università di Bologna</li><li><b>Período de execução:</b> 2026 - Em curso</li><li><b>Montante:</b> Nenhum</li></ul>"
+      },
+      {
+       "title": "PalAI",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado por Consejería de Educación, Ciencia y Universidades (Comunidad de Madrid)</p><p>Um projeto que combina Inteligência Artificial e tecnologias digitais para estudar, reconstruir, classificar e preservar fósseis de vertebrados, em particular crocodilomorfos do Mesozóico. Através da utilização de tomografias computadorizadas, fotogrametria e modelação 3D, pretende desenvolver protocolos automatizados para análise morfológica, reconstrução virtual e classificação. Pretende ainda criar uma base de dados aberta e padronizada que integre modelos tridimensionais, morfometria geométrica e perfis anatómicos. Estudos e comparações entre espécies fósseis e existentes irão investigar padrões evolutivos e funcionais, apoiando a investigação paleobiológica e promovendo a conservação do património e a transferência de conhecimento científico.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Eduardo Puértolas Pascual (IP)</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã,  IGME-CSIC Madrid</li><li><b>Período de execução:</b> 2026 - Em curso</li><li><b>Montante:</b> 119717€</li></ul><p class=\"footnote\">*Ayudas de atracción de talento investigador \"César Nombela\", Espanha (2025-T1/TEC-36393)</p>"
+      },
+      {
+       "title": "Fornos de Paimogo (Lourinhã) da época moderna.",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Sem financiamento</p><p>Trata-se de um projeto inserido no levantamento da carta arqueológica, no âmbito do doutoramento do Arqueólogo José Cruz (FCSH - Universidade NOVA de Lisboa). As prospecções e escavações feitas neste local permitiram reconhecer vestígios de uma olaria da época moderna, semelhantes àquela encontrada na Madeira e Cabo Verde. Isto sugere a existência de uma área de produção de formas utilizadas na indústria açucareira durante a expansão portuguesa. Este projecto visa contribuir para o conhecimento das dinâmicas de produção, circulação e comércio associadas à economia do açúcar no período moderno.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Carla Abreu</li><li><b>Instituições envolvidas:</b> FCSH-Universidade NOVA de Lisboa, Município da Lourinhã, Museu da Lourinhã</li><li><b>Período de execução:</b> 2025 - Em curso</li><li><b>Montante:</b> Nenhum</li></ul>"
+      },
+      {
+       "title": "Estruturas Pré-Históricas do Casal Leitão (Reguengo Grande, Lourinhã)",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Sem financiamento</p><p>Trata-se de um projeto inserido no levantamento da carta arqueológica, no âmbito do doutoramento do Arqueólogo José Cruz (FCSH - Universidade NOVA de Lisboa). As investigações feitas na zona de Casal Leitão, na Lourinhã, revelaram um conjunto significativo de estruturas pré-históricas negativas escavadas no subsolo. Os trabalhos arqueológicos desenvolvidos permitiram identificar contextos relacionados com atividades de combustão. Aguardam-se resultados de análises para a compreensão de outras práticas do quotidiano destas comunidades pré-históricas que habitaram esta região e das suas estratégias de exploração e ocupação do território.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Carla Abreu</li><li><b>Instituições envolvidas:</b> FCSH-Universidade NOVA de Lisboa, Município da Lourinhã, Museu da Lourinhã</li><li><b>Período de execução:</b> 2025 - Em curso</li><li><b>Montante:</b> Nenhum</li></ul>"
+      },
+      {
+       "title": "Paleoecology from Pleistocene brown bears through bioapatite stable isotopes (Portugal, Iberian Peninsula)",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado por The Paleontological Society</p><p>Um projeto centrado na composição biogeoquímica da bioapatite através da análise de isótopos estáveis (δ¹³C e δ¹⁸O) de vestígios fósseis de urso-pardo (Ursus arctos) e de fauna associada, provenientes de depósitos espeleológicos portugueses que datam do Pleistocénico. Este projeto tem como objetivo reconstruir a dieta dos ursos-pardos fósseis, avaliar a sazonalidade climática de Portugal durante o Pleistocénico e identificar tendências paleoecológicas na paleofauna portuguesa.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Darío Estraviz-López (IP)</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã, FCT-Universidade NOVA de Lisboa</li><li><b>Período de execução:</b> 01/06/2024 - Em curso</li><li><b>Montante:</b> 1500 $</li></ul><p class=\"footnote\">*2024 Student Research Grant, EUA</p>"
+      },
+      {
+       "title": "Systematics, paleoecology and paleobiogeography of the ichthyosaurs of Portugal",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Um projecto de investigação de Doutoramento centrado no estudo taxonómico e paleoecológico de ictiossauros do Jurássico de Portugal. O trabalho integrou novas escavações no terreno, análise filogenética, realização de TAC dos espécimes, segmentação dos mesmos para a criação de modelos 3D, observação e comparação com espécimes de outras localidades para reconstruir a sistemática, paleoecologia e paleogeografia dos ictiossauros no registo fóssil Português.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> João Pratas e Sousa (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade Nova de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/02/2022 - Em curso</li><li><b>Montante:</b> ~68000€</li></ul><p class=\"footnote\">*Concurso de Bolsas Doutoramento da FCT 2021, Portugal (2021.08727.BD)</p>"
+      },
+      {
+       "title": "Rota da Pedra à Cal",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Sem financiamento</p><p>Trata-se de um projeto multi-institucional com o objetivo de valorizar e divulgar o património associado à extração da pedra calcária, à produção de cal e às suas aplicações tradicionais no concelho da Lourinhã. Através de investigação, exposições, recolha de memórias locais e da criação da Rota da Pedra à Cal, o projeto procura preservar e dar a conhecer uma atividade que marcou a paisagem, a arquitetura e a identidade cultural da Lourinhã, promovendo simultaneamente a sua valorização patrimonial e educativa.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Carla Abreu</li><li><b>Instituições envolvidas:</b> Município da Lourinhã, Centro de Estudos Históricos da Lourinhã, LNEG, Museu da Lourinhã</li><li><b>Período de execução:</b> 2022 - Em curso</li><li><b>Montante:</b> Nenhum</li></ul>"
+      }
+     ]
+    },
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": "margin-top:56px",
+     "html": "Projetos Passados"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "Jurassic Sauropod Dinosaurs Dental Microwear Texture Analysis (DMTA)",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pelo Projeto SYNTHESYS+ (União Europeia)</p><p>Um projeto de curta duração que envolveu a aplicação de metodologias DMTA a dentes de dinossauros saurópodes do Jurássico Superior provenientes de Portugal, dos EUA e da Tanzânia. O trabalho consistiu na análise de moldes dentários de alta qualidade e de espécimes originais, através da utilização de um microscópio confocal associado a software de medição de superfícies. Isso resultou em trabalhos que detalham a paleoecologia destes herbívoros gigantes, juntamente com dados recolhidos para futuros estudos sobre outros répteis e mamíferos herbívoros analizados.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> André Saleiro (IP)</li><li><b>Instituições envolvidas:</b> Leibniz Institute for the Analysis of Biodiversity Change, Museum der Natur Hamburg, Museum Koenig Bonn, Museu da Lourinhã</li><li><b>Período de execução:</b> 31/10/2022 - 11/12/2022</li><li><b>Montante:</b> 2353€</li></ul><p class=\"footnote\">*SYNTHESYS+ Transnational Access Fellowship 4th Call, EU (DE-TAF-TA4-009)</p>"
+      },
+      {
+       "title": "The oldest ornithischian dinosaur perinate from Europe and the palaeobiology of basal iguanodontian dinosaurs.",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela European Synchrotron Radiation Facility (ESRF)</p><p>Quando foi realizada uma tomografia micro-CT num pequeno bloco de arenito com minúsculos ossos expostos, revelou-se um dinossauro ornitópode dryossaurídeo recém-nascido encapsulado no seu interior. O espécime está aproximadamente 70% completo e articulado, o que o torna, simultaneamente, um dos dinossauros mais completos de Portugal, um dos mais antigos dinossauros ornitópodes perinatais (recém-nascido/embrião) do mundo e o mais antigo da Europa. O espécime foi levado para a European Synchrotron Radiation Facility em Grenoble, onde foi submetido a imagiologia por raios X de sincrotrão para identificar outros ossos no interior do bloco e produzir secções histológicas através de imagiologia tomográfica. O projeto, dedicado à análise da anatomia esquelética, da fase de crescimento e da paleobiologia, proporcionou novos conhecimentos sobre a evolução das características reprodutivas e de desenvolvimento dos dinossauros ornitópodes.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Filippo Maria Rotatori (IP), Miguel Moreno Azanza</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã, ESFR</li><li><b>Período de execução:</b> 10/2022 - 11/2022</li><li><b>Montante:</b> ~95000€</li></ul><p class=\"footnote\">*Bolsas ESFR, França (ES-1225)</p>"
+      },
+      {
+       "title": "Differential evolution of skull and postcranial in Triassic archosaurs: unlocking the phytosaur phylogeny",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Esta bolsa de doutoramento centrou-se na compreensão das relações filogenéticas e do modo de vida dos fitossauros (arcossauros semelhantes a crocodilos do Triássico Superior). Apesar de grande parte dos estudos se centrarem no seu crânio, este projeto focou-se no seu esqueleto axial e apendicular, que não era analisado há quase dois séculos. Esta abordagem permitiu clarificar relações anteriormente incertas entre alguns táxons, como o caso do material português, e a descrição de uma nova espécie da Gronelândia.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Víctor López-Rojas (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/03/2022 - 28/2/2026</li><li><b>Montante:</b> ~68000€</li></ul><p class=\"footnote\">*Concurso de Bolsas Doutoramento da FCT 2021, Portugal (2021.06877.BD)</p>"
+      },
+      {
+       "title": "BioGeoSauria: Modeling the role of Iberia in the Mesozoic tetrapod paleobiogeography.",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Este projeto investigou o papel paleobiogeográfico da Placa Ibérica durante o Jurássico Superior e o Cretáceo Inferior, centrando-se na dispersão, evolução e endemismo dos vertebrados durante a abertura do Atlântico. Uma equipa internacional e multidisciplinar combinou trabalho de campo, coleções de museus, conjuntos de dados morfológicos e análises filogenéticas e paleobiogeográficas avançadas para testar hipóteses concorrentes. Os principais objetivos incluíram o aperfeiçoamento do contexto estratigráfico e cronológico das formações fósseis portuguesas, a reconstrução das relações evolutivas e dos padrões de dispersão nos principais grupos de vertebrados, e o desenvolvimento de reconstruções de nichos ancestrais e de modelos preditivos para orientar futuras descobertas fósseis. O projeto aprofundou a compreensão da evolução dos vertebrados e do papel da Península Ibérica na biogeografia do Mesozóico, ao mesmo tempo que apoiou a formação de doutorandos, enriqueceu a coleção do Museu e promoveu o envolvimento do público com a paleontologia.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Miguel Moreno Azanza (IP), Octávio Mateus, Eduardo Puértolas Pascual, Alexandre R. D. Guillaume, André Saleiro, Arthur Maréchal, Darío Estraviz López, Filippo Maria Rotatori, Francisco Costa, João Pratas e Sousa, Víctor López Rojas</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã, Universidad Complutense de Madrid, Universidad de Zaragoza, Universidade de Aveiro</li><li><b>Período de execução:</b> 01/12/2021 - 30/11/2024</li><li><b>Montante:</b> 25000€</li></ul><p class=\"footnote\">*Bolsas FCT, Portugal (PTDC/CTA-PAL/2217/2021)</p>"
+      },
+      {
+       "title": "Pleistocene vertebrates from Portugal: Paleobiodiversity, paleoecology and quality of the fossil record",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Um projeto de investigação de doutoramento centrado no estudo taxonómico e paleoecológico de vertebrados do Pleistocénico de Portugal. O trabalho integrou o levantamento de coleções históricas, novas escavações no terreno, morfometria geométrica, isótopos estáveis e técnicas de micro-TAC para reconstruir a paleobiodiversidade, a paleoecologia e o enviesamento do registo fóssil do Pleistocénico.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Darío Estraviz-López (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/06/2021 - 01/06/2025</li><li><b>Montante:</b> ~68000€</li></ul><p class=\"footnote\">*Concurso Bolsas Doutoramento da FCT 2020, Portugal (2020.05395.BD)</p>"
+      },
+      {
+       "title": "Diet and Niche Partitioning of Late Jurassic Giant Herbivores, with Focus on Portuguese Dinosaurs",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Este projeto de doutoramento desenvolveu um estudo paleoecológico dos dinossauros herbívoros da Formação da Lourinhã (Jurássico) de Portugal, focando-se maioritariamente nos saurópodes. O trabalho centrou-se na análise de dentes fósseis, utilizando dados anatómicos, geoquímicos, estatísticos e de microdesgaste dentário para compreender as preferências alimentares destes herbívoros gigantes e como se distribuiam pelos diferentes nichos paleoecológicos do Jurássico de Portugal.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> André Saleiro (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/01/2021 - 31/12/2024</li><li><b>Montante:</b> ~68000€</li></ul><p class=\"footnote\">*Concurso Bolsas Doutoramento da FCT 2020, Portugal (2020.05854.BD)</p>"
+      },
+      {
+       "title": "Lissamphibia and Lepidosauria in the Upper Jurassic of Portugal: systematics, palaeoecology and palaeobiogeography",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Este projeto de investigação de doutoramento analisou microfósseis de vertebrados da Formação de Lourinhã, do Jurássico Superior, em Portugal, e reexaminou espécimes provenientes da famosa mina de Guimarota, em Leiria. A análise de 5100 vestígios identificou os principais grupos de vertebrados e permitiu reconstruções paleoambientais preliminares em diferentes contextos de deposição. Os resultados revelaram uma fauna dominada por vertebrados anfíbios, diversos crocodilomorfos e táxons até então não documentados, incluindo uma nova espécie de lepidosauro primitivo. Os vestígios de albanerpetontídeos sustentaram a descrição da espécie mais antiga conhecida na Península Ibérica e da primeira em Portugal. Em conjunto com novo material espanhol, estas descobertas aprofundaram a compreensão da filogenia dos albanerpetontídeos, das suas relações evolutivas e da paleobiogeografia.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Alexandre R. D. Guillaume (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/04/2020 - 01/05/2024</li><li><b>Montante:</b> ~68000€</li></ul><p class=\"footnote\">*Concurso Bolsas Doutoramento da FCT 2019, Portugal (SFRH/BD/144665/2019)</p>"
+      },
+      {
+       "title": "Evolutionary Rates Of Basal Iguanodontians Around Jurassic-Cretaceous Transition In Europe",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela Fundação para a Ciência e Tecnologia</p><p>Este projeto de doutoramento reavaliou os dinossauros iguanodontianos do Jurássico Superior, centrando-se em espécimes da Formação da Lourinhã, em Portugal, com o objetivo de esclarecer a sua taxonomia, filogenia e macroevolução. A descoberta e descrição de material anteriormente ignorado, incluindo duas espécies novas, duplicou a diversidade conhecida de iguanodontianos no Jurássico Superior da formação. Os espécimes que representam diferentes estágios ontogenéticos sugerem populações prósperas. Através de novas análises filogenéticas utilizando o Método da Parcimónia Máxima e a Inferência Bayesiana, foram identificadas novas relações evolutivas, juntamente com o estabelecimento de um novo clado de iguanodontianos de crista alta. As filogenias datadas com base nas pontas das garras indicaram que os iguanodontianos se diversificaram e dispersaram durante o Jurássico Superior, enquanto as extinções subsequentes moldaram as comunidades do Cretácico. O estudo destacou Portugal e Espanha como regiões-chave para a compreensão da evolução dos iguanodontianos, das alterações no tamanho corporal e da diversificação ecológica.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Filippo Maria Rotatori (IP)</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 2020 - 2024</li><li><b>Montante:</b> ~70000€</li></ul><p class=\"footnote\">*Concurso Bolsas Doutoramento da FCT 2019, Portugal (SFRH/BD/146230/2019; COVID/BD/153554/2024)</p>"
+      },
+      {
+       "title": "BaryPT: The theropod Baryonyx from Portugal: Excavations, comparisons, museology and paleobiology",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado por Dino Parque Lourinhã e Pingo Doce</p><p>Estudo abrangente e reavaliação morfológica de um espécime de espinossaurídeo da coleção do Museu da Lourinhã (ML1190), datado do Período Cretáceo e atribuído ao Baryonyx walkeri. As tarefas incluíram novos trabalhos de escavação no local original da descoberta (Sesimbra) e a preparação do fóssil. O estudo dos restos mortais centrou-se em análises de anatomia comparada no âmbito do registo de terópodes ibéricos, tendo resultado numa exposição museológica personalizada e na publicação dos resultados da investigação.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Octávio Mateus (IP),Darío Estraviz-López</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã, FCT-Universidade NOVA de Lisboa</li><li><b>Período de execução:</b> 01/02/2020 - 01/11/2020</li><li><b>Montante:</b> 29915€</li></ul><p class=\"footnote\">*Bolsas Super Animais 3 - Dinossauros, Portugal</p>"
+      },
+      {
+       "title": "LOURI-QAVE: Vertebrados Quaternários do Concelho da Lourinhã",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pelo Grupo de Etnografia e Arqueologia da Lourinhã</p><p>Projeto que combina trabalho de campo, inventariação sistemática e estudo de vestígios fósseis de vertebrados do Quaternário recuperados no município da Lourinhã e noutras localidades do país. Este projeto foi desenvolvido com o objetivo de aprofundar o nosso conhecimento sobre as faunas de mamíferos fósseis portugueses e as coleções museológicas que preservam esses vestígios, bem como promover o património paleontológico do Quaternário de Portugal.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Darío Estraviz-López (IP)</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã</li><li><b>Período de execução:</b> 01/10/2019 - 01/06/2021</li><li><b>Montante:</b> 4900€</li></ul><p class=\"footnote\">*Programa de Incentivo à Investigação Horácio Mateus, Portugal</p>"
+      },
+      {
+       "title": "MiCrocs-PHIMM: Ressuscitando crocodilos anões do jurássico de Portugal.",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pelo Grupo de Etnografia e Arqueologia da Lourinhã</p><p>Projeto coordenado pelo investigador de pós-doutorado Dr. Eduardo Puértolas Pascual do Departamento de Ciências da Terra da Faculdade de Ciências e Tecnologia da Universidade Nova de Lisboa, FCT-UNL (Caparica, Portugal). Consistiu numa proposta para a preparação laboratorial, estudo, publicação científica da rica colecção do Museu da Lourinhã relativa a pequenos crocodilos do Jurássico Superior da Formação Lourinhã. Contou também com a elaboração de uma proposta para uma possível exposição dedicada a este espólio</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Eduardo Puértolas Pascual (IP)</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã, FCT-Universidade NOVA de Lisboa</li><li><b>Período de execução:</b> 2019 - 2021</li><li><b>Montante:</b> 5124€</li></ul><p class=\"footnote\">*Programa de Incentivo à Investigação Horácio Mateus, Portugal (PIIM/2019/004)</p>"
+      },
+      {
+       "title": "DragonClaw Project: Reavaliação do holótipo de Draconyx loureiroi",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pelo Grupo de Etnografia e Arqueologia da Lourinhã</p><p>Em 2001, foi descrita uma nova espécie de dinossauro por investigadores do Museu da Lourinhã: o ornitópode português Draconyx loureiroi. Este foi o terceiro caso em que uma nova espécie foi descrita a partir da coleção paleontológica do museu. Em 2019, este projeto conduziu a reavaliação anatómica, descrição osteológica e revisão taxonómica do espécime holótipo do Draconyx loureiroi.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Filippo Maria Rotatori (IP)</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã</li><li><b>Período de execução:</b> 2019 - 2020</li><li><b>Montante:</b> 3800€</li></ul><p class=\"footnote\">*Programa de Incentivo à Investigação Horácio Mateus, Portugal</p>"
+      },
+      {
+       "title": "MicroSaurus",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado por Dino Parque Lourinhã &amp; Pingo Doce</p><p>Um projeto de Ciência Cidadã que envolveu as comunidades locais e os visitantes do Museu da Lourinhã e do PDL, através de workshops supervisionados por paleontólogos. Cada workshop contou com material didático (guia impresso e apresentação oral) para explicar aos participantes o que são microfósseis de vertebrados e como os reconhecer. Durante uma sessão de 20 minutos, cada participante recolheu microfósseis a partir de sedimentos lavados em crivo, provenientes de diferentes localidades da Formação da Lourinhã, utilizando um microscópio estereoscópico. As suas descobertas foram posteriormente verificadas pelos paleontólogos e, em seguida, adicionadas à coleção do Museu. No total, o MicroSaurus contou com 393 participantes ao longo de um total de 202 horas, o que resultou na recolha de 11464 fósseis, que foram estudados por Alexandre Guillaume durante o seu doutoramento.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Miguel Moreno-Azanza (IP), Alexandre R. D. Guillaume</li><li><b>Instituições envolvidas:</b> Museu da Lourinhã, Dino Parque Lourinhã</li><li><b>Período de execução:</b> 01/02/2019 - 31/07/2020</li><li><b>Montante:</b> 30000€</li></ul><p class=\"footnote\">*Bolsas Super Animais 3 - Dinossauros, Portugal</p>"
+      },
+      {
+       "title": "XTalEggs: Applying microtextural analysis and geochemistry to explore phylogeny and functional adaptation in archosaurian eggshells",
+       "bodyCls": "",
+       "body": "<p class=\"fund\">Financiado pela  Fundação para a Ciência e Tecnologia</p><p>Archosaurian eggshell is a biomaterial, consisting of a protein and a mineralized phase, and evolved for over 200 my. It is a multipurpose tissue: it protects the embryo while allowing breathing and serves as a reservoir of calcium for bone formation. Most of the studies on eggshells are limited to descriptions based on electron and petrographic microscope images. This project applied a wide array of analytical techniques common in materials science, but new in paleontology, to explore the microtexture and geochemistry of these eggshells. The project aimed to determine whether mineralized eggshells are ancestral in Archosauria, assess the use of eggshell features in phylogenetic analyses, and investigate how crystal shape influences calcium supply for bone formation. This project not only contributed to the study of the Portuguese palaeontological heritage, but also had implications in materials and poultry sciences.</p><ul class=\"meta\"><li><b>Investigadores envolvidos:</b> Miguel Moreno-Azanza (IP), Octávio Mateus, Eduardo Puértolas Pascual</li><li><b>Instituições envolvidas:</b> FCT-Universidade NOVA de Lisboa, Museu da Lourinhã</li><li><b>Período de execução:</b> 01/08/2018 - 31/08/2021</li><li><b>Montante:</b> 237205€</li></ul><p class=\"footnote\">*Bolsas FCT (PTDC/CTA-PAL/31656/2017)</p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "artigos-cientificos",
+   "cls": "sec alt",
+   "shead": {
+    "eyebrow": "04 · Produção Científica",
+    "title": "Produção Científica"
+   },
+   "blocks": [
+    {
+     "t": "keys",
+     "cls": "keys reveal",
+     "items": [
+      [
+       "146",
+       "Artigos e Datasets"
+      ],
+      [
+       "11",
+       "Livros e Capítulos"
+      ],
+      [
+       "1997–2026",
+       "Período de publicação"
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": "margin-top:56px",
+     "html": "Publicações"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "2026",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Beccari, V., Jones, M. E., Villa, A., Martino, R., Regnault, S., Glaw, F., &amp; Rauhut, O. W. (2026). The axial skeleton of the tuatara (Rhynchocephalia: Sphenodon): insights on intraspecific variability, ontogeny, sexual dimorphism, and remarks on fossil taxa. Zoological Journal of the Linnean Society, 206(4), zlaf135. <a href=\"https://doi.org/10.1093/zoolinnean/zlaf135\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Beccari, V., &amp; Rauhut, O. W. M. (in press). First occurrence of rhynchocephalians (Lepidosauria: Sphenodontidae) from the Middle Jurassic (Bathonian) of Grand Causses, France. Earth and Environmental Science Transactions of the Royal Society of Edinburgh, 1–9. <a href=\"https://doi.org/10.1017/S1755691026101182\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Beccari, V., &amp; Rauhut, O. W. M. (in press). The first rhynchocephalian from the Late Jurassic of South America (Cañadón Calcáreo Formation, Chubut, Argentina). Ameghiniana, 63(4), 236-243. <a href=\"https://doi.org/10.5710/AMGH.21.08.2026.3703\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Calvo-Pérez, X., Cuesta, E. (2026). Inside the head of Pelecanimimus polyodon (Ornithomimosauria, Dinosauria): Occipital palaeoneuroanatomy of the early branching ornithomimosaur from Las Hoyas fossil site (Early Cretaceous, Cuenca, Spain). Spanish Journal of Palaeontology, 41 (1), p. 13–28. <a href=\"https://doi.org/10.7203/sjp.33856\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Coimbra, R., de Winter, N., Ríos, M., Bernardino, R., Estraviz-López, D., Lohmann, P., Martino, R., Grandal-d'Anglade, A., Rocha, F., &amp; Claeys, P. (2026). Detection of dietary stress and geophagic behaviour forced by dry seasons in Miocene Gomphotherium, Biogeosciences, 23(5), 1833-1858. <a href=\"https://doi.org/10.5194/bg-23-1833-2026\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Costa, F. (2026). Dacentrurine Stegosaurs in North America: New Occurrences from the Upper Jurassic of USA (Morrison Formation). Diversity, 18(3), 143. <a href=\"https://doi.org/10.3390/d1803014\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Allende Mosquera, A., Arnal, F.A.M., Gamonal, A.; González Dionis, J.; Guerrero Arenas, R.; Jiménez Hidalgo, E.; Ríos Ibañez, M.; Sánchez García, A.; Vlachos, E. (2026). The 5th Palaeontological Virtual Congress: building a global community without borders (2nd part). PalZ 100, 417–418 (2026). <a href=\"https://doi.org/10.1007/s12542-026-00823-7\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., García-Vázquez, A., Ríos-Ibáñez, M., &amp; Grandal-d'Anglade, A. (2026). Pleistocene brown bears from Portugal: Morphometric trends, paleoenvironmental drivers and paleobiological inferences. Palaeogeography, Palaeoclimatology, Palaeoecology, 698, p. 113964. <a href=\"https://doi.org/10.1016/j.palaeo.2026.113964\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A.R.D, Evans, S.E, Jones, M.E.H., Puértolas-Pascual, E., Moreno-Azanza, M. (2026). New albanerpetontid species (Lissamphibia) from the Late Jurassic of Portugal. Journal of Systematic Palaeontology, 24 (1). <a href=\"https://doi.org/10.1080/14772019.2025.2580623\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marquina-Blasco, R., Montoya, P., Ruiz-Sánchez, F.J., Crespo, V.D. (2026). Early Miocene herpetofauna from the Ribesalbes-Alcora Basin (Castelló, Eastern Spain): a first step toward modern herpetofaunas in the Iberian Peninsula. Fossil Record, 29 (2), 533–574 | <a href=\"https://doi.org/10.3897/fr.29.189879\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Di Patti, C., &amp; Pandolfi, L. (2026). More than just appendages: systematic, paleobiogeographic and paleoenvironmental implications of the extinct Sicilian hippopotamus postcrania. Journal of Mammalian Evolution, 33(2), 24. <a href=\"https://doi.org/10.1007/s10914-026-09821-7\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Fidalgo, D., Rivals, F., &amp; Pandolfi, L. (2026). Eco-phenotypic diversity in European Middle Pleistocene Hippopotamus populations. Journal of Vertebrate Paleontology, e2639592. <a href=\"https://doi.org/10.1080/02724634.2026.2639592\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Rivals, F., Di Patti, C., &amp; Pandolfi, L. (2026). Reconstructing the feeding behaviour of the dwarf Sicilian hippopotamus Hippopotamus pentlandi and the implications for Hippopotamidae paleodiets. Frontiers in Ecology and Evolution, 14, 1761431. <a href=\"https://doi.org/10.3389/fevo.2026.1761431\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Quaranta, M., Rotatori, F. M., Gamboa, S., Martino, R., &amp; Ríos, M. (2026). Walking with giants: exploring dispersal routes in Giraffidae. Journal of Mammalian Evolution, 33(2), 16. <a href=\"https://doi.org/10.1007/s10914-026-09820-8\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rocchi F., Rotatori, F. M., Ferreira G.S., &amp; Fanti, F. An exquisitely preserved young iguanodontian from the Upper Jurassic of Tanzania sheds light on skeletal fusion patterns within Archosauria (2026). Papers in Palaeontology, 12(3), e70085. <a href=\"https://doi.org/10.1002/spp2.70085\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Chiarenza, A. A., Fanti, F., &amp; Moreno-Azanza, M. The early origin of Iguanodontia: new insights into the macroevolution, diversity and biogeography of the clade (2026). Palaeontology. 69, e70057. <a href=\"https://doi.org/10.1111/pala.70057\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Saleiro, A., Tschopp, E., Daasch, A., Kaiser, T. M., Wiesinger, R., &amp; Winkler, D. E. (2026). Acquisition of and quality assessment in a dataset for dental microwear texture analysis (DMTA) of sauropod teeth. Historical Biology, 38(9), p.3534-3545. <a href=\"https://doi.org/10.1080/08912963.2026.2627437.\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Vasile Ş., Haiduc B.-S., Crespo V.D., Kovalchuk O., Torcărescu B-A., Ţabără D. &amp; Loghin S. (2026) - The vertebrate fossil assemblage from Stăuceni (Botoşani County, northeastern Romania): a mixture of Miocene and Pliocene–Pleistocene elements revealing a complex sedimentary evolution along the margin of the East European Platform. Rivista Italiana di Paleontologia e Stratigrafia, 132(3): 633-654. <a href=\"https://doi.org/10.54103/2039-4942/31853\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A. R. D., Blain, H.-A., Puértolas-Pascual, E., &amp; Moreno-Azanza, M. (2026). Synorerpeton ribagorzana gen. et sp. nov. (Lissamphibia, Albanerpetontidae) from the uppermost Maastrichtian of Europe: A witness to the last giants. Cretaceous Research, 191, 106505. <a href=\"https://doi.org/10.1016/j.cretres.2026.106505\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Muscioni, M., Rotatori, F. M., Chiarenza, A. A., Dreossi, D., &amp; Fanti, F. (2026). The bird-like complexity of hadrosauroid beaks. Royal Society Open Science, 13(11), 260392. <a href=\"https://doi.org/10.1098/rsos.260392\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2025",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Badea, D. D., Răţoi, B. G., Crespo, V. D., &amp; Brânzilă, M. (2025). The small mammal assemblage from the Late Miocene of Dolhesti-1 (Moldavian Platform - Romania). Geobios, 88, 5-14. <a href=\"https://doi.org/10.1016/j.geobios.2024.11.001\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Blanco, F., Lazagabaster, I. A., Sanisidro, Ó., Bibi, F., Heckeberg, N. S., Ríos, M., Mennecart, B., Alberdi, M. T., Prado, J. L., Saarinen, J., Silvestro, D., Müller, J., Calatayud, J., &amp; Cantalapiedra, J. L. (2025). Two major ecological shifts shaped 60 million years of ungulate faunal evolution. Nature Communications, 16(1), 4648. <a href=\"https://doi.org/10.1038/s41467-025-59974-x\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Beccari, V., Guillaume, A. R. D., Jones, M. E. H., Villa, A., Cooper, N., Regnault, S., Rauhut, &amp; O. W. M. (2025). An arboreal rhynchocephalian from the Late Jurassic of Germany, and the importance of the appendicular skeleton for ecomorphology in lepidosaurs. Zoological Journal of the Linnean Society, 204(3), zlaf073 <a href=\"https://doi.org/10.1093/zoolinnean/zlaf073\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Beccari, V., Villa, A., Jones, M. E. H., Ferreira, G. S., Glaw, F., &amp; Rauhut, O. W. M. (2025). A juvenile pleurosaurid (Lepidosauria: Rhynchocephalia) from the Tithonian of the Mörnsheim Formation, Germany. The Anatomical Record, 308(3), 844–867. <a href=\"https://doi.org/10.1002/ar.25545\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Costa, F., Maidment, S., Sequero, C., &amp; Crespo, V. D. (2025). Miragaia longicollum MG 4863: New fossil and historical evidence from the most complete stegosaur from Europe. Comunicações Geológicas, 112(1), 35-58. <a href=\"https://doi.org/10.34637/xs1n-3d27\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V. D. (2025). La prehistòria i protohistòria d’Orpesa, un viatge emocionant fins els ibers. L'Assalt: Revista Cultural d'Orpesa. 24, 45-47.</li><li>Crespo, V. D., &amp; Castillo, C. (2025). … and the devil is in the details: A response to Furió et al. (2024). Palaeoworld, 34(4), 1-9. <a href=\"https://doi.org/10.1016/j.palwor.2025.200932\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V. D., &amp; Goin, F. J. (2025). The Weddell Line, an early Cenozoic biogeographical barrier among Southern Hemisphere terrestrial mammals. Ameghiniana, 62(2), 175-195. <a href=\"https://doi.org/10.5710/AMGH.10.10.2024.3613\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V. D., Ríos, M., Marquina-Blasco, R., &amp; Montoya, P. (2025). The early miocene muroids (Muroidea, Rodentia) of the Ribesalbes-Alcora Basin (Spain): A thriving haven during a time of migration. Fossil Record, 28(1), 187-218. <a href=\"https://doi.org/10.3897/fr.28.138478\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., Grandal-d'Anglade, A., &amp; Ríos, M. (2025). Early Pleistocene (Epivillafranchian) vertebrates from Portugal: An updated review. Geobios, 88–89, p. 77–89. <a href=\"https://doi.org/10.1016/j.geobios.2024.08.001\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Fidalgo, D., Bibi, F., Pandolfi, L., Boisserie, J. R., Martino, R., El Eshraky, K., ... &amp; Rosas, A. (2025). Impact of Life History on Hippopotamus Skull Ontogeny. Evolution &amp; Development, 27(3), e70013. <a href=\"https://doi.org/10.1111/ede.70013\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Galván, S., Gamboa, S., Chiarenza, A. A., Rotatori, F. M., Oliver, A., &amp; Varela, S. (2025). Future palaeontologists will detect current mammal latitudinal biodiversity gradient. Global Ecology and Biogeography, 34(6), e70075. <a href=\"https://doi.org/10.1111/geb.70075\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guerrero Arenas, R., Sánchez García, A., Vlachos, E., Gamonal, A., Martín Arnal, F. A., Cruzado Caballero, P., González Dionis, J., Ríos, M., &amp; Crespo, V. D. (2025). 4th Palaeontological Virtual Congress. How palaeontology advances in the XXI century. Geobios, 88-89, 1-4. <a href=\"https://doi.org/10.1016/j.geobios.2024.12.001\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A. R. D., Puértolas-Pascual, E., &amp; Moreno-Azanza, M. (2025). Revisiting the choristodere and stem-lepidosaur specimens of the Guimarota Beds (Kimmeridgian, Portugal): taxonomic implications. Acta Palaeontologica Polonica, 70(1), 77-96. <a href=\"https://doi.org/10.4202/app.01202.2024\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Jésus, V. J. P., Mateus O., Milàn J., &amp; Clemmensen L. B. (2025). Late Triassic small and medium-sized vertebrates from the Fleming Fjord Group of the Jameson Land Basin, central East Greenland. Palaentologia Electronica, 28(1), a20. <a href=\"https://doi.org/10.26879/1423\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Jiangzuo, Q., Madurell-Malapeira, J., Li, X., Estraviz-López, D., Mateus, O., Testu, A., Li, S., Wang, S., &amp; Deng, T. (2025). Insights on the evolution and adaptation toward high-altitude and cold environments in the snow leopard lineage. Science Advances, 11(3), eadp5243. <a href=\"https://doi.org/10.1126/sciadv.adp5243\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Lindgren, J., Lomax, D., Szász, R. Z., Marx, M., … &amp; Nilson, D. (2025). Adaptations for stealth in the wing-like flippers of a large ichthyosaur. Nature, 644, 976–983. <a href=\"https://doi.org/10.1038/s41586-025-09271-w\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>López‐Rojas, V., Moreno‐Azanza, M., &amp; Puértolas‐Pascual, E. (2025). Systematic utility of the phytosaur post‐dentary mandibular region. Papers in Palaeontology, 11(6), e70045. <a href=\"https://doi.org/10.1002/spp2.70045\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Maíllo, J., Hidalgo-Sanz, J., Gasca, J. M., Canudo, J. I., &amp; Moreno-Azanza, M. (2025). Intraskeletal histovariability and skeletochonology in an ornithopod dinosaur from the Maestrazgo Basin (Teruel, Spain). Journal of Anatomy, 247(3-4), 643-664. <a href=\"https://doi.org/10.1111/joa.14225\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Maíllo, J., Hidalgo-Sanz, J., Moreno-Azanza, M., &amp; Gasca, J. M. (2025). Osteohistología e implicaciones locomotoras a partir de una tibia de dinosaurio ornitópodo de la Formación El Castellar (Cretácico Inferior, Teruel). Geogaceta, 78, 71-74. <a href=\"https://doi.org/10.55407/geogaceta113669\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Maréchal, A., Rotatori, F. M., Merella, M., Puértolas-Pascual, E., Sequero, C., Pereira, R., Nsungani, P., Mateus, O. (2025). A new Maastrichtian hyposaurine dyrosaurid (Crocodylomorpha) from Namibe province, Angola. Zoological Journal of the Linnean Society, 204(4), zlaf092. <a href=\"https://doi.org/10.1093/zoolinnean/zlaf092\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Di Patti, C., Ríos, M., Rook, L., Di Febbraro, M., Raia, P., &amp; Pandolfi, L. (2025). An enduring palaeontological riddle: how many hippopotamid species roamed Sicily? The case study of Amoroso Cave. Zoological Journal of the Linnean Society, 204, zlaf063. <a href=\"https://doi.org/10.1093/zoolinnean/zlaf063\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Ríos, M., Rook, L. Pandolfi, L. (2025). Is Hippopotamus antiquus (Mammalia, Hippopotamidae) affected by body size variations? The contribution of the Mosbach (Germany, Middle Pleistocene) specimen. PalZ, 1-21. <a href=\"https://doi.org/10.1007/s12542-025-00728-x\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marx, M., Sachs, S., Kear, B. P., Eriksson, M.E., Nilkens, K., &amp; Lindgren, J. (2025). A new specimen of Plesiopterys wildi reveals the diversification of cryptoclidian precursors and possible endemism within European Early Jurassic plesiosaur assemblages. PeerJ, 13, e18960. <a href=\"https://doi.org/10.7717/peerj.18960\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marx, M., Sjövall, P., Kear, B. P., Jarenmark, M., Eriksson, M. E., Sachs, S., Nilkens, K., Op De Beeck, M., &amp; Lindgren, J. (2025). Skin, scales, and cells in a Jurassic plesiosaur. Current Biology, 35(5), p. 1113-1120. <a href=\"https://doi.org/10.1016/j.cub.2025.01.001\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Patrocínio, S., Panciroli, E., Rotatori, F. M., Mateus, O., Milàn, J., Clemmensen, L. B., &amp; Crespo, V. D. (2025). The oldest definitive docodontan from central East Greenland sheds light on the origin of the clade. Papers in Palaeontology, 11(3), e70022. <a href=\"https://doi.org/10.1002/spp2.70022\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Pratas e Sousa, J., Roldão, I. M., Ríos, M., &amp; Puértolas-Pascual, E. (2025). A new ichthyosaur from the Lower Jurassic of Portugal (Iberian Peninsula). Acta Palaeontologica Polonica, 70(1), 179-192. <a href=\"https://doi.org/10.4202/app.01199.2024\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas-Pascual, E. (2025). New dwarf crocodylomorph from the Upper Jurassic of Portugal and the first neuroanatomical data for Atoposauridae. Fossil record, 28(2), 321-346. <a href=\"https://doi.org/10.3897/fr.28.167846\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Ríos, M., Cantero, E., Martino, R., Estraviz-López, D., Crespo, V. D., Lohmann, P., &amp; Morales, J. (2025). Description of newly discovered cranial remains of Decennatherium rex juveniles from Batallones-10 (Late Miocene, Iberian Peninsula). Historical Biology, 37(6), 1500–1507. <a href=\"https://doi.org/10.1080/08912963.2024.2376359\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Escaso, F., Camilo, B., Bertozzo, F., Malafaia, E., Mateus, O., Mocho, P., Ortega, F., &amp; Moreno-Azanza, M. (2025). Evidence of large-sized ankylopollexian dinosaurs (Ornithischia: Iguanodontia) in the Upper Jurassic of Portugal. Journal of Systematic Palaeontology, 23(1), 2470789. <a href=\"https://doi.org/10.1080/14772019.2025.2470789\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Ruciński, M., Campos, H., Mateus, O., &amp; Werneburg, I. (2025). Novel record of placodont remains including a Henodus cranium from the Upper Triassic Silves Group of the Algarve, southern Portugal. Journal of Vertebrate Paleontology, 44(5), e2460445. <a href=\"https://doi.org/10.1080/02724634.2025.2460445\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Saleiro, A., &amp; Tschopp, E. (2025). New sauropod teeth from the Upper Jurassic of Portugal and their implications for sauropod dental evolution. Papers in Palaeontology 11, e70001. <a href=\"https://doi.org/10.1002/spp2.70001\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Saleiro, A., Tschopp, E., Daasch, A., Kaiser, T. M., Wiesinger, R., Winkler, D. E. (2025). [Dataset] A dataset for dental microwear texture analysis (DMTA) of sauropod dinosaur teeth. Universität Hamburg, Zentrum für Nachhaltiges Forschungsdatenmanagement. Version 2. <a href=\"http://doi.org/10.25592/uhhfdm.16992.\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Solounias, N., &amp; Ríos, M. (2025). Orea leptia: discovery of a new genus and species with the slenderest metatarsal among ruminants (Giraffidae, Mammalia). Journal of Systematic Palaeontology, 23(1), 2509642. <a href=\"https://doi.org/10.1080/14772019.2025.2509642\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Winkler, D. E., Tschopp, E., Saleiro, A., Wiesinger, R., &amp; Kaiser, T. M. (2025). Dental microwear texture analysis reveals behavioural, ecological and habitat signals in Late Jurassic sauropod dinosaur faunas. Nature Ecology &amp; Evolution, 9(9), p. 1719-1730. <a href=\"https://doi.org/10.1038/s41559-025-02794-5\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2024",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Antunes, V., Menezes, M., Tomás, C., Cruz, J., Liestol, G., &amp; Serra, J. (2024). Recuperação e salvaguarda do “genius loci” de um Forte das Memórias–Paimogo, Lourinhã. Desenvolvimento e Sociedade, 12, 123-128. <a href=\"https://www.revistas.uevora.pt/index.php/desenvolvimento_sociedade/article/view/721\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., Grandal-d'Anglade, A., &amp; Ríos, M. (2024). The dawn of Pleistocene vertebrate paleontology in Portugal. Zubía, (42), 305-310. <a href=\"https://dialnet.unirioja.es/descarga/articulo/9850437.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Fidalgo, D., Madurell-Malapeira, J., Martino, R., Pandolfi, L., &amp; Rosas, A. (2024). An Updated Review of The Quaternary Hippopotamus Fossil Records from the Iberian Peninsula. Quaternary, 7(1), 4. <a href=\"https://doi.org/10.3390/quat7010004\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Hendrickx, C., Cerroni, M. A., Agnolín, F. L., Catalano, S., Ribeiro, C. F., &amp; Delcourt, R. (2024). Osteology, relationship, and feeding ecology of the theropod dinosaur Noasaurus leali, from the Late Cretaceous of North-Western Argentina. Zoological Journal of the Linnean Society, 202(4), zlae150. <a href=\"https://doi.org/10.1093/zoolinnean/zlae150\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>López-Rojas, V., Mateus, S., Mateus, O., Marinheiro, J., &amp; Puértolas-Pascual, E. (2024). A new goniopholidid crocodylomorph from the Late Jurassic of Portugal. Palaeontologia Electronica, 27(1), a5. <a href=\"https://doi.org/10.26879/1316\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martí Mus, M., &amp; López-Rojas, V. (2024). Primary phosphate mineralization in mandibular elements of middle paleozoic archaeostracans from Spain. Journal of Iberian Geology, 50, 683–692 . <a href=\"https://doi.org/10.1007/s41513-024-00274-6\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Marra, F., Beccari, V., Ríos, M., &amp; Pandolfi, L. (2024). Middle Pleistocene Hippopotamus amphibius (Mammalia, Hippopotamidae) from southern Europe: Implications for morphology, morphometry and biogeography. Quaternary Science Reviews, 331, 108613. <a href=\"https://doi.org/10.1016/j.quascirev.2024.108613\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Marra, F., Ríos, M., &amp; Pandolfi, L. (2024). The Middle Pleistocene hippopotamus from Malagrotta (Latium, Italy): new data and future perspectives, Quaternary, 7(1), 13. <a href=\"https://doi.org/10.3390/quat7010013\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Sianis, P. D., Estraviz-López, D., Rotatori, F. M., Conti, S., &amp; Ríos, M. (2024). Disentangling morphological variation in metapodials of giraffids: Modern and traditional approaches. Organisms Diversity &amp; Evolution, 24(2), 201-213. <a href=\"https://doi.org/10.1007/s13127-024-00647-w\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Zanolli, C., Fidalgo, D., Pandolfi, L. (2024). Talking heads: disentangling the shape changes of the large extant hippopotamus during its ontogenetic development. Integrative Zoology, 0: 1–5. <a href=\"https://doi.org/10.1111/1749-4877.12850\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Palombo, M. R., Giaccio, B., Monaco, L., Martino, R., Amanatidou, M., &amp; Pandolfi, L. (2024). The Lost MIS 11c Mammalian Fauna from Via dell'Impero (Rome, Italy). Quaternary, 7(4): 54. <a href=\"https://doi.org/10.3390/quat7040054\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Ríos, M., Cantero, E., Martino, R., Estraviz-López, D., Crespo, V. D., Lohmann, P., &amp; Morales, J. (2024). Description of newly discovered cranial remains of Decennatherium rex juveniles from Batallones-10 (Late Miocene, Iberian Peninsula). Historical Biology, 1-8. <a href=\"https://doi.org/10.1080/08912963.2024.2376359\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Ferrari, L., Sequero, C., Camilo, B., Mateus, O., &amp; Moreno-Azanza, M. (2024). An unexpected early-diverging iguanodontian dinosaur (Ornithischia, Ornithopoda) from the Upper Jurassic of Portugal. Journal of Vertebrate Paleontology. 43(4), e2310066. <a href=\"https://doi.org/10.1080/02724634.2024.2310066\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2023",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Crespo, V.D., Cruzado-Caballero, P., &amp; Castillo, C. (2023). First afrosoricid out of Africa: an example of Pliocene ‘tourism’ in Europe. Paleoworld. 32- 3, 367-372. <a href=\"https://doi.org/10.1016/j.palwor.2023.03.006\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Rios, M., Marquina-Blasco, R., Montoya, P. (2023). They are all over the place! The exceptional high biodiversity of dormice in the Early Miocene of the Ribesalbes-Alcora Basin (Spain). Geodiversitas, 45(20), 589-641. <a href=\"https://doi.org/10.5252/geodiversitas2023v45a20\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Ríos, M., Martín-Arnal, F.A., Gamonal, A., Cruzado-Caballero, P., González-Dionis, J., Vlachos, E., Guerrero-Arenas, R., Sánchez-García, A. (2023). 3rd Palaeontological virtual congress: palaeontology in the virtual era. Earth and Environmental. Science Transactions of the Royal Society of Edinburgh, 114, 1-4. <a href=\"https://doi.org/10.1017/S1755691023000142\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V. D., Vasile, S., Petculescu, A., Ratoi, B.G., Haiduc, B.S. (2023). The late Pliocene small mammals (Eulipotyphla, Rodentia, Lagomorpha) from Beresti and Mălusteni (eastern Romania): a fresh look at old collections. Earth and Environmental. Science Transactions of the Royal Society of Edinburgh, 114, 49-63,<a href=\"https://doi.org/10.1017/S175569102200024X\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Fernandes, A. E., Beccari, V., Kellner, A. W. A., &amp; Mateus, O. (2023). A new gnathosaurine (Pterosauria, Archaeopterodactyloidea) from the Late Jurassic of Portugal. PeerJ, 11, e16048. <a href=\"https://doi.org/10.7717/peerj.16048\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Goin, F.J., Vieytes, E.C., Crespo, V.D., Oliveira, E.V. (2023). †Estelestes ensis (Mammalia, Metatheria) from the early Eocene of Baja California (Mexico) as a generalized polydolopimorphian. Journal of Paleontology. 97(2) 533–538. <a href=\"https://doi.org/10.1017/jpa.2022.105\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A. R. D., Ezquerro L., Moreno-Azanza M., &amp; Mateus O. (2023). Vertebrate microfossil assemblages from the Lourinhã Formation: a sneak peek on the paleoecology of the Late Jurassic in Portugal. The Anatomical Record. 306(#S1), 118-121. <a href=\"https://doi.org/10.1002/ar.25219\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A.R.D., Mateus O., &amp; Moreno-Azanza M. (2023). The Albanerpetontidae (Lissamphibia) from the Lourinhã Formation (Upper Jurassic, Portugal). The Anatomical Record. 306(#S1), 116-118. <a href=\"https://doi.org/10.1002/ar.25219\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Jiménez-Hidalgo, E., Guerrero-Arenas, R., Crespo, V.D. (2023). First galericine erinaceid (Mammalia: Eulipotyphla) from the early Oligocene of tropical North America. Historical Biology 35- 6, 935-940. <a href=\"https://doi.org/10.1080/08912963.2022.2070018\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Manzanares, E., Crespo, V.D. (2023). First reworked cretaceous batoid of the early Miocene from Spain. Palaeobiodiversity and Palaeoenvironments, 103, 569-574. <a href=\"https://doi.org/10.1007/s12549-022-00564-w\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marquina-Blasco, R., Fagoaga, A., Crespo, V.D., Martínez, A., Bailon, A., Sánchez, A., Gracia, D., De Santisteban C., Ruiz-Sánchez, F.J. (2023). Squamates, rodents, and birds from Holocene deposits of Illa Grossa Island (Columbretes Islands, Castellón, Spain): an unexpected diverse assemblage. Comptes Rendus Palevol. 22(18), 409-438, <a href=\"https://doi.org/10.5852/cr-palevol2023v22a18\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Ríos, M., Mateus, O. &amp; Pandolfi, L. (2023). Taxonomy, chronology, and dispersal patterns of Western European Quaternary hippopotamuses: New insight from Portuguese fossil material, Quaternary International, 674, 121-137. <a href=\"https://doi.org/10.1016/j.quaint.2022.12.010\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Martino, R., Rook, L., Mateus, O., &amp; Pandolfi, L. (2023). The Late Miocene hippopotamid, Archaeopotamus pantanellii nov. comb., from the Casino Basin (Tuscany, Italy): paleobiogeographic implications. Historical Biology, 36(4), 891-904. <a href=\"https://doi.org/10.1080/08912963.2023.2194912\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Pandolfi, L., &amp; Martino, R. (2023). Taxonomy and phylogeny of the smallest Miocene rhinocerotid Parvorhinus n. gen. (Mammalia, Rhinocerotidae). Palaeoworld, 33(1), 229-240. <a href=\"https://doi.org/10.1016/j.palwor.2023.01.009\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Pandolfi, L., Martino, R., Belvedere, M., Martínez-Navarro, B., Medin, T., Libsekal, Y., &amp; Rook, L. (2023). The latest Early Pleistocene hippopotami from the human-bearing locality of Buia (Eritrea). Quaternary Science Reviews, 308, 108039. <a href=\"https://doi.org/10.1016/j.quascirev.2023.108039\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Pandolfi, L., Martino, R., &amp; Palombo, M.R. (2023). New insights on the fossil mammals from Casal de' Pazzi (Rome). Journal of Mediterranean Science, 15, 1-19. <a href=\"https://doi.org/10.13133/2280-6148/18133\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas‐Pascual, E., Kuzmin, I.T., Serrano‐Martínez, A., &amp; Mateus, O. (2023). Neuroanatomy of the crocodylomorph Portugalosuchus azenhae from the late cretaceous of Portugal. Journal of Anatomy, 246(2), 1146-1171. <a href=\"https://doi.org/10.1111/joa.13836\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Ríos, M., Cantero, E., Estraviz-López, D., Solounias, N., &amp; Morales, J. (2023). Anterior ossicone variability in Decennatherium rex Ríos, et al. 2017 (Late Miocene, Iberian Peninsula). Earth and Environmental Science Transactions of the Royal Society of Edinburgh, 113(1), p. 1–7. <a href=\"https://doi.org/10.1017/s1755691022000184\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Quaranta, M., Bertozzo, F., Hübner, T., Camilo, B., Mateus, O., &amp; Moreno-Azanza, M. (2023). Hadrosaur-like vascularisation in the dentary of an early diverging iguanodontian dinosaur. Historical Biology, 36(10), 1979-1984 <a href=\"https://doi.org/10.1080/08912963.2023.2238727\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Sánchez-García, A., Ríos, M., Martín-Arnal, F.A., Gamonal, A., Cruzado-Caballero, P., González-Dionis, J., Vlachos, E., Guerrero-Arenas, R., Crespo, V.D. (2023). The 4th Palaeontological Virtual Congress. Palaeontomology, 6(1), 1-2. <a href=\"https://doi.org/10.11646/palaeoentomology.6.1.1\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2022",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Albesa, J., López, J.M., Crespo, V. D. (2022). Filling the gap in knowledge of early Miocene continental molluscs of southwest Europe: gastropods from Ribesalbes-Alcora Basin (Spain). Bulletin of Geosciences, 97(2), 141-163. <a href=\"https://doi.org/10.3140/bull.geosci.1856\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Castanera, D., Pascual, C., Canudo, J.I., &amp; Puértolas-Pascual, E. (2022). A new look at Crocodylopodus meijidei: implications for crocodylomorph locomotion. Journal of Vertebrate Paleontology, 41(5), e2020803. <a href=\"https://doi.org/10.1080/02724634.2021.2020803\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Benedito, J., Melchor, J.M. (2022). Registro faunístico del yacimiento iberorromano de Torre d’Onda, Burriana (Castellón, España). Quaderns de Prehistòria i Arqueologia De Castelló, 40, 77-88. <a href=\"https://dialnet.unirioja.es/descarga/articulo/9211280.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Goin, F.J., Pickford, M. (2022). The last African metatherian. Fossil Record. 25(1), 173-186, <a href=\"https://doi.org/10.3897/fr.25.80706\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Crespo, V.D., Ríos, M., Ruiz-Sánchez, F. J., Montoya, P. (2022). Cainotheriids vs. lagomorphs: study of their ecological niche partitioning during the early Miocene of the Ribesalbes- Alcora Basin (Castelló, Spain). Historical Biology, 34(8), 1509-1519, <a href=\"https://doi.org/10.1080/08912963.2022.2042809\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>D’Anastasio, R., Cilli, J., Bacchia, F., Fanti, F., Gobbo, G., &amp; Capasso, L. (2022). Histological and chemical diagnosis of a combat lesion in Triceratops, Scientific Reports, 12(1), 3941. <a href=\"https://doi.org/10.1038/s41598-022-08033-2\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A.R.D., Natário, C., Mateus, O., Moreno-Azanza, M. (2022). Plasticity in the morphology of the fused frontals of Albanerpetontidae (Lissamphibia; Allocaudata). Historical Biology, 35(4), 537–554. <a href=\"https://doi.org/10.1080/08912963.2022.2054712\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A.R.D., Costa, F., Mateus, O. (2022). Stegosaur tracks from the Upper Jurassic of Portugal: New occurrences and perspectives. Ciências da Terra / Earth Sciences Journal, 20(1), 37–60. <a href=\"https://doi.org/10.21695/cterraesj.v20i1.437\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>López-Rojas, V., Clemmensen, L. B., Milàn, J., Wings, O., Klein, N., &amp; Mateus, O. (2022). A new phytosaur species (Archosauriformes) from the Upper Triassic of Jameson Land, central East Greenland. Journal of Vertebrate Paleontology, 42(3), e2181086. <a href=\"https://doi.org/10.1080/02724634.2023.2181086\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marquina-Blasco, R., Fagoaga, A., Crespo, V. D., Bailon, S., Mallol, C., Hernández, C.M., Galvan, B., Blain, A., Ruiz-Sánchez, F.J. (2022). Applying the UDA-ODA discrimination technique to a herpetological association: the case of the Middle Paleolithic site of El Salt (Alcoi, Spain). Archaeological and Anthropological Sciences. 14(139), 1-25. <a href=\"https://doi.org/10.1007/s12520-022-01604-4\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, O., &amp; Estraviz-López, D. (2022). A new theropod dinosaur from the early cretaceous (Barremian) of Cabo Espichel, Portugal: Implications for spinosaurid evolution. PLoS ONE, 17(2), p. e0262614. <a href=\"https://doi.org/10.1371/journal.pone.0262614\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, O., Estraviz-López, D., &amp; Mateus, S. (2022). Type specimens alone have a strong correlation with taxa record by geological epoch: the case study of the fossil vertebrates named from Portuguese types. Comunicações Geológicas, 109(1), p. 57-64. <a href=\"https://doi.org/10.34637/z1t1-j459\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Moreno-Azanza, M., Pérez-Pueyo, M., Puértolas-Pascual, E., Núñez-Lahuerta, C., Mateus, O., Bauluz, B., Bádenas, B., &amp; Canudo, J.I. (2022). A new crocodylomorph related ootaxon from the late Maastrichtian of the Southern Pyrenees (Huesca, Spain). Historical Biology, 1-10. <a href=\"https://doi.org/10.1080/08912963.2022.2098024\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas-Pascual, E., Serrano-Martínez, A., Pérez-Pueyo, M., Bádenas, B., &amp; Canudo, J.I., (2022). New data on the neuroanatomy of basal eusuchian crocodylomorphs (Allodaposuchidae) from the Upper Cretaceous of Spain. Cretaceous Research, 135, 105170. <a href=\"https://doi.org/10.1016/j.cretres.2022.105170\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Moreno-Azanza, M., &amp; Mateus, O. (2022). Reappraisal and new material of the holotype of Draconyx loureiroi (Ornithischia: Iguanodontia) provide insights on the tempo and modo of evolution of thumb-spiked dinosaurs. Zoological Journal of the Linnean Society, 195(1), 125-156. <a href=\"https://doi.org/10.1093/zoolinnean/zlab113\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2021",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Beccari, V., Mateus, O., Wings, O., Milàn, J., &amp; Clemmensen, L. B. (2021). Issi saaneq gen. et sp. nov.—A new sauropodomorph dinosaur from the Late Triassic (Norian) of Jameson Land, Central East Greenland. Diversity, 13(11), 561. <a href=\"https://doi.org/10.3390/d13110561\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Beccari, V., Pinheiro, F. L., Nunes, I., Anelli, L. E., Mateus, O., &amp; Costa, F. R. (2021). Osteology of an exceptionally well-preserved tapejarid skeleton from Brazil: Revealing the anatomy of a curious pterodactyloid clade. PLoS ONE, 16(8), e0254789. <a href=\"https://doi.org/10.1371/journal.pone.0254789\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., Cuenca-Bescós, G., Blain, H.-A., López-García, J. M., Núñez-Lahuerta, C., &amp; Galán, J. (2021). The oldest European marmots: Metrical study of the Marmota fossils from the Early and Middle Pleistocene of Sierra de Atapuerca sites (Burgos, Spain). Comunicações Geológicas, 108(Especial I), p. 61–66. <a href=\"https://doi.org/10.34637/crz1-da69\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., García-Vázquez, A., &amp; Grandal-d'Anglade, A. (2021). Quantitative classification of metapodial bones of Ursus spelaeus and Ursus arctos from Northwestern Iberia using multivariate analysis. Ciências da Terra Procedia, 1(1), p. 92–95. <a href=\"https://doi.org/10.21695/cterraproc.v1i0.418\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Fernandes, A. E., Mateus, O., Bauluz, B., Coimbra, R., Ezquerro, L., Núñez-Lahuerta, C., Suteu, C., &amp; Moreno-Azanza, M. (2021) The Paimogo Dinosaur Egg Clutch Revisited: Using One of Portugal’s Most Notable Fossils to Exhibit the Scientific Method. Geoheritage 13, 66. <a href=\"https://doi.org/10.1007/s12371-021-00591-7\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, S., Marinheiro, J., Lopez Rojas, V., &amp; Costa Pereira, M. F. (2021). Miocene Mammals from the Décio Thadeu Museum of the Azambujeira and Quinta do Marmelal deposits on the right bank of the Tagus river [Mamíferos Miocénicos do Museu Décio Thadeu das jazidas de Azambujeira e Quinta do Marmelal na margem direita do rio Tejo]. Comunicações Geológicas, 108(1), 55-67. <a href=\"https://doi.org/10.34637/5063-5c32\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Marx, M. P., Mateus, O., Polcyn, M. J., Schulp, A. S., Gonçalves, A. O., &amp; Jacobs, L. L. (2021). The cranial anatomy and relationships of Cardiocorax mukulu (Plesiosauria: Elasmosauridae) from Bentiaba, Angola. PLoS ONE, 16 (8) e0255773 <a href=\"https://doi.or/10.1371/journal.pone.0255773\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Pérez-Pueyo, M., Puértolas-Pascual, E., Moreno-Azanza, M., Cruzado-Caballero, P., Gasca, J.M., &amp; Canudo, J.I. (2021). First record of a giant bird (Ornithuromorpha) from the uppermost Maastrichtian of the southern Pyrenees, NE Spain. Journal of Vertebrate Paleontology, 41(1), e1900210. <a href=\"https://doi.org/10.1080/02724634.2021.1900210\" rel=\"noopener\" target=\"_blank\">Ver artigo</a> Pérez-Pueyo, M., Cruzado-Caballero, P., Moreno-Azanza, M., Vila, B., Castanera, D., Gasca,</li><li>J.M., Puértolas-Pascual, E., Bádenas, &amp; B. Canudo, J.I. (2021). The Tetrapod Fossil Record from the Uppermost Maastrichtian of the Ibero-Armorican Island: An Integrative Review Based on the Outcrops of the Western Tremp Syncline (Aragón, Huesca Province, NE Spain). Geosciences, 11(162), 1-38. <a href=\"https://doi.org/10.3390/geosciences11040162\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas-Pascual, E., Marx, M., Mateus, O., Saleiro, A., Fernandes, A. E., Marinheiro, J., Tomás, C., &amp; Mateus, S. (2021). A new plesiosaur from the Lower Jurassic of Portugal and the early radiation of Plesiosauroidea. Acta Palaeontologica Polonica, 66(2), p. 369-388. <a href=\"https://doi.org/10.4202/app.00815.2020\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Sousa, J., &amp; Mateus, O. (2021). The southernmost occurrence of Ichthyosaurus from the Sinemurian of Portugal. Fossil Record, 24(2), 287-294. <a href=\"https://doi.org/10.5194/fr-24-287-2021\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2020",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Blanco, A., Puértolas-Pascual, E., Marmi, J., Moncunill-Solé, B., Llácer, S., &amp; Rössner, G.E. (2020). Late Cretaceous (Maastrichtian) crocodyliforms from north-eastern Iberia: a first attempt to explain the crocodyliform diversity based on tooth qualitative traits. Zoological Journal of the Linnean Society, 189(2), 584-617. <a href=\"https://doi.org/10.1093/zoolinnean/zlz106\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Guillaume, A.R.D., Moreno-Azanza, M., Puértolas-Pascual, E., Mateus, O. (2020). Palaeobiodiversity of crocodylomorphs from the Lourinhã Formation based on the tooth record: insights into the palaeoecology of the Late Jurassic of Portugal. Zoological Journal of the Linnean Society, 189 (2), 549–583. <a href=\"https://doi.org/10.1093/zoolinnean/zlz112\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas-Pascual, E., Young, M.T., &amp; Brochu, C.A. (2020). Introducing the First European Symposium on the Evolution of Crocodylomorpha. Zoological Journal of the Linnean Society, 189(2), 419-427. <a href=\"https://doi.org/10.1093/zoolinnean/zlaa012\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Puértolas-Pascual, E., &amp; Mateus, O. (2020). A three-dimensional skeleton of Goniopholididae from the Late Jurassic of Portugal: implications for the Crocodylomorpha bracing system. Zoological Journal of the Linnean Society, 189(2), 521-548. <a href=\"https://doi.org/10.1093/zoolinnean/zlz102\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Rotatori, F. M., Moreno-Azanza, M., &amp; Mateus, O. (2020). New information on ornithopod dinosaurs from the Late Jurassic of Portugal. Acta Palaeontologica Polonica, 65(1), 35-57. <a href=\"https://doi.org/10.4202/app.00661.2019\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2019",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Costa, F., &amp; Mateus, O. (2019). Dacentrurine stegosaurs (Dinosauria): A new specimen of Miragaia longicollum from the Late Jurassic of Portugal resolves taxonomical validity and shows the occurrence of the clade in North America. PloS ONE, 14(11), e0224263. <a href=\"https://doi.org/10.1371/journal.pone.0224263\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Estraviz-López, D., &amp; Mateus, O. (2019). Tracks and multiple skeletons of Brown bear (Ursus arctos) in Algar do Vale da Pena, Portugal. Zubía, 31, 77-82. <a href=\"https://docentes.fct.unl.pt/sites/default/files/omateus/files/estraviz-lopes__mateus_2019_tracksandmultipleskeletonsofbrownbearursusarctosin-7166232.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, O., Puértolas-Pascual, E., &amp; Callapez, P.M. (2019). A new eusuchian crocodylomorph from the Cenomanian (Late Cretaceous) of Portugal reveals novel implications on the origin of Crocodylia. Zoological Journal of the Linnean Society, 186(2), 501-528. <a href=\"https://doi.org/10.1093/zoolinnean/zly064\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2018",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Marzola, M., Mateus, O., Milàn, J., &amp; Clemmensen, L. B. (2018). A review of Palaeozoic and Mesozoic tetrapods from Greenland. Bulletin of the Geological Society of Denmark, 66, 21–46. <a href=\"https://doi.org/10.37570/bgsd-2018-66-02\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2017",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Russo, J., Mateus, O., Marzola, M., &amp; Balbino, A. (2017). Two new ootaxa from the late Jurassic: The oldest record of crocodylomorph eggs, from the Lourinhã Formation, Portugal. PloS ONE, 12(3), e0171919. <a href=\"https://doi.org/10.1371/journal.pone.0171919\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2016",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Klein, H., Milàn, J., Clemmensen, L. B., Frobøse, N., Mateus, O., Klein, N., Adolfssen, J. S., Estrup, E. J., &amp; Wings, O. (2016). Archosaur footprints (cf. Brachychirotherium ) with unusual morphology from the Upper Triassic Fleming Fjord Formation (Norian–Rhaetian) of East Greenland. Geological Society, London, Special Publications, 434(1), 71–85. <a href=\"https://doi.org/10.1144/SP434.1\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2015",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Hendrickx, C., Mateus, O., &amp; Araújo, R. (2015). A proposed terminology of theropod teeth (Dinosauria, Saurischia). Journal of Vertebrate Paleontology, 35(5). <a href=\"https://doi.org/10.1080/02724634.2015.982797\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Araújo, R., Polcyn, M. J., Schulp, A. S., Mateus, O., Jacobs, L. L., Olímpio Gonçalves, A., &amp; Morais, M.-L. (2015). A new elasmosaurid from the early Maastrichtian of Angola and the implications of girdle morphology on swimming style in plesiosaurs. Netherlands Journal of Geosciences, 94(1), 109–120. <a href=\"https://doi.org/10.1017/njg.2014.44\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2014",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Hendrickx, C., &amp; Mateus, O. (2014). Torvosaurus gurneyi n. sp., the largest terrestrial predator from Europe, and a proposed terminology of the maxilla anatomy in nonavian theropods. PloS ONE, 9(3), e88905. <a href=\"https://doi.org/10.1371/journal.pone.0088905\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2013",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Castanhinha, R., Araújo, R., Júnior, L. C., Angielczyk, K. D., Martins, G. G., Martins, R. M., ... &amp; Wilde, F. (2013). Bringing dicynodonts back to life: paleobiology and anatomy of a new emydopoid genus from the Upper Permian of Mozambique. PLoS ONE, 8(12), e80974. <a href=\"https://doi.org/10.1371/journal.pone.0080974\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mannion, P. D., Upchurch, P., Barnes, R. N., &amp; Mateus, O. (2013). Osteology of the Late Jurassic Portuguese sauropod dinosaur Lusotitan atalaiensis (Macronaria) and the evolutionary history of basal titanosauriforms. Zoological Journal of the Linnean Society. 168, 98-206. <a href=\"https://doi.org/10.1111/zoj.12029\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2012",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Martins, R.M.S., Castanhinha, R., Mateus, O., Araújo, R., &amp; Beckmann, F. (2012). Synchrotron radiation-based techniques applied to the study of dinosaur fossils from the collection of the museum of Lourinhã. Ciência &amp; Tecnologia dos Materiais, 24(3/4), 153–156. <a href=\"https://www.researchgate.net/profile/Rms-Martins/publication/233987227_Synchrotron_radiation-based_techniques_applied_to_the_study_of_dinosaur_fossils_from_the_collection_of_the_museum_of_Lourinha/links/0c960516595c914cd7000000/Synchrotron-radiation-based-techniques-applied-to-the-study-of-dinosaur-fossils-from-the-collection-of-the-museum-of-Lourinha.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2011",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Mateus, O., Jacobs, L. L., Schulp, A. S., Polcyn, M. J., Tavares, T. S., Buta Neto, A., Morais, M. L., &amp; Antunes, M. T. (2011). Angolatitan adamastor, a new sauropod dinosaur and the first record from Angola. Anais da Academia Brasileira de Ciências, 83, 221-233. <a href=\"https://doi.org/10.1590/S0001-37652011000100012\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2010",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Christiansen, N. A., &amp; Tschopp, E. (2010). Exceptional stegosaur integument impressions from the Upper Jurassic Morrison Formation of Wyoming. Swiss Journal of Geosciences, 103(2), 163-171. <a href=\"https://doi.org/10.1007/s00015-010-0026-0\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2009",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Mateus, O., Maidment, S. C. R., &amp; Christiansen, N. A. (2009). A new long-necked 'sauropod-mimic' stegosaur and the evolution of the plated dinosaurs. Proceedings of the Royal Society B, 276(1663),1815-1821. <a href=\"https://doi.org/10.1098/rspb.2008.1909\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2008",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Araújo, R., Mateus, O., Walen, A., &amp; Christiansen, N. A. (2008). Preparation techniques applied to a stegosaurian dinosaur from Portugal. Journal of Paleontological Techniques, 5, 1-23. <a href=\"https://docentes.fct.unl.pt/omateus/files/arajomateusetal2009.preparationtechn.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2006",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Jacobs, L. L., Mateus, O., Polcyn, M. J., Schulp, A. S., Antunes, M. T., Morais, M. L., &amp; Silva Tavares, T. (2006). The occurrence and geological setting of Cretaceous dinosaurs, mosasaurs, plesiosaurs, and turtles from Angola. Journal of Paleontological Society of Korea, 22(1), 91–110. <a href=\"https://d1wqtxts1xzle7.cloudfront.net/3434795/Jacobs_Mateus-et_al_2006_Angola-libre.pdf?1390831836=&amp;response-content-disposition=inline%3B+filename%3DThe_Occurrence_and_Geological_Setting_of.pdf&amp;Expires=1793290766&amp;Signature=dbTAyMMAaOW4iZxAChygNd9-cNtPChYTHgB5UkT5Z1ijunkY~h68EOvIKU3boM9FwyMkzsAgaFo2D5WLIvETOH-jL357~avd-GVvWjpC7Jz3kkcvmomya77y55Swv9yFrcyAoO1P1VaBlWAugr7Nt8Bs~XgDqBcYjyfD-QmmBPmsCQkjqrfK7xgZBsL5EUL~z3~fUSZp3m5d5ZKVf~0hBSDpYBCzcUpb6UG68~tPdGtD2ZWB5GgOp7XD3dG2MlvRlUbRVBGaTWZG~z3jw5NGQKUm1WVWgVG77ob0r0ahABrdiSbbjL-wo77MVzKT01UMb~IXCONdQaE3Wv3uK3tayA__&amp;Key-Pair-Id=APKAJLOHF5GGSLRBV4ZA\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2005",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Milàn, J., Christiansen, P., &amp; Mateus, O. (2005). A three-dimensionally preserved sauropod manus impression from the Upper Jurassic of Portugal: implications for sauropod manus shape and locomotor mechanics. Kaupia 14, 47–52. <a href=\"https://d1wqtxts1xzle7.cloudfront.net/123523326/milan_et_al_mateus_2005_-_3d_sauropod_manus_track_l_j_portugal-libre.pdf?1751262930=&amp;response-content-disposition=inline%3B+filename%3DA_three_dimensionally_preserved_sauropod.pdf&amp;Expires=1793207086&amp;Signature=DK52Re5MMY0L0cYTxVbDee9kSocMRymk4rIsUKD7hJ8N8CBN69RTeIKizbIvcPluDUvFwqBZBtE9QwBUm2m4bCc0C-Kl~us2autV2HibRlxCQ3Oc6hAi7kobS8ZtMB9x~iTf75JdfG0xyAAo6Dp~RgjWUb6weIyqjLVc9d~RLMMteBH8LPMgcTx9ZV-nCdhZNivCob097OfMS29BBo85dH~scM3Z~FqCTAga6hDNhsBcDMq6YnhNgLyEAOzQ5-S80-IxyH-c-j-L8Oxj8XKQejznUq1YW~pm8KRq2DovUusI1KvMT~MeFNvVG6lnIyDQCvuNFMI62WIUJDK9JM9C7g__&amp;Key-Pair-Id=APKAJLOHF5GGSLRBV4ZA\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2003",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Antunes, M. T., &amp; Mateus, O. (2003). Dinosaurs of Portugal. Comptes Rendus Palevol, 2(1), 77-95. <a href=\"https://doi.org/10.1016/S1631-0683(03)00003-4\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "2001",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Mateus, O., &amp; Antunes, M. T. (2001). Draconyx loureiroi, a new Camptosauridae (Dinosauria: Ornithopoda) from the Late Jurassic of Lourinhã, Portugal. Annales de Paleontologie, 87(1), 61-73. <a href=\"https://doi.org/10.1016/S0753-3969(01)88003-4\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "1999",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Bonaparte, J. F., &amp; Mateus, O. (1999). A new diplodocid, Dinheirosaurus lourinhanensis gen. et sp. nov., from the Late Jurassic beds of Portugal. Revista del Museo Argentino de Ciencias Naturales, 5(2),13-29. <a href=\"https://docentes.fct.unl.pt/sites/default/files/omateus/files/bonapartemateus1999_sauropod_dinheirosaurus_portugal.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "1998",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Antunes, M. T. (1998). A new Upper Jurassic Paulchoffatiid multituberculate (Mammalia) from Paimogo, Portugal. Memórias da Academia de Ciências de Lisboa, 37, 125-153.</li><li>Antunes, M. T., Taquet, P., &amp; Ribeiro, V. (1998). Upper Jurassic dinosaur and crocodile eggs from Paimogo nesting site (Lourinhã-Portugal). Memórias da Academia de Ciências de Lisboa, 37, 83-100. <a href=\"https://www.researchgate.net/publication/260639369_Upper_Jurassic_dinosaur_and_crocodile_nesting_site_Lourinha_Portugal\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, H. (1998). Jazida de ovos fósseis de Paimogo, Lourinhã (Jurássico Superior). Memórias da Academia de Ciências de Lisboa, 37, 79-81.</li><li>Mateus, I., Mateus, H., Antunes, M. T., Mateus, O., Taquet, P., Ribeiro, V., &amp; Manuppella, G. (1998). Upper Jurassic theropod dinosaur embryos from Lourinhã (Portugal). Memórias da Academia de Ciências de Lisboa, 37, 101-110. <a href=\"https://docentes.fct.unl.pt/sites/default/files/omateus/files/mateus_et_al_1998_-_upper_jurassic_theropod_dinosaur_embryos_from_lourinha_portugal_-_upper_jurassic_palaeoenvironments_in_portugal_ed._....pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li><li>Mateus, O. (1998). Lourinhanosaurus antunesi, a new upper Jurassic allosauroid (Dinosauria: Theropoda) from Lourinhã, Portugal. Memórias da Academia de Ciências de Lisboa, 37, 111-124. <a href=\"https://docentes.fct.unl.pt/omateus/files/mateus_1998_lourinhanosaurus_antunesi.pdf\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      },
+      {
+       "title": "1997",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs\"><li>Mateus, I., Mateus, H., Antunes, M. T., Mateus, O., Taquet, P., Ribeiro, V., &amp; Manuppella, G. (1997). Couvée, oeufs et embryons d'un dinosaure théropode du Jurassique supérieur de Lourinhã (Portugal). Comptes Rendus de l'Académie des Sciences-Series IIA-Earth and Planetary Science, 325(1), 71-78. <a href=\"https://doi.org/10.1016/S1251-8050(97)83275-2\" rel=\"noopener\" target=\"_blank\">Ver artigo</a></li></ul>"
+      }
+     ]
+    },
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": "margin-top:56px",
+     "html": "Livros e Capítulos de Livros"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "2026",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2026-archeologia-uffizi.jpg\"/><span>Pandolfi, L., Bartolini Lucenti, S., Cirilli, O., Martino, R., &amp; Rook, L. (2026). Archeozoologia: per una ricostruzione socio-economica. In: Salvini, M., Vanni Desideri, A., Fortino, F., &amp; Roncaglia, G. (Eds.). Archeologia agli Uffizi. Storie e testimonianze da un paesaggio urbano. Gruppo Editoriale Giunti. Firenze, Italy. ISBN 13 979-1223278574.</span></li><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2026-5th-pvc.jpg\"/><span>Vlachos, E., Crespo, V. D., Ríos, M., Gamonal, A., Jiménez Hidalgo, E., Guerrero, Arenas, R., Martín Arnal, F. A., Mosquera, A. A., &amp; González Dionis, J. (Eds.). (2025). 5th Palaeontological Virtual Congress Book of Abstracts. Palaeontology in the virtual era, pp. 392. Valencia, Spain, ISBN 978-84-09-71275-5.</span></li><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2026-tylostoma-5.jpg\"/><span>Figueiredo, S. D., Estraviz-López, D., Antunes, V., Marrecas, P., &amp; Ferreira, J. P. (Eds.). (2026). Tylostoma nº5. Boletim informativo do V PaleoPT - Encontro Anual da Sociedade Portuguesa de Paleontologia, pp. 75. Sociedade Portuguesa de Paleontologia. Lourinhã, Portugal. ISSN 2975-9625. <a href=\"https://www.researchgate.net/profile/Dario-Estraviz-Lopez/publication/416981240_Tylostoma_N5/links/6ae0f0464f874d570849509f/Tylostoma-N5.pdf\" rel=\"noopener\" target=\"_blank\">Ver livro</a></span></li></ul>"
+      },
+      {
+       "title": "2025",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2025-tylostoma-4.jpg\"/><span>Figueiredo, S. D., Estraviz-López, D., Antunes, V., Marrecas, P., &amp; Ferreira, J. P. (Eds.). (2025). Tylostoma nº4. Boletim informativo do IV PaleoPT - Encontro Anual da Sociedade Portuguesa de Paleontologia, pp. 71. Sociedade Portuguesa de Paleontologia. Lourinhã, Portugal. ISBN 2975-9625.</span></li></ul>"
+      },
+      {
+       "title": "2023",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2023-ejip-abstracts.jpg\"/><span>Estraviz-López, D., Guillaume, A. R. D., Saleiro, A., Martino, R., Ribeiro, C., Costa, F., López-Rojas, V., Russo, J., Rotatori, F. M., Pratas, J., Conti, S., Riccetto, M., &amp; Maréchal, A. (Eds). (2023). Abstracts book of XXI EJIP / 6th IMERP. pp. 114. Palaeontological publications, 3. Sociedad Española de Paleontología, Spain. ISBN 13 978-84-09-51954-5. <a href=\"https://sepaleontologia.es/portfolio-item/abstracts-book-of-xxi-ejip/\" rel=\"noopener\" target=\"_blank\">Ver livro</a></span></li><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2023-mundo-jurassico-colorir.jpg\"/><span>Marques, I., &amp; Ribeiro, C. (Eds). (2023). Mundo Jurássico: Dinossauros de Portugal (Volume I), pp. 25. GEAL - Museu da Lourinhã. Lourinhã, Portugal. ISBN 978-989-96963-5-8.</span></li><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2023-4th-pvc.jpg\"/><span>Vlachos, E., Crespo, V.D., Ríos, M., Arnal, F.A.M., Gamonal, A., Cruzado-Caballero, P., González-Dionis, J., Guerrero-Arenas, R., Sánchez-García, A. (Eds). (2023). 4th Palaeontological Virtual Congress. Book of Abstracts. Palaeontology in the virtual era, pp. 378. ISBN 978-84-09-51470-0.</span></li></ul>"
+      },
+      {
+       "title": "2020",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2020-podomorfos.jpg\"/><span>Mateus, I. (2020). Podomorfos do Casal da Misericórdia. pp. 66. GEAL - Museu da Lourinhã. Lourinhã, Portugal. ISBN 978-989-96963-4-1.</span></li></ul>"
+      },
+      {
+       "title": "2018",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2018-eavp-abstract-book.jpg\"/><span>Marzola, M., Mateus, O., &amp; Moreno-Azanza, M. (Eds). Abstract book of the XVI Annual Meeting of the European Association of Vertebrate Palaeontology. pp. 204. Faculdade de Ciências e Tecnologia, Universidade NOVA de Lisboa, Caparica, Portugal. <a href=\"https://docentes.fct.unl.pt/sites/default/files/omateus/files/eavp_2018_abstract_book.pdf\" rel=\"noopener\" target=\"_blank\">Ver livro</a></span></li></ul>"
+      },
+      {
+       "title": "2014",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li><img alt=\"\" class=\"cover\" src=\"/img/capas-livros/2014-apontamentos-etnografia.jpg\"/><span>Mateus, H. (2014). Apontamentos de Etnografia. pp. 53. GEAL - Museu da Lourinhã. Lourinhã, Portugal. ISBN 978-989-96963-3-4.</span></li></ul>"
+      },
+      {
+       "title": "2012",
+       "bodyCls": "",
+       "body": "<ul class=\"pubs books\"><li>Cunha, P. P., Lemos de Sousa, M. J., Jesus, A. P., Rodrigues, C. F., Antunes, M. T., &amp; Tomás, C. (2012). O carvão em Portugal: Geologia, petrologia e geoquímica.. In: Lemos de Sousa, M. J., . Rodrigues, C. F., &amp; Dinis, M. A. P. (Eds). O Carvão na Actualidade, Vol 1 - Petrologia Métodos analíticos, Classificação e Avaliação de Recursos e Reservas, Papel no contexto energético, Carvão em Portugal, p 309-381. Edições Universidade Fernando Pessoa, Portugal. ISBN 9789896431037</li></ul>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "laboratorio",
+   "cls": "sec",
+   "shead": null,
+   "blocks": [
+    {
+     "t": "split",
+     "cls": "split w",
+     "cols": [
+      {
+       "cls": "reveal",
+       "parts": [
+        {
+         "t": "shead",
+         "eyebrow": "05 · Laboratório",
+         "title": "Laboratório"
+        },
+        {
+         "t": "prose",
+         "cls": "prose",
+         "html": "<p>O Laboratório do Museu da Lourinhã é um espaço dedicado à preparação, conservação e estudo do património paleontológico, desempenhando um papel fundamental na preservação e valorização das coleções. É aqui que os fósseis, provenientes sobretudo das escavações realizadas na região da Lourinhã, mas também de outras regiões do mundo, no âmbito de projetos de colaboração internacional, são preparados, analisados e estudados. A aplicação de técnicas especializadas e o trabalho de profissionais experientes asseguram a sua preservação e permitem aprofundar o conhecimento sobre a história da vida na Terra.</p><p>Em estreita colaboração com universidades e instituições científicas nacionais e internacionais, o Laboratório acolhe estudantes e investigadores que desenvolvem projetos científicos, dissertações de mestrado e teses de doutoramento. É também um espaço de aprendizagem e formação, onde se promovem atividades letivas e formação especializada em Paleontologia, técnicas de campo, preparação e conservação de fósseis e gestão de coleções.</p><p>A participação de voluntários nacionais e internacionais é igualmente importante para a atividade laboratorial e científica, refletindo a ligação do Museu à comunidade e o seu compromisso com a partilha de conhecimento.</p><p>Para além da investigação e formação, o Laboratório aproxima a ciência do público, proporcionando oportunidades de contacto direto com fósseis originais, especialistas e os métodos e desafios do trabalho paleontológico.</p><p>Desta forma, o Museu da Lourinhã contribui para o avanço do conhecimento científico, a formação de novas gerações de investigadores e a valorização de um património que importa preservar e partilhar.</p>"
+        }
+       ]
+      },
+      {
+       "cls": "reveal",
+       "parts": [
+        {
+         "t": "gallery",
+         "cls": "gallery stagger",
+         "frames": [
+          {
+           "cls": "frame r43",
+           "img": {
+            "src": "/img/laboratorio-microscopio-2.jpg",
+            "alt": "Investigadora a preparar um fóssil ao microscópio no Laboratório do Museu da Lourinhã",
+            "par": false,
+            "style": null
+           }
+          },
+          {
+           "cls": "frame r43",
+           "img": {
+            "src": "/img/laboratorio-macro-fossil.jpg",
+            "alt": "Maxila fóssil a ser limpa em pormenor no Laboratório do Museu da Lourinhã",
+            "par": false,
+            "style": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coleccoes",
+   "cls": "sec alt",
+   "shead": {
+    "eyebrow": "06 · Coleções",
+    "title": "Coleções"
+   },
+   "blocks": [
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": null,
+     "html": "Paleontologia"
+    },
+    {
+     "t": "prose",
+     "cls": "prose reveal",
+     "style": null,
+     "html": "<p>A Paleontologia é a área de estudo do museu que atrai mais investigadores, tanto portugueses como internacionais. Este interesse é devido a grande quantidade de holótipos, espécimes que dão nome às novas espécies. A Formação de Lourinhã apresenta uma grande diversidade de dinossauros e outros animais do Jurássico Superior, mas no Museu também são trabalhados fósseis de outros locais de Portugal, o que incrementa o número de coleções e focos de estudo da sua equipa.</p>"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "Vertebrados do Jurássico Superior da Lourinhã",
+       "bodyCls": "",
+       "body": "<div class=\"frame r169\" style=\"margin-bottom:20px\"><img alt=\"Vertebrados do Jurássico da Lourinhã\" src=\"/img/colecoes-vertebrados-jurassico.jpg\"/></div><p>Os primeiros registos de vertebrados fósseis na região da Lourinhã datam dos meados do século XIX. No entanto, o Museu da Lourinhã apenas nos anos 80 do século XX, começou a escavar ao largo da costa e no interior da Lourinhã e abrindo caminho ao desenvolvimento de trabalhos de Paleontologia feitos na região.</p><p>A principal linha de investigação do Museu tem sido o estudo dos diferentes animais que habitaram a região durante o Jurássico Superior, há cerca de 150 milhões de anos. Nesta investigação os dinossauros assumem o papel principal: terópodes, saurópodes gigantes, ornitópodes ágeis, estegossauros espinhosos e anquilossauros couraçados. Mas também se encontram outros animais, como crocodilomorfos, pterossauros, tartarugas, anfíbios e peixes.</p><p>Com tanta diversidade de animais preservados, a investigação do Museu tem vindo a focar-se cada vez mais no estudo deste ecossistema do passado.</p>"
+      },
+      {
+       "title": "Ovos e embriões da Formação da Lourinhã",
+       "bodyCls": "",
+       "body": "<div class=\"frame r169\" style=\"margin-bottom:20px\"><img alt=\"Ovos e embriões da Formação da Lourinhã\" src=\"/img/colecoes-ovos.jpg\"/></div><p>A Lourinhã é conhecida a nível mundial graças à grande quantidade de ovos, cascas e ninhos fósseis descobertos nas suas arribas. Este reconhecimento é em grande parte causado pela descoberta, em 1993, do grande ninho de Paimogo, com mais de uma centena de ovos de dinossauro. Foram também encontrados embriões de dinossauros associados a pelo menos dois ninhos. A coleção do Museu da Lourinhã conta ainda com ovos de crocodilomorfos descobertos nesta mesma região.</p>"
+      },
+      {
+       "title": "Jurássico Inferior da Marinha Grande",
+       "bodyCls": "split w",
+       "body": "<div><p>O Museu da Lourinhã tem vindo a colaborar desde 2018 com o Município da Marinha Grande de modo a recolher, preservar e estudar fósseis descobertos ao longo da sua orla costeira. Os fósseis da Marinha Grande datam de há cerca de 190 milhões de anos. Foram todos descobertos em rochas carbonatadas, formadas numa altura em que esta região de Portugal se encontrava submersa. Como tal, a nossa coleção conta com diversos animais invertebrados marinhos, como amonites, bivalves, equinodermes e belemnites, mas também grupos de vertebrados como peixes e répteis marinhos (plesiossauros e ictiossauros).</p></div><div><div class=\"frame r34\" style=\"max-width:360px\"><img alt=\"Jurássico Inferior da Marinha Grande\" src=\"/img/colecoes-marinha-grande.jpg\"/></div></div>"
+      }
+     ]
+    },
+    {
+     "t": "h3",
+     "cls": "h3 reveal",
+     "style": "margin-top:56px",
+     "html": "Outras Coleções"
+    },
+    {
+     "t": "accs",
+     "cls": "acc-grp reveal",
+     "items": [
+      {
+       "title": "Arqueologia<span class=\"soon\">Conteúdo em breve</span>",
+       "bodyCls": "",
+       "body": "<p>Conteúdo em breve.</p>"
+      },
+      {
+       "title": "Etnografia<span class=\"soon\">Conteúdo em breve</span>",
+       "bodyCls": "",
+       "body": "<p>Conteúdo em breve.</p>"
+      },
+      {
+       "title": "ZBY<span class=\"soon\">Conteúdo em breve</span>",
+       "bodyCls": "",
+       "body": "<p>Conteúdo em breve.</p>"
+      },
+      {
+       "title": "CIID<span class=\"soon\">Conteúdo em breve</span>",
+       "bodyCls": "",
+       "body": "<p>Conteúdo em breve.</p>"
+      },
+      {
+       "title": "Conservação<span class=\"soon\">Conteúdo em breve</span>",
+       "bodyCls": "",
+       "body": "<p>Conteúdo em breve.</p>"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "next": {
+  "href": "/pt/guardioes",
+  "small": "Apoie a missão",
+  "label": "Ser Guardião"
+ }
+}

@@ -1,9 +1,25 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { PageShell } from "@/components/PageShell";
-import { Section } from "@/components/Section";
+import { PageHero } from "@/components/site/PageHero";
+import { SubNav } from "@/components/site/SubNav";
+import { NextPage } from "@/components/site/NextPage";
+import { PageMotion } from "@/components/site/SiteMotion";
+import { BlockView } from "@/components/investigacao/Blocks";
+import type { InvestigacaoContent } from "@/components/investigacao/types";
+import pt from "@/content/investigacao/pt.json";
+import en from "@/content/investigacao/en.json";
+
+/**
+ * Investigação Científica. O conteúdo (equipa, projetos, publicações, coleções)
+ * é extenso, por isso vive em src/content/investigacao/{pt,en}.json em vez de
+ * messages/ — extraído 1:1 do protótipo. Candidato natural a passar para o Strapi.
+ */
+const CONTENT: Record<string, InvestigacaoContent> = {
+  pt: pt as InvestigacaoContent,
+  en: en as InvestigacaoContent,
+};
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -11,30 +27,41 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Pages.investigacao" });
-  return { title: t("title") };
+  return { title: CONTENT[locale]?.hero.title };
 }
+
+/** O NextPage recebe hrefs sem prefixo de idioma (o Link acrescenta-o). */
+const stripLocale = (href: string) => href.replace(/^\/(pt|en)(?=\/|$)/, "") || "/";
 
 export default async function InvestigacaoPage({ params }: Props) {
   const { locale } = await params;
-
-  if (!hasLocale(routing.locales, locale)) {
-    notFound();
-  }
-
+  if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("Pages.investigacao");
+  const c = CONTENT[locale];
 
   return (
-    <PageShell eyebrow={t("eyebrow")} title={t("title")}>
-      <Section id="investigacao" title={t("sections.investigacao")} />
-      <Section id="equipa-de-investigacao" title={t("sections.equipa-de-investigacao")} />
-      <Section id="projectos-de-investigacao" title={t("sections.projectos-de-investigacao")} />
-      <Section id="artigos-cientificos" title={t("sections.artigos-cientificos")} />
-      <Section id="laboratorio" title={t("sections.laboratorio")} />
-      <Section id="coleccoes" title={t("sections.coleccoes")}>
-        <p>{t("sections.coleccoesLead")}</p>
-      </Section>
-    </PageShell>
+    <>
+      <PageHero crumb={c.hero.crumb} eyebrow={c.hero.eyebrow} title={c.hero.title} art={c.hero.art} />
+      <SubNav label={c.subnav.label} items={c.subnav.items.map(([id, label]) => ({ id, label }))} />
+
+      {c.sections.map((s) => (
+        <section key={s.id} className={s.cls} id={s.id}>
+          <div className="container">
+            {s.shead && (
+              <div className="shead reveal">
+                <div className="eyebrow">{s.shead.eyebrow}</div>
+                <h2>{s.shead.title}</h2>
+              </div>
+            )}
+            {s.blocks.map((b, k) => (
+              <BlockView key={k} block={b} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <NextPage href={stripLocale(c.next.href)} small={c.next.small} label={c.next.label} />
+      <PageMotion />
+    </>
   );
 }
