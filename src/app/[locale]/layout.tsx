@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteMotion } from "@/components/site/SiteMotion";
-import { Destaque } from "@/components/site/Destaque";
+import { Lightbox } from "@/components/site/Lightbox";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://museu-lourinha.pt";
@@ -81,7 +81,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
-      <Destaque />
+      <Lightbox />
       <SiteMotion />
     </NextIntlClientProvider>
   );

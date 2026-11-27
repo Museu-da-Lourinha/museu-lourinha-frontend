@@ -2,20 +2,15 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { usePathname } from "@/i18n/navigation";
-import { gsap, ScrollTrigger, motionEnabled, setLenis, scrollToHash } from "@/lib/motion";
+import { gsap, ScrollTrigger, motionEnabled, getLenis, setLenis, scrollToHash } from "@/lib/motion";
 
 const BATCH_SEL = ".cards .card,.vgrid .vcard,.rgrid .ritem,.stagger > *";
 
 /**
- * Movimento comum a todas as páginas (porta 1:1 do bloco "Movimento" de site.js):
- * Lenis (só > 860px), .reveal, cartões em stagger, .curtain, [data-par],
- * cabeçalho .phero, .stamp, .f-strip, .week e timeline.
- * Sem movimento (prefers-reduced-motion) tudo aparece de imediato.
+ * Movimento ao nível do site (vive no layout): Lenis (só > 860px) e scroll
+ * suave das âncoras. As animações de cada página estão em <PageMotion />.
  */
 export function SiteMotion() {
-  const pathname = usePathname();
-
   // Lenis: uma instância para toda a sessão.
   useEffect(() => {
     if (!motionEnabled() || window.innerWidth <= 860) return;
@@ -32,7 +27,33 @@ export function SiteMotion() {
     };
   }, []);
 
-  // Animações de scroll: refeitas a cada página.
+  // Âncoras da própria página (href="#…"): scroll suave com o offset da nav
+  // quando o Lenis está ativo; sem Lenis fica o salto nativo (scroll-margin-top).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      const hash = a?.getAttribute("href");
+      if (!hash || hash.length < 2 || !getLenis() || !document.querySelector(hash)) return;
+      e.preventDefault();
+      scrollToHash(hash);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  return null;
+}
+
+/**
+ * Animações de scroll comuns (porta 1:1 do bloco "Movimento" de site.js):
+ * .reveal, cartões em stagger, .curtain, [data-par], cabeçalho .phero, .stamp,
+ * .f-strip, .week e timeline. Sem movimento (prefers-reduced-motion) tudo
+ * aparece de imediato.
+ *
+ * Cada página renderiza <PageMotion /> no fim: assim o efeito só corre depois
+ * de a página estar hidratada (o GSAP mexe nos estilos inline do DOM).
+ */
+export function PageMotion() {
   useEffect(() => {
     if (!motionEnabled()) {
       document.querySelectorAll<HTMLElement>(".reveal").forEach((e) => {
@@ -104,7 +125,7 @@ export function SiteMotion() {
       window.removeEventListener("load", refresh);
       ctx.revert();
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }

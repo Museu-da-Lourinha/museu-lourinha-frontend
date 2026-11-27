@@ -313,7 +313,9 @@
       "conduct": "Código de Conduta e Ética",
       "regulations": "Regulamento do Museu",
       "copyright": "© 2026 Museu da Lourinhã. Todos os direitos reservados."
-    }
+    },
+    "home": "Início",
+    "onThisPage": "Nesta página"
   },
   "HomePage": {
     "hero": {
@@ -487,5 +489,266 @@
         "orgaosSociais": "Órgãos Sociais"
       }
     }
+  },
+  "VisitarPage": {
+    "meta": "Visitar",
+    "crumb": "Visitar",
+    "eyebrow": "Planeie a sua visita",
+    "title": "Visitar",
+    "subnav": {
+      "label": "Visitar",
+      "planear-visita": "Planear Visita",
+      "bilheteira": "Bilheteira",
+      "visitas-escolares": "Visitas Escolares",
+      "onde-estamos": "Onde Estamos",
+      "mapa-do-museu": "Mapa do Museu",
+      "acessibilidade": "Acessibilidade",
+      "horario": "Horário"
+    },
+    "plan": {
+      "eyebrow": "01 · Planear Visita",
+      "title": "Uma viagem no tempo para toda a família.",
+      "types": {
+        "livre": {
+          "tag": "Visita Livre",
+          "title": "Visita Livre",
+          "alt": "Família a visitar o Museu da Lourinhã",
+          "cta": "Comprar bilhete →",
+          "facts": [
+            "Ideal para famílias, curiosos e visitantes que preferem explorar livremente",
+            "Duração média: 1h",
+            "Crianças: gratuito até aos 5 anos"
+          ],
+          "text": [
+            "Prepare-se para descobrir o Museu da Lourinhã, numa experiência envolvente que atravessa milhões de anos de história. Desde o primeiro passo no Jardim Jurássico até às salas de exposição, esta visita convida-o a explorar a riqueza natural e cultural da Lourinhã, dos dinossauros às tradições locais. Ao longo do percurso, poderá visitar as áreas de Paleontologia, Arqueologia e Etnologia, espreitar o Laboratório e descobrir atividades interativas na Sala Multiusos, pensadas especialmente para os mais novos."
+          ]
+        },
+        "guiada": {
+          "tag": "Visita Guiada",
+          "title": "Visita Guiada Museu",
+          "alt": "Visita guiada ao Museu da Lourinhã, junto a um esqueleto de dinossauro",
+          "cta": "Marcar visita →",
+          "facts": [
+            "Ideal para quem quer aprofundar a experiência e aprender mais",
+            "Duração média: 1h30",
+            "Participantes: mínimo 5",
+            "Marcação obrigatória, sujeita a disponibilidade",
+            "Crianças: gratuito até aos 2 anos"
+          ],
+          "text": [
+            "Explore o Museu da Lourinhã com o acompanhamento de um guia e descubra muito mais do que aquilo que está à vista. Nesta visita, cada detalhe é contextualizado, desde o Jardim Jurássico até às exposições de Paleontologia, Arqueologia e Etnologia, com explicações que tornam a experiência mais completa, envolvente e memorável. Fique a conhecer de perto a importância da Lourinhã no mundo dos dinossauros, a evolução da presença humana e as tradições que marcaram a identidade da região."
+          ]
+        },
+        "campo": {
+          "tag": "Museu + Campo",
+          "title": "Visita Guiada – Museu + Campo",
+          "alt": "Grupo em visita de campo junto às arribas da Lourinhã",
+          "cta": "Marcar visita →",
+          "facts": [
+            "Ideal para curiosos, famílias e amantes de natureza e ciência",
+            "Formato: visita guiada + experiência no terreno",
+            "Participação mediante marcação prévia, mínimo 10 participantes"
+          ],
+          "text": [
+            "Uma viagem pela história da Terra, desde há cerca de 252 milhões de anos até à atualidade, que cruza a descoberta no Museu com a exploração do território. O percurso começa no Jardim Jurássico e passa pelas exposições de Paleontologia, Arqueologia e Etnografia, revelando diferentes testemunhos da história da vida e das comunidades humanas.",
+            "A experiência prolonga-se no terreno, onde a observação direta da paisagem ajuda a compreender fenómenos como a tectónica de placas, os princípios da estratigrafia e o ciclo das rochas."
+          ]
+        },
+        "workshop": {
+          "tag": "Workshop",
+          "title": "Visita Guiada + Workshop de Paleontologia",
+          "alt": "Preparador de fósseis a explicar o trabalho de laboratório a visitantes",
+          "cta": "Marcar visita →",
+          "facts": [
+            "Ideal para curiosos, famílias e amantes de ciência",
+            "Participação mediante marcação prévia, máx. 8 participantes",
+            "Formato: atividade de campo orientada"
+          ],
+          "text": [
+            "Uma visita guiada pelas diferentes áreas do Museu, desde o Jardim Jurássico às exposições de Paleontologia, Arqueologia e Etnografia, com contacto com o Laboratório de Gestão de Coleções e o trabalho desenvolvido na preservação e estudo do património paleontológico.",
+            "A experiência completa-se com um workshop prático de Paleontologia, onde a observação e o manuseamento de fósseis reais permitem descobrir mais sobre o passado da Terra e o trabalho dos cientistas."
+          ]
+        }
+      }
+    },
+    "band": {
+      "title": "Bilheteira",
+      "text": "Compre o seu bilhete online ou conheça as nossas tarifas.",
+      "cta": "Ir para a Bilheteira →"
+    },
+    "school": {
+      "eyebrow": "03 · Visitas Escolares",
+      "title": "O que uma visita ao museu acrescenta às suas aulas?",
+      "h3": "Uma visita, várias experiências.",
+      "p1": "A aprendizagem ganha outra dimensão quando pode ser observada, experimentada e vivida. As Aprendizagens Essenciais das disciplinas de Estudos Sociais, Ciências Naturais, Biologia, Geografia e Geologia valorizam precisamente a construção de explicações científicas a partir de evidências e de atividades práticas, laboratoriais e de campo.",
+      "lead": "Na visita ao Museu da Lourinhã, os alunos podem:",
+      "programme": "Planeie a próxima visita da sua turma. Consulte <link>aqui</link> as atividades e propostas do nosso Programa Educativo.",
+      "verbs": [
+        [
+          "OBSERVAR",
+          "fósseis, rochas e vestígios do passado"
+        ],
+        [
+          "INTERPRETAR",
+          "a paisagem e a história geológica da região"
+        ],
+        [
+          "COMPREENDER",
+          "a evolução da vida e da Terra"
+        ],
+        [
+          "INVESTIGAR",
+          "diretamente no campo"
+        ],
+        [
+          "VALORIZAR",
+          "o património natural e cultural"
+        ],
+        [
+          "APLICAR",
+          "conhecimentos trabalhados em sala de aula"
+        ]
+      ],
+      "choose": "Escolha a experiência mais adequada à sua turma.",
+      "exps": {
+        "simples": {
+          "title": "Visita Simples",
+          "text": "Uma visita autónoma que permite aos alunos relacionar os conteúdos lecionados com a observação direta.",
+          "alt": "Vitrines com crânios em exposição no museu"
+        },
+        "guiada": {
+          "title": "Visita Guiada",
+          "text": "Uma experiência orientada por um guia, que ajuda os alunos a interpretar conteúdos e aprofundar conhecimentos ao longo da visita.",
+          "alt": "Guia a mostrar um esqueleto de dinossauro a um grupo escolar"
+        },
+        "museuCampo": {
+          "title": "Visita Guiada Museu + Campo",
+          "text": "Uma experiência completa que combina a visita guiada ao museu com uma componente de campo, permitindo aplicar conhecimentos em contexto real.",
+          "alt": "Preparador de fósseis a explicar o trabalho de laboratório a um grupo escolar"
+        },
+        "campo": {
+          "title": "Visita Guiada Campo",
+          "text": "Uma experiência de campo orientada que permite aos alunos aplicar, no terreno, os conhecimentos adquiridos em sala de aula.",
+          "alt": "Grupo escolar a observar a estratigrafia das arribas com um guia"
+        }
+      },
+      "howto": {
+        "title": "Como marcar",
+        "p1": "O pedido de marcação inclui o nome da escola, os dados de contacto do responsável, o número de alunos e o tipo de atividade pretendida.",
+        "p2": "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham.",
+        "p3": "O preçário destas visitas pode ser consultado <link>aqui</link>. A realização das visitas com a componente de campo está condicionada às condições climatéricas e às horas das marés. Para mais informações e conselhos sobre estas visitas, contacte-nos.",
+        "cta": "Marcar visita escolar →",
+        "ctaHref": "#form-visitas-escolares"
+      },
+      "form": {
+        "eyebrow": "Marcação",
+        "title": "Formulário Pedido de Visitas Escolares",
+        "subject": "Pedido de Visita Escolar — Museu da Lourinhã",
+        "groups": {
+          "visit": "01 · Dados da visita",
+          "school": "02 · Dados da escola",
+          "activity": "03 · Atividade",
+          "contact": "04 · Responsável pela visita"
+        },
+        "fields": {
+          "date": "Data da Visita",
+          "arrival": "Hora de Chegada à Lourinhã",
+          "end": "Hora de Fim da Visita (previsível)",
+          "schoolName": "Nome da Escola",
+          "address": "Morada",
+          "year": "Ano de Escolaridade",
+          "students": "Nº de Alunos",
+          "companions": "Nº de Acompanhantes",
+          "schoolPhone": "Nº de Contacto da Escola",
+          "nif": "Nº de Identificação Fiscal",
+          "activity": "Atividade",
+          "teacher": "Professor Responsável",
+          "mobile": "Nº Telemóvel",
+          "email": "Email"
+        },
+        "choose": "Escolha uma opção",
+        "activities": [
+          "Visita simples ao Museu",
+          "Visita guiada ao Museu",
+          "Visita guiada ao Campo - Praia do Caniçal + Praia de Porto Batel",
+          "Visita guiada ao Campo - Opção Acessibilidade - Praia do Caniçal + Praia de Porto Dinheiro",
+          "Visita guiada Museu + Campo - Praia do Caniçal + Praia de Porto Batel",
+          "Visita guiada Museu + Campo - Opção Acessibilidade - Praia do Caniçal + Praia de Porto Dinheiro",
+          "Programa \"O Museu vai à Escola!\"",
+          "Programa Especial Escolas - Visita guiada Museu + Campo [Praia do Caniçal] + Dino Parque Lourinhã"
+        ],
+        "declTitle": "Declaração de Responsabilidade",
+        "decl": [
+          "Ao inscrever a sua escola nas atividades do Museu, o professor responsável declara ter conhecimento e aceitar que:",
+          "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham, tanto nas visitas dentro do Museu como nas atividades de campo. O Museu reserva-se o direito de terminar uma visita guiada, sem direito a reembolso, em caso de falta de bom comportamento dos alunos ou desrespeito pelo trabalho do guia. O Museu poderá cobrar à escola um valor de caução por eventuais danos causados nas instalações."
+        ],
+        "accept": "Declaro que li e aceito as condições acima descritas.",
+        "submit": "Submeter pedido →"
+      }
+    },
+    "where": {
+      "eyebrow": "04 · Onde Estamos",
+      "title": "Onde Estamos",
+      "text": "Estamos no coração da Lourinhã, perto do centro histórico e com fácil acesso.",
+      "cta": "Como chegar →",
+      "mapTitle": "Mapa do Museu da Lourinhã"
+    },
+    "map": {
+      "zoomAria": "Ampliar a planta do museu",
+      "alt": "Planta do Museu da Lourinhã",
+      "zoom": "Ampliar",
+      "eyebrow": "05 · Mapa do Museu",
+      "title": "Mapa do Museu",
+      "text": "Consulte a planta para orientar a sua visita pelos pisos e salas.",
+      "prose": "Descubra o Museu da Lourinhã e embarque numa viagem pela história da Terra e da presença humana na região. Explore exposições de Paleontologia, Arqueologia e Etnologia, conheça fósseis de dinossauros únicos no mundo, vestígios de antigas civilizações e objetos que ajudam a contar a história das comunidades locais ao longo do tempo. Entre o laboratório, pegadas de dinossauros, experiências interativas e coleções científicas de referência, cada espaço convida à descoberta, à curiosidade e à ligação entre ciência, património e comunidade."
+    },
+    "access": {
+      "eyebrow": "06 · Acessibilidade",
+      "title": "Acessibilidade",
+      "alt": "Percurso acessível no exterior do Museu da Lourinhã",
+      "prose": "Um dos investimentos do Museu da Lourinhã é o aumento da acessibilidade para os visitantes. Assim, a informação é facultada em vários suportes e todo o percurso feito pelo visitante é acessível a pessoas com mobilidade reduzida. Foi também criada uma opção de Visita Guiada ao Campo que confere maior acessibilidade ao visitante, sendo adequada para pessoas com mobilidade reduzida."
+    },
+    "hours": {
+      "eyebrow": "07 · Horário",
+      "title": "Horário",
+      "text": "Planeie a sua visita com os horários sazonais do museu.",
+      "openToday": "Aberto hoje",
+      "winter": {
+        "h": "Setembro a Junho",
+        "d": "Aberto de terça a domingo",
+        "t1": "10h00 › 13h00",
+        "t2": "14h00 › 18h00"
+      },
+      "summer": {
+        "h": "Julho e Agosto",
+        "d": "Aberto todos os dias",
+        "t1": "10h00 › 13h00",
+        "t2": "14h30 › 18h30"
+      },
+      "week": [
+        "S",
+        "T",
+        "Q",
+        "Q",
+        "S",
+        "S",
+        "D"
+      ],
+      "notes": [
+        "Última entrada 30 min. antes do fecho.",
+        "Encerra nos dias 1 de janeiro, 1 de maio, domingo de Páscoa e 25 de dezembro."
+      ]
+    },
+    "next": {
+      "small": "O que vai ver",
+      "label": "Exposições"
+    }
+  },
+  "ObrigadoPage": {
+    "meta": "Pedido enviado",
+    "eyebrow": "Museu da Lourinhã · Visitas Escolares",
+    "title": "Pedido enviado com sucesso!",
+    "text": "Obrigado pelo seu pedido de marcação. A nossa equipa vai confirmar a disponibilidade e entrar em contacto consigo brevemente através do email ou telefone indicados.",
+    "cta": "Voltar a Visitas Escolares →"
   }
 }

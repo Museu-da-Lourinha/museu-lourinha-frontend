@@ -38,6 +38,9 @@ The approved static prototype (repo `museu-lourinha-oficial/museu-lourinha`) is 
 - Prototype pages live as components in `src/components/site/` (header, footer, motion, status) and `src/components/{page}/`.
 - Navigation structure: `src/data/navigation.ts`; texts in `messages/*.json` under `Site` and `HomePage`.
 - Motion uses GSAP 3.12.5 + ScrollTrigger + Lenis 1.1.13 (`src/lib/motion.ts`, `SiteMotion.tsx`), disabled with `prefers-reduced-motion`.
+- Every ported page renders `<PageMotion />` as its **last** element, so the scroll animations start only after that page has hydrated (otherwise GSAP's inline styles cause hydration mismatches).
+- Inner pages are built from `PageHero`, `SubNav`, `NextPage` (in `src/components/site/`); `Lightbox` opens any `[data-zoom]` element.
+- Where the English prototype lacks a PT block (e.g. the school form), the block renders only if its message key exists (`t.has`). Don't translate new texts without flagging them for the Museum.
 - Images and PDFs from the prototype are in `public/img/` and `public/ficheiros/`.
 
 ## Path Alias

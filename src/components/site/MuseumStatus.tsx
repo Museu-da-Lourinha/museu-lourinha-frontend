@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { lisbonNow, museumStatus, type MuseumStatus } from "@/lib/museum-hours";
 
@@ -11,7 +11,7 @@ import { lisbonNow, museumStatus, type MuseumStatus } from "@/lib/museum-hours";
  */
 type ClientStatus = MuseumStatus & { weekday: number };
 
-function useMuseumStatus(): ClientStatus | null {
+export function useMuseumStatus(): ClientStatus | null {
   const locale = useLocale();
   const [st, setSt] = useState<ClientStatus | null>(null);
   useEffect(() => {
@@ -55,11 +55,11 @@ export function StatusBlock({
 }
 
 /** Barras da semana (S T Q Q S S D): segunda "off" fora do verão, dia atual "today". */
-export function WeekBar({ days }: { days: string[] }) {
+export function WeekBar({ days, style }: { days: string[]; style?: CSSProperties }) {
   const st = useMuseumStatus();
   const today = st?.weekday ?? -1;
   return (
-    <div className="week">
+    <div className="week" style={style}>
       {days.map((d, k) => {
         const cls = [k === 0 && st && !st.summer ? "off" : "", k === today ? "today" : ""].filter(Boolean).join(" ");
         return (
@@ -68,6 +68,31 @@ export function WeekBar({ days }: { days: string[] }) {
           </span>
         );
       })}
+    </div>
+  );
+}
+
+/** Estado em linha (página Visitar → Horário): "● Aberto agora · Até às 18h00 …". */
+export function LiveStatus({ fallbackTitle, className = "live reveal" }: { fallbackTitle: string; className?: string }) {
+  const st = useMuseumStatus();
+  return (
+    <div className={`${className}${st && !st.open ? " closed" : ""}`} data-status="">
+      <span className="status">
+        <i />
+      </span>
+      <span data-status-t="">{st?.title ?? fallbackTitle}</span>
+      <small data-status-s="">{st?.sub ?? ""}</small>
+    </div>
+  );
+}
+
+/** Cartão de época: recebe a classe "now" quando é a época em vigor. */
+export function Season({ season, children, className = "season" }: { season: "normal" | "verao"; children: ReactNode; className?: string }) {
+  const st = useMuseumStatus();
+  const now = st ? (season === "verao") === st.summer : false;
+  return (
+    <div className={`${className}${now ? " now" : ""}`} data-season={season}>
+      {children}
     </div>
   );
 }
