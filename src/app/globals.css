@@ -1,87 +1,57 @@
-@import "tailwindcss";
-
-/**
- * Design System – Museu da Lourinhã
- * Colors from Manual de Normas Gráficas (Graphic Norms Manual).
- * See: myDocs/design-system.md
+/*
+ * Estilos globais — Museu da Lourinhã
+ *
+ * 1. Tailwind: só tema + utilities. O preflight (reset) do Tailwind NÃO é
+ *    carregado, porque o CSS do protótipo tem o seu próprio reset e foi
+ *    afinado contra ele.
+ * 2. prototype.css: o CSS do protótipo aprovado, copiado 1:1 (sem layer, por
+ *    isso ganha sempre às utilities). Não reinterpretar: alterações de design
+ *    fazem-se aí ou migram-se aos poucos para Tailwind, componente a componente.
  */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/prototype.css";
 
+/* O protótipo já define .container; não deixar o Tailwind gerar a utility homónima. */
+@source not inline("container");
+
+/* Fontes: next/font define --font-dosis / --font-barlow no <html>. */
 :root {
-  /* Paleta do manual – por secção do museu */
-  --color-azulao: #25408f;           /* PALEONTOLOGIA – Azulão */
-  --color-verde-lima: #dfda57;       /* PALEONTOLOGIA – Verde Lima */
-  --color-grena: #6e3058;            /* ARQUEOLOGIA – Grená */
-  --color-verde-agua: #deedcb;       /* ARQUEOLOGIA – Verde Água */
-  --color-laranja: #d25e39;           /* ETNOGRAFIA – Laranja */
-  --color-azul-claro: #adcdec;       /* ETNOGRAFIA – Azul Claro */
-  --color-verde-floresta: #226432;   /* JARDIM JURÁSSICO – Verde Floresta */
-  --color-lilas: #d3c8e3;            /* JARDIM JURÁSSICO – Lilás */
-
-  /* Primária e secundária (uso geral no site) */
-  --color-primary: var(--color-azulao);
-  --color-primary-dark: #1a3070;     /* Azulão escurecido para hover */
-  --color-primary-light: var(--color-azul-claro);
-  --color-secondary: var(--color-verde-floresta);
-  --color-secondary-dark: #1a4f28;   /* Verde Floresta escurecido para hover */
-
-  /* Neutrals */
-  --color-background: #ffffff;
-  --color-foreground: #171717;
-  --color-muted: #525252;
-  --color-border: #e5e5e5;
-
-  /* Semantic */
-  --color-success: #15803d;
-  --color-error: #dc2626;
-  --color-warning: #ca8a04;
+  --display: var(--font-dosis), system-ui, sans-serif;
+  --text: var(--font-barlow), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #0a0a0a;
-    --color-foreground: #ededed;
-    --color-muted: #a3a3a3;
-    --color-border: #262626;
-  }
-}
-
+/* Tokens do Kit de Normas disponíveis como utilities (bg-azulao, text-grena, …). */
 @theme inline {
-  /* Paleta do manual */
-  --color-azulao: var(--color-azulao);
-  --color-verde-lima: var(--color-verde-lima);
-  --color-grena: var(--color-grena);
-  --color-verde-agua: var(--color-verde-agua);
-  --color-laranja: var(--color-laranja);
-  --color-azul-claro: var(--color-azul-claro);
-  --color-verde-floresta: var(--color-verde-floresta);
-  --color-lilas: var(--color-lilas);
-  /* Primária e secundária */
-  --color-primary: var(--color-primary);
-  --color-primary-dark: var(--color-primary-dark);
-  --color-primary-light: var(--color-primary-light);
-  --color-secondary: var(--color-secondary);
-  --color-secondary-dark: var(--color-secondary-dark);
-  /* Neutrals e semantic */
-  --color-background: var(--color-background);
-  --color-foreground: var(--color-foreground);
-  --color-muted: var(--color-muted);
-  --color-border: var(--color-border);
-  --color-success: var(--color-success);
-  --color-error: var(--color-error);
-  --color-warning: var(--color-warning);
-  /* Tipografia – Manual de Normas Gráficas */
+  --color-azulao: var(--azulao);
+  --color-lima: var(--lima);
+  --color-grena: var(--grena);
+  --color-agua: var(--agua);
+  --color-laranja: var(--laranja);
+  --color-azul-claro: var(--azul-claro);
+  --color-floresta: var(--floresta);
+  --color-lilas: var(--lilas);
+  --color-azulao-escuro: var(--azulao-escuro);
+  --color-noite: var(--noite);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+
+  /* Nomes antigos, usados pelas páginas ainda por portar. */
+  --color-verde-lima: var(--lima);
+  --color-verde-agua: var(--agua);
+  --color-verde-floresta: var(--floresta);
+  --color-primary: var(--azulao);
+  --color-primary-dark: var(--azulao-escuro);
+  --color-primary-light: var(--azul-claro);
+  --color-secondary: var(--floresta);
+  --color-secondary-dark: #1a4f28;
+  --color-background: #ffffff;
+  --color-foreground: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--line);
+
   --font-display: var(--font-dosis);
   --font-sans: var(--font-barlow);
-}
-
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-a,
-button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]) {
-  cursor: pointer;
 }

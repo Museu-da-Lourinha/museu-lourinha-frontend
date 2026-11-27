@@ -5,13 +5,13 @@ import "./globals.css";
 const dosis = Dosis({
   variable: "--font-dosis",
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const barlow = Barlow({
   variable: "--font-barlow",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "900"],
+  weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
 });
 
@@ -24,11 +24,8 @@ export default async function RootLayout({
   const locale = headersList.get("x-next-intl-locale") ?? "pt";
 
   return (
-    <html lang={locale}>
-      <body
-        className={`${dosis.variable} ${barlow.variable} antialiased`}
-        suppressHydrationWarning
-      >
+    <html lang={locale} className={`${dosis.variable} ${barlow.variable}`}>
+      <body suppressHydrationWarning>
         {children}
       </body>
     </html>

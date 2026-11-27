@@ -220,5 +220,272 @@
     "hours": "Tue - Sun: 10:00 AM - 6:00 PM",
     "closedDay": "Closed on Mondays",
     "rights": "All rights reserved."
+  },
+  "Site": {
+    "navAria": "Main",
+    "logoAria": "Museu da Lourinhã — home",
+    "searchAria": "Open search",
+    "menuAria": "Open menu",
+    "nav": {
+      "museu": {
+        "label": "Museum",
+        "sobreNos": "About Us",
+        "missao": "Mission",
+        "exposicoes": "Exhibitions",
+        "equipa": "Team"
+      },
+      "geal": {
+        "label": "GEAL",
+        "historiaFundadores": "History / Founders",
+        "areasAtuacao": "Areas of Activity",
+        "estatutos": "Statutes",
+        "orgaosSociais": "Governing Bodies",
+        "assembleiaGeral": "General Assembly"
+      },
+      "visitar": {
+        "label": "Visit",
+        "planearVisita": "Plan Your Visit",
+        "bilheteira": "Tickets",
+        "visitasEscolares": "School Visits",
+        "ondeEstamos": "Where We Are",
+        "mapaMuseu": "Museum Map",
+        "acessibilidade": "Accessibility",
+        "horario": "Hours"
+      },
+      "investigacao": {
+        "label": "Scientific Research",
+        "investigacao": "Research",
+        "equipaInvestigacao": "Research Team",
+        "projetos": "Research Projects",
+        "producaoCientifica": "Scientific Articles",
+        "laboratorio": "Laboratory",
+        "colecoes": "Collections"
+      },
+      "guardioes": {
+        "label": "Become a Guardian",
+        "serGuardiao": "Be a Guardian",
+        "formasApoio": "Ways to Support",
+        "junteSe": "Join the Guardians"
+      },
+      "apoiar": {
+        "label": "Support",
+        "apoieSuaManeira": "Support Your Way",
+        "serVoluntario": "Volunteer"
+      }
+    },
+    "proto": "Prototype · redesign",
+    "destaque": {
+      "close": "Close",
+      "eyebrow": "Highlight",
+      "cta": "Learn more"
+    },
+    "footer": {
+      "signature": "Guardian of our History.",
+      "certAlt": "Geoparque certified guide",
+      "social": {
+        "site": "Website",
+        "facebook": "Facebook",
+        "instagram": "Instagram"
+      },
+      "museum": "Museu da Lourinhã",
+      "explore": "Explore",
+      "hours": "Hours",
+      "hoursDays": "Tuesday to Sunday",
+      "hoursTimes": "10:00 am › 1:00 pm · 2:00 pm › 6:00 pm",
+      "hoursSummer": "Summer hours (Jul-Aug): open every day",
+      "partners": "Partners",
+      "patrons": "Patrons",
+      "logos": {
+        "geoparque": "Geoparque Oeste · UNESCO Global Geopark",
+        "dinoParque": "Dino Parque Lourinhã",
+        "cml": "Lourinhã Town Council",
+        "jfl": "Lourinhã Parish Council",
+        "bombeiros": "Lourinhã Volunteer Fire Brigade",
+        "gao": "GAO",
+        "louricoop": "Louricoop",
+        "oesteSafe": "Oeste Safe",
+        "hvl": "Horácio Vieira Leal",
+        "caixaAgricola": "Caixa Agrícola",
+        "valouro": "Valouro"
+      },
+      "complaintsAlt": "Complaints Book",
+      "internships": "Professional Internships",
+      "conduct": "Code of Conduct and Ethics",
+      "regulations": "Museum Regulations",
+      "copyright": "© 2026 Museu da Lourinhã. All rights reserved."
+    }
+  },
+  "HomePage": {
+    "hero": {
+      "aria": "Museum image gallery",
+      "title": "In the heart of Lourinhã lives a guardian of time: Museu da Lourinhã.",
+      "p1": "More than an exhibition space — it is a place where memory comes alive.",
+      "p2": "Here, the traces of the past speak to us — from the dinosaurs that walked this land to the traditions that shaped our identity.",
+      "cta": "Plan your visit",
+      "ctaHref": "/visitar#planear-visita",
+      "goTo": "Go to image {n}",
+      "slides": {
+        "pal": "Palaeontology",
+        "arq": "Archaeology",
+        "etn": "Ethnography",
+        "jar": "Jurassic Garden"
+      },
+      "alts": {
+        "pal": "Palaeontology room",
+        "arq": "Archaeology room",
+        "etn": "Ethnology room",
+        "jar": "Jurassic Garden"
+      }
+    },
+    "visitbar": {
+      "aria": "Visitor information",
+      "today": "Today",
+      "openToday": "Open today",
+      "todayHours": "10:00 am › 1:00 pm · 2:00 pm › 6:00 pm",
+      "where": "Where we are",
+      "directions": "2530-158 Lourinhã · Get directions",
+      "bookings": "Bookings",
+      "cta": "Plan your visit"
+    },
+    "expo": {
+      "eyebrow": "Museum",
+      "title": "Exhibitions",
+      "all": "See all exhibitions",
+      "view": "View exhibition",
+      "pal": {
+        "tag": "Palaeontology",
+        "title": "The Lost World of Lourinhã",
+        "alt": "Dinosaur skeleton in the Palaeontology room",
+        "text": "The Palaeontology collection, of major scientific relevance worldwide, consists mainly of dinosaur, turtle, crocodylomorph and pterosaur fossils from the Upper Jurassic of Lourinhã."
+      },
+      "arq": {
+        "tag": "Archaeology",
+        "title": "Who We Were, Who We Are",
+        "alt": "Skull in a display case in the Archaeology room",
+        "text": "The Archaeology collection is notable for the remains of a Neolithic necropolis, with osteological and lithic evidence of the oldest known collective burial in the municipality."
+      },
+      "etn": {
+        "tag": "Ethnography",
+        "title": "Here Live Our Roots",
+        "alt": "Traditional loom in the Ethnography exhibition",
+        "text": "The Ethnography exhibition focuses on the way of life and the main economic and sociocultural activities practised in the municipality, from the late 19th century to the 20th century, spanning many areas, trades and crafts."
+      },
+      "jar": {
+        "tag": "Jurassic Garden",
+        "title": "Where the Past Comes to Life",
+        "alt": "Courtyard of the Jurassic Garden at Museu da Lourinhã",
+        "text": "A visit to Museu da Lourinhã begins in the Jurassic Garden, where visitors can see plants descended from those that existed millions of years ago, such as tree ferns, cycads, horsetails and Ginkgo Biloba, among many other species."
+      }
+    },
+    "visit": {
+      "eyebrow": "Visit",
+      "title": "Plan your visit",
+      "all": "All the information",
+      "cards": {
+        "planear": {
+          "title": "Plan Your Visit",
+          "text": "A journey through time for the whole family.",
+          "alt": "Façade of Museu da Lourinhã"
+        },
+        "bilheteira": {
+          "title": "Tickets",
+          "text": "Buy your ticket online or check our rates.",
+          "alt": "Dinosaur skull"
+        },
+        "mapa": {
+          "title": "Museum Map",
+          "text": "Use the floor plan to navigate the museum levels and rooms.",
+          "alt": "View of the Museu da Lourinhã courtyard"
+        },
+        "acessibilidade": {
+          "title": "Accessibility",
+          "text": "The full visitor route is accessible for people with reduced mobility.",
+          "alt": "Accessibility ramp at Museu da Lourinhã"
+        }
+      },
+      "winter": {
+        "k": "September to June",
+        "v": "Tuesday to Sunday",
+        "s": "10:00 am › 1:00 pm · 2:00 pm › 6:00 pm"
+      },
+      "summer": {
+        "k": "July and August",
+        "v": "Every day",
+        "s": "10:00 am › 1:00 pm · 2:30 pm › 6:30 pm"
+      },
+      "contacts": "Contacts",
+      "week": [
+        "S",
+        "T",
+        "Q",
+        "Q",
+        "S",
+        "S",
+        "D"
+      ]
+    },
+    "edu": {
+      "eyebrow": "Learning at the museum",
+      "title": "Education",
+      "sub": "One visit, many experiences.",
+      "p1": "Learning gains another dimension when it can be observed, experienced and lived.",
+      "p2": "At Museu da Lourinhã, students come into contact with fossils, rocks, heritage and scientific research, bringing classroom content to life.",
+      "verbs": [
+        "OBSERVE",
+        "INTERPRET",
+        "UNDERSTAND",
+        "INVESTIGATE",
+        "VALUE",
+        "APPLY"
+      ],
+      "p3": "A visit that turns content into learning experiences.",
+      "p4": "Choose the experience best suited to your class.",
+      "cta": "School Programme →",
+      "alt": "Guided tour in the Palaeontology room at Museu da Lourinhã"
+    },
+    "research": {
+      "eyebrow": "Scientific Research",
+      "title": "Research",
+      "collections": "Collections",
+      "items": [
+        "Research",
+        "Research Team",
+        "Research Projects",
+        "Scientific Articles",
+        "Laboratory",
+        "Collections"
+      ],
+      "colls": [
+        "Palaeontology",
+        "Archaeology",
+        "Ethnography",
+        "ZBY",
+        "CIID"
+      ]
+    },
+    "guard": {
+      "eyebrow": "Become a Guardian",
+      "title": "Become a<br></br>Guardian",
+      "sig": "Guardian of our History.",
+      "text": "Did you know you can become a Guardian of the Museum and help protect our natural and cultural heritage?",
+      "links": {
+        "serGuardiao": "Be a Guardian",
+        "formasApoio": "Ways to Support",
+        "junteSe": "Join the Guardians",
+        "apoiar": "Support"
+      },
+      "logoAlt": "Museu da Lourinhã"
+    },
+    "geal": {
+      "eyebrow": "GEAL",
+      "title": "GEAL",
+      "cta": "Discover GEAL",
+      "links": {
+        "historiaFundadores": "History / Founders",
+        "areasAtuacao": "Areas of Activity",
+        "estatutos": "Statutes",
+        "orgaosSociais": "Governing Bodies"
+      }
+    }
   }
 }

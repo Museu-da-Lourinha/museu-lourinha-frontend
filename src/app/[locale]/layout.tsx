@@ -3,8 +3,10 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteMotion } from "@/components/site/SiteMotion";
+import { Destaque } from "@/components/site/Destaque";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://museu-lourinha.pt";
@@ -76,11 +78,11 @@ export default async function LocaleLayout({ children, params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="min-h-screen antialiased">
-        <Navbar locale={locale} />
-        <main className="pt-16">{children}</main>
-        <Footer />
-      </div>
+      <SiteHeader />
+      <main>{children}</main>
+      <SiteFooter />
+      <Destaque />
+      <SiteMotion />
     </NextIntlClientProvider>
   );
 }

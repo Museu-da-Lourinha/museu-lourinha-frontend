@@ -220,5 +220,272 @@
     "hours": "Ter - Dom: 10h00 - 18h00",
     "closedDay": "Encerrado à segunda-feira",
     "rights": "Todos os direitos reservados."
+  },
+  "Site": {
+    "navAria": "Principal",
+    "logoAria": "Museu da Lourinhã — início",
+    "searchAria": "Abrir pesquisa",
+    "menuAria": "Abrir menu",
+    "nav": {
+      "museu": {
+        "label": "Museu",
+        "sobreNos": "Sobre Nós",
+        "missao": "Missão",
+        "exposicoes": "Exposições",
+        "equipa": "Equipa"
+      },
+      "geal": {
+        "label": "GEAL",
+        "historiaFundadores": "História / Fundadores",
+        "areasAtuacao": "Áreas de Atuação",
+        "estatutos": "Estatutos",
+        "orgaosSociais": "Órgãos Sociais",
+        "assembleiaGeral": "Assembleia Geral"
+      },
+      "visitar": {
+        "label": "Visitar",
+        "planearVisita": "Planear Visita",
+        "bilheteira": "Bilheteira",
+        "visitasEscolares": "Visitas Escolares",
+        "ondeEstamos": "Onde Estamos",
+        "mapaMuseu": "Mapa do Museu",
+        "acessibilidade": "Acessibilidade",
+        "horario": "Horário"
+      },
+      "investigacao": {
+        "label": "Investigação Científica",
+        "investigacao": "Investigação",
+        "equipaInvestigacao": "Equipa de Investigação",
+        "projetos": "Projetos de Investigação",
+        "producaoCientifica": "Produção Científica",
+        "laboratorio": "Laboratório",
+        "colecoes": "Coleções"
+      },
+      "guardioes": {
+        "label": "Ser Guardião",
+        "serGuardiao": "Ser Guardião",
+        "formasApoio": "Formas de Apoio",
+        "junteSe": "Junte-se aos Guardiões"
+      },
+      "apoiar": {
+        "label": "Apoiar",
+        "apoieSuaManeira": "Apoie à Sua Maneira",
+        "serVoluntario": "Ser Voluntário"
+      }
+    },
+    "proto": "Protótipo · redesign",
+    "destaque": {
+      "close": "Fechar",
+      "eyebrow": "Destaque",
+      "cta": "Saber mais"
+    },
+    "footer": {
+      "signature": "Guardião da nossa História.",
+      "certAlt": "Guia certificado Geoparque",
+      "social": {
+        "site": "Site",
+        "facebook": "Facebook",
+        "instagram": "Instagram"
+      },
+      "museum": "Museu da Lourinhã",
+      "explore": "Explorar",
+      "hours": "Horário",
+      "hoursDays": "Terça a domingo",
+      "hoursTimes": "10h00 › 13h00 · 14h00 › 18h00",
+      "hoursSummer": "Horário de verão (jul-ago): todos os dias",
+      "partners": "Parceiros",
+      "patrons": "Patronos",
+      "logos": {
+        "geoparque": "Geoparque Oeste · UNESCO Global Geopark",
+        "dinoParque": "Dino Parque Lourinhã",
+        "cml": "Câmara Municipal da Lourinhã",
+        "jfl": "Freguesia de Lourinhã",
+        "bombeiros": "Bombeiros Voluntários da Lourinhã",
+        "gao": "GAO",
+        "louricoop": "Louricoop",
+        "oesteSafe": "Oeste Safe",
+        "hvl": "Horácio Vieira Leal",
+        "caixaAgricola": "Caixa Agrícola",
+        "valouro": "Valouro"
+      },
+      "complaintsAlt": "Livro de Reclamações",
+      "internships": "Estágios Profissionais",
+      "conduct": "Código de Conduta e Ética",
+      "regulations": "Regulamento do Museu",
+      "copyright": "© 2026 Museu da Lourinhã. Todos os direitos reservados."
+    }
+  },
+  "HomePage": {
+    "hero": {
+      "aria": "Galeria de imagens do museu",
+      "title": "No coração da Lourinhã, vive um guardião do tempo: o Museu da Lourinhã.",
+      "p1": "Mais que um espaço de exposição, é um lugar onde a memória ganha vida.",
+      "p2": "Aqui, os vestígios do passado falam connosco, desde os dinossauros que caminharam nesta terra até às tradições que moldaram a nossa identidade.",
+      "cta": "Comprar bilhete",
+      "ctaHref": "/bilheteira",
+      "goTo": "Ir para a imagem {n}",
+      "slides": {
+        "pal": "Paleontologia",
+        "arq": "Arqueologia",
+        "etn": "Etnografia",
+        "jar": "Jardim Jurássico"
+      },
+      "alts": {
+        "pal": "Sala de Paleontologia",
+        "arq": "Sala de Arqueologia",
+        "etn": "Sala de Etnologia",
+        "jar": "Jardim Jurássico"
+      }
+    },
+    "visitbar": {
+      "aria": "Informação de visita",
+      "today": "Hoje",
+      "openToday": "Aberto hoje",
+      "todayHours": "10h00 › 13h00 · 14h00 › 18h00",
+      "where": "Onde estamos",
+      "directions": "2530-158 Lourinhã · Como chegar",
+      "bookings": "Reservas",
+      "cta": "Planear visita"
+    },
+    "expo": {
+      "eyebrow": "Museu",
+      "title": "Exposições",
+      "all": "Ver todas as exposições",
+      "view": "Ver exposição",
+      "pal": {
+        "tag": "Paleontologia",
+        "title": "O mundo perdido da Lourinhã",
+        "alt": "Esqueleto de dinossauro na sala de Paleontologia",
+        "text": "A coleção de Paleontologia, com elevada relevância científica mundial, é constituída maioritariamente por fósseis de dinossauros, tartarugas, crocodilomorfos e répteis voadores do Jurássico Superior da Lourinhã."
+      },
+      "arq": {
+        "tag": "Arqueologia",
+        "title": "Quem fomos, quem somos",
+        "alt": "Crânio em vitrine na sala de Arqueologia",
+        "text": "Da coleção de Arqueologia, destaca-se o espólio de uma necrópole Neolítica, com vestígios osteológicos e líticos do enterramento coletivo mais antigo do concelho, até agora conhecido."
+      },
+      "etn": {
+        "tag": "Etnografia",
+        "title": "Aqui moram as nossas raízes",
+        "alt": "Tear tradicional na exposição de Etnografia",
+        "text": "A Exposição Etnográfica, centra-se no modo de vida e nas principais atividades económicas e socioculturais praticadas no concelho, desde os finais do século XIX até ao século XX, abrange diversas áreas, profissões e ofícios."
+      },
+      "jar": {
+        "tag": "Jardim Jurássico",
+        "title": "Onde o passado ganha vida",
+        "alt": "Pátio do Jardim Jurássico do Museu da Lourinhã",
+        "text": "A Visita ao Museu da Lourinhã inicia-se pelo Jardim Jurássico, onde os visitantes podem ver plantas descendentes daquelas que existiram há milhões de anos, como é o caso dos fetos arbóreos, cicas, cavalinhas e Ginkgo Biloba, entre inúmeras outras espécies."
+      }
+    },
+    "visit": {
+      "eyebrow": "Visitar",
+      "title": "Planear a visita",
+      "all": "Toda a informação",
+      "cards": {
+        "planear": {
+          "title": "Planear Visita",
+          "text": "Uma viagem no tempo para toda a família.",
+          "alt": "Fachada do Museu da Lourinhã"
+        },
+        "bilheteira": {
+          "title": "Bilheteira",
+          "text": "Compre o seu bilhete online ou conheça as nossas tarifas.",
+          "alt": "Crânio de dinossauro"
+        },
+        "mapa": {
+          "title": "Mapa do Museu",
+          "text": "Consulte a planta para orientar a sua visita pelos pisos e salas.",
+          "alt": "Vista do pátio do Museu da Lourinhã"
+        },
+        "acessibilidade": {
+          "title": "Acessibilidade",
+          "text": "Todo o percurso feito pelo visitante é acessível a pessoas com mobilidade reduzida.",
+          "alt": "Rampa de acesso do Museu da Lourinhã"
+        }
+      },
+      "winter": {
+        "k": "Setembro a junho",
+        "v": "Terça a domingo",
+        "s": "10h00 › 13h00 · 14h00 › 18h00"
+      },
+      "summer": {
+        "k": "Julho e agosto",
+        "v": "Todos os dias",
+        "s": "10h00 › 13h00 · 14h30 › 18h30"
+      },
+      "contacts": "Contactos",
+      "week": [
+        "S",
+        "T",
+        "Q",
+        "Q",
+        "S",
+        "S",
+        "D"
+      ]
+    },
+    "edu": {
+      "eyebrow": "Aprender com o museu",
+      "title": "Educação",
+      "sub": "Uma visita, várias experiências.",
+      "p1": "A aprendizagem ganha outra dimensão quando pode ser observada, experimentada e vivida.",
+      "p2": "No Museu da Lourinhã, os alunos contactam com fósseis, rochas, património e investigação científica, dando vida aos conteúdos trabalhados em sala de aula.",
+      "verbs": [
+        "OBSERVAR",
+        "INTERPRETAR",
+        "COMPREENDER",
+        "INVESTIGAR",
+        "VALORIZAR",
+        "APLICAR"
+      ],
+      "p3": "Uma visita que transforma conteúdos em experiências de aprendizagem.",
+      "p4": "Escolha a experiência mais adequada à sua turma.",
+      "cta": "Programa Escolar →",
+      "alt": "Visita guiada na sala de Paleontologia do Museu da Lourinhã"
+    },
+    "research": {
+      "eyebrow": "Investigação Científica",
+      "title": "Investigação",
+      "collections": "Coleções",
+      "items": [
+        "Investigação",
+        "Equipa de Investigação",
+        "Projetos de Investigação",
+        "Produção Científica",
+        "Laboratório",
+        "Coleções"
+      ],
+      "colls": [
+        "Paleontologia",
+        "Arqueologia",
+        "Etnografia",
+        "ZBY",
+        "CIID"
+      ]
+    },
+    "guard": {
+      "eyebrow": "Ser Guardião",
+      "title": "Ser<br></br>Guardião",
+      "sig": "Guardião da nossa História.",
+      "text": "Sabia que pode ser um Guardião do Museu e contribuir para a proteção do nosso património natural e cultural?",
+      "links": {
+        "serGuardiao": "Ser Guardião",
+        "formasApoio": "Formas de Apoio",
+        "junteSe": "Junte-se aos Guardiões",
+        "apoiar": "Apoiar"
+      },
+      "logoAlt": "Museu da Lourinhã"
+    },
+    "geal": {
+      "eyebrow": "GEAL",
+      "title": "GEAL",
+      "cta": "Conhecer o GEAL",
+      "links": {
+        "historiaFundadores": "História / Fundadores",
+        "areasAtuacao": "Áreas de Atuação",
+        "estatutos": "Estatutos",
+        "orgaosSociais": "Órgãos Sociais"
+      }
+    }
   }
 }

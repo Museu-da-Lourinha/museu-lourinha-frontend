@@ -30,6 +30,16 @@ npm run build    # Production build
 npm run lint     # ESLint
 ```
 
+## Redesign (branch `redesign/prototipo`)
+
+The approved static prototype (repo `museu-lourinha-oficial/museu-lourinha`) is being ported here **1:1** — same markup, class names, CSS and motion. Never reinterpret the design.
+
+- `src/styles/prototype.css` is the prototype's CSS, copied unchanged and imported unlayered from `globals.css`. Tailwind's preflight is intentionally **not** loaded.
+- Prototype pages live as components in `src/components/site/` (header, footer, motion, status) and `src/components/{page}/`.
+- Navigation structure: `src/data/navigation.ts`; texts in `messages/*.json` under `Site` and `HomePage`.
+- Motion uses GSAP 3.12.5 + ScrollTrigger + Lenis 1.1.13 (`src/lib/motion.ts`, `SiteMotion.tsx`), disabled with `prefers-reduced-motion`.
+- Images and PDFs from the prototype are in `public/img/` and `public/ficheiros/`.
+
 ## Path Alias
 
 `@/*` maps to `./src/*`
