@@ -10,7 +10,7 @@ type StaticEntrySeed = {
 const STATIC_ENTRIES: StaticEntrySeed[] = [
   {
     slug: "horarios",
-    url: "/visitar#horarios",
+    url: "/visitar#horario",
     pt: {
       title: "Horários e bilhetes",
       excerpt:
@@ -24,7 +24,7 @@ const STATIC_ENTRIES: StaticEntrySeed[] = [
   },
   {
     slug: "como-chegar",
-    url: "/visitar#como-chegar",
+    url: "/visitar#onde-estamos",
     pt: {
       title: "Como chegar",
       excerpt:
@@ -52,7 +52,7 @@ const STATIC_ENTRIES: StaticEntrySeed[] = [
   },
   {
     slug: "tipos-de-visita",
-    url: "/visitar#tipos-de-visita",
+    url: "/visitar#planear-visita",
     pt: {
       title: "Tipos de visita",
       excerpt:

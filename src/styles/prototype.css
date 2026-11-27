@@ -1,3 +1,6 @@
+/* CSS do protótipo (styles.css), copiado 1:1. Envolvido em @layer components
+   para as utilities do Tailwind poderem sobrepor-se (ver globals.css). */
+@layer components {
 
 :root{
   /* Kit de Normas · Museu da Lourinhã */
@@ -711,3 +714,5 @@ footer a:hover{color:var(--lima)}
 }
 
 html[lang=en] .season.now::after{content:"Current"}
+
+}

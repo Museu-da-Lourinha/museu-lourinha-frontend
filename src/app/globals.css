@@ -4,9 +4,11 @@
  * 1. Tailwind: só tema + utilities. O preflight (reset) do Tailwind NÃO é
  *    carregado, porque o CSS do protótipo tem o seu próprio reset e foi
  *    afinado contra ele.
- * 2. prototype.css: o CSS do protótipo aprovado, copiado 1:1 (sem layer, por
- *    isso ganha sempre às utilities). Não reinterpretar: alterações de design
- *    fazem-se aí ou migram-se aos poucos para Tailwind, componente a componente.
+ * 2. prototype.css: o CSS do protótipo aprovado, copiado 1:1, na layer
+ *    `components`. As utilities do Tailwind ficam por cima: uma classe Tailwind
+ *    posta num elemento ganha ao CSS do protótipo (incluindo o reset
+ *    `*{margin:0;padding:0}`). Não reinterpretar: alterações de design fazem-se
+ *    aí ou migram-se aos poucos para Tailwind, componente a componente.
  */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
@@ -16,11 +18,12 @@
 /* O protótipo já define .container; não deixar o Tailwind gerar a utility homónima. */
 @source not inline("container");
 
-/* Fontes: next/font define --font-dosis / --font-barlow no <html>. */
-:root {
-  --display: var(--font-dosis), system-ui, sans-serif;
-  --text: var(--font-barlow), system-ui, sans-serif;
-}
+/*
+ * Fontes: next/font carrega a Dosis e a Barlow (self-hosted) com o nome real da
+ * família, por isso o --display / --text do protótipo ("Dosis", system-ui…)
+ * funcionam tal como estão. Não usar var(--font-dosis) aí: inclui uma
+ * "Dosis Fallback" (Arial) que muda a largura dos glifos que a Dosis não tem (→).
+ */
 
 /* Tokens do Kit de Normas disponíveis como utilities (bg-azulao, text-grena, …). */
 @theme inline {

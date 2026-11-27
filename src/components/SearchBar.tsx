@@ -123,14 +123,13 @@ export function SearchBar({ locale }: Props) {
 
   return (
     <div ref={containerRef} className="relative">
+      {/* Fechado: o mesmo botão de lupa do protótipo (.srch). */}
       {!expanded && (
-        <button
-          type="button"
-          aria-label={t("openLabel")}
-          onClick={() => setExpanded(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <SearchIcon />
+        <button type="button" aria-label={t("openLabel")} onClick={() => setExpanded(true)} className="srch">
+          <svg fill="none" height="20" viewBox="0 0 24 24" width="20" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+          </svg>
         </button>
       )}
 
@@ -141,10 +140,10 @@ export function SearchBar({ locale }: Props) {
           aria-haspopup="listbox"
           aria-controls={listboxId}
           aria-owns={listboxId}
-          className="flex items-center"
+          className="flex h-10 items-center"
         >
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/70">
+            <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-white/70">
               <SearchIcon />
             </span>
             <input
@@ -164,7 +163,7 @@ export function SearchBar({ locale }: Props) {
               onFocus={() => {
                 if (hits.length > 0) setOpen(true);
               }}
-              className="w-64 rounded-full border border-white/30 bg-black/30 py-2 pl-10 pr-9 text-sm text-white placeholder:text-white/60 backdrop-blur-md focus:border-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 sm:w-72"
+              className="w-64 rounded-full border border-white/30 bg-black/30 py-2 pl-10 pr-9 font-[inherit] text-sm text-white placeholder:text-white/60 backdrop-blur-md focus:border-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 sm:w-72"
             />
             {query && (
               <button

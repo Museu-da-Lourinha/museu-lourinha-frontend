@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { NAV } from "@/data/navigation";
+import { SearchBar } from "@/components/SearchBar";
+import type { SearchLocale } from "@/types/search";
 
 const Chevron = () => (
   <svg viewBox="0 0 10 10">
@@ -40,6 +42,7 @@ function LangSwitch() {
  */
 export function SiteHeader() {
   const t = useTranslations("Site");
+  const locale = useLocale();
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [openItem, setOpenItem] = useState<string | null>(null);
@@ -92,12 +95,7 @@ export function SiteHeader() {
           </Link>
           <div className="nav-right">
             <div className="nav-top">
-              <button type="button" aria-label={t("searchAria")} className="srch">
-                <svg fill="none" height="20" viewBox="0 0 24 24" width="20">
-                  <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-                  <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-                </svg>
-              </button>
+              <SearchBar locale={locale as SearchLocale} />
               <LangSwitch />
             </div>
             <div className="nav-links">
