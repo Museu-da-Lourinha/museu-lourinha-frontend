@@ -28,6 +28,9 @@ div:has(> .regiondo-catalog-filters-mobile-badge),
 .regiondo-catalog-filters-mobile-button,
 .regiondo-catalog-filters-sliding-drawer { display: none !important; }
 
+/* Selo "Booking Software by Regiondo" (link para regiondo.pt/.com): escondido. */
+div:has(> a[href^="https://regiondo."]), a[href^="https://regiondo."] { display: none !important; }
+
 /* Etiqueta "Segurança COVID-19": escondida em todo o lado. */
 .regiondo-product-label-covid19, .regiondo-product-information-item-covid19 { display: none !important; }
 
