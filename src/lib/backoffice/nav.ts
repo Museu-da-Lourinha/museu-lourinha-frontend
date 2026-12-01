@@ -32,6 +32,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     adminOnly: true,
     items: [
       { href: "/backoffice/site/destaques", label: "Destaques", adminOnly: true },
+      { href: "/backoffice/site/colaboradores", label: "Colaboradores do Museu", adminOnly: true },
       { href: "/backoffice/site/equipa", label: "Equipa de investigação", adminOnly: true },
       { href: "/backoffice/site/projetos", label: "Projetos de investigação", adminOnly: true },
       { href: "/backoffice/site/producao", label: "Produção científica", adminOnly: true },

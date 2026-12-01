@@ -309,6 +309,23 @@ export const publications = pgTable("publications", {
     .$onUpdate(() => new Date()),
 });
 
+/** Colaboradores do GEAL – Museu da Lourinhã (página Museu → Equipa). */
+export const museumStaff = pgTable("museum_staff", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  name: text("name").notNull(),
+  /** Iniciais no quadrado; vazio = calculadas a partir do nome. */
+  initials: text("initials"),
+  rolePt: text("role_pt").notNull(),
+  roleEn: text("role_en"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
 /* ---------- Visitas escolares (pedidos do formulário da página Visitar) ---------- */
 
 export const schoolVisitStatus = pgEnum("school_visit_status", ["pendente", "confirmada", "recusada", "cancelada"]);

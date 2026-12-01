@@ -485,6 +485,8 @@
 }
 
 @layer components {
+  .bo-ini { width: 56px; height: 56px; display: grid; place-items: center; background: var(--lima); color: var(--azulao); font-family: var(--display); font-weight: 800; font-size: 18px; }
+  .bo-member-preview { max-width: 320px; }
   .bo-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .bo-dl a { color: var(--azulao); text-decoration: underline; text-underline-offset: 2px; }
 }

@@ -11,6 +11,10 @@ import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
+import { staffCards, type StaffCard } from "@/lib/site/staff";
+
+/** Os colaboradores vêm da base de dados: renova a página a cada 5 minutos (e ao guardar no backoffice). */
+export const revalidate = 300;
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -27,8 +31,12 @@ const EXPO_CARDS = [
   { key: "jar", area: "a-jar", anchor: "jardim-jurassico", img: "/img/assets/exposicoes/slide-4-jardim.jpg" },
 ];
 
-/** Nomes da equipa (não se traduzem); as funções estão em messages → MuseuPage.team.roles. */
-const TEAM = [
+/**
+ * Colaboradores: vêm da base de dados (backoffice → Site → Colaboradores do Museu).
+ * Esta lista (com as funções em messages → MuseuPage.team.roles) só se usa se a
+ * base de dados falhar.
+ */
+const FALLBACK_TEAM = [
   ["CA", "Carla Abreu"],
   ["CT", "Carla Alexandra Tomás"],
   ["AS", "André Saleiro"],
@@ -52,6 +60,13 @@ export default async function MuseuPage({ params }: Props) {
   const t = await getTranslations("MuseuPage");
   const n = (k: number) => String(k + 1).padStart(2, "0");
   const roles = t.raw("team.roles") as string[];
+  let team: StaffCard[];
+  try {
+    team = await staffCards(locale);
+  } catch (e) {
+    console.error("[museu] colaboradores: base de dados indisponível", e);
+    team = FALLBACK_TEAM.map(([initials, name], k) => ({ initials, name, role: roles[k] }));
+  }
 
   return (
     <>
@@ -188,11 +203,11 @@ export default async function MuseuPage({ params }: Props) {
             {t("team.staffTitle")}
           </h3>
           <div className="team stagger">
-            {TEAM.map(([ini, name], k) => (
-              <div key={name} className="member reveal">
-                <span className="ini">{ini}</span>
-                <b>{name}</b>
-                <span>{roles[k]}</span>
+            {team.map((m) => (
+              <div key={m.name} className="member reveal">
+                <span className="ini">{m.initials}</span>
+                <b>{m.name}</b>
+                <span>{m.role}</span>
               </div>
             ))}
           </div>

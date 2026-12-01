@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { publications, researchProjects, teamMembers } from "@/lib/db/schema";
+import { museumStaff, publications, researchProjects, teamMembers } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { OWN_SHOP, tx } from "@/lib/bilheteira/catalog";
 import type { InvestigacaoContent } from "@/components/investigacao/types";
@@ -122,7 +122,8 @@ function pageDocs(locale: SearchLocale): SearchDoc[] {
 async function dbDocs(locale: SearchLocale): Promise<SearchDoc[]> {
   const en = locale === "en";
   const db = getDb();
-  const [team, projects, pubs, catalog] = await Promise.all([
+  const [staff, team, projects, pubs, catalog] = await Promise.all([
+    db.select().from(museumStaff).where(eq(museumStaff.active, true)).orderBy(asc(museumStaff.sort)),
     db.select().from(teamMembers).where(eq(teamMembers.active, true)).orderBy(asc(teamMembers.sort)),
     db.select().from(researchProjects).where(eq(researchProjects.active, true)).orderBy(asc(researchProjects.sort)),
     db.select().from(publications).where(eq(publications.active, true)).orderBy(asc(publications.year), asc(publications.sort)),
@@ -133,6 +134,10 @@ async function dbDocs(locale: SearchLocale): Promise<SearchDoc[]> {
   const L = (id: string) => clean(labels[id] ?? id);
   const docs: SearchDoc[] = [];
 
+  const museuTeam = clean(String((MESSAGES[locale].MuseuPage as Record<string, Record<string, string>>).team.staffTitle));
+  for (const p of staff) {
+    docs.push({ id: `staff:${p.id}`, type: "team", title: p.name, context: join([(en && p.roleEn) || p.rolePt]), text: museuTeam, url: "/museu#equipa" });
+  }
   for (const t of team) {
     docs.push({
       id: `team:${t.id}`,
@@ -191,7 +196,7 @@ const loadDocs = unstable_cache(
     }
     return [...pageDocs(locale), ...fromDb];
   },
-  ["search-docs-v2"],
+  ["search-docs-v3"],
   { revalidate: 300, tags: ["search"] },
 );
 
