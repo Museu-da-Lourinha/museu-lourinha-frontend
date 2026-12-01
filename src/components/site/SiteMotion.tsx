@@ -47,7 +47,7 @@ export function SiteMotion() {
 /**
  * Animações de scroll comuns (porta 1:1 do bloco "Movimento" de site.js):
  * .reveal, cartões em stagger, .curtain, [data-par], cabeçalho .phero, .stamp,
- * .f-strip, .week e timeline. Sem movimento (prefers-reduced-motion) tudo
+ * .week e timeline. Sem movimento (prefers-reduced-motion) tudo
  * aparece de imediato.
  *
  * Cada página renderiza <PageMotion /> no fim: assim o efeito só corre depois
@@ -103,8 +103,6 @@ export function PageMotion() {
       document.querySelectorAll(".stamp").forEach((s) =>
         gsap.from(s, { scale: 0.6, rotate: -14, opacity: 0, duration: 1.1, ease: "back.out(1.6)", scrollTrigger: { trigger: s, start: "top 85%" } }),
       );
-      if (document.querySelector(".f-strip"))
-        gsap.from(".f-strip i", { scaleY: 0, transformOrigin: "bottom", stagger: 0.05, duration: 0.6, ease: "power2.out", scrollTrigger: { trigger: ".f-strip", start: "top 99%" } });
       if (document.querySelector(".week"))
         gsap.from(".week span", { scaleY: 0, transformOrigin: "bottom", stagger: 0.06, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: ".week", start: "top 92%" } });
       if (document.querySelector(".tl"))

@@ -20,8 +20,6 @@ const PATRONS = [
   { key: "valouro", src: "/img/patronos/valouro.png" },
 ];
 
-/** Faixa de cores do Kit de Normas (uma dupla por área). */
-const STRIP = ["azulao", "lima", "grena", "agua", "laranja", "azul-claro", "floresta", "lilas"];
 
 export function SiteFooter() {
   const t = useTranslations("Site");
@@ -126,11 +124,6 @@ export function SiteFooter() {
           <span>{f("copyright")}</span>
           <span>PT · EN</span>
         </div>
-      </div>
-      <div className="f-strip">
-        {STRIP.map((c) => (
-          <i key={c} style={{ background: `var(--${c})` }} />
-        ))}
       </div>
     </footer>
   );
