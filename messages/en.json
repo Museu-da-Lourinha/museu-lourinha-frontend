@@ -70,7 +70,7 @@
         "investigacao": "Research",
         "equipaInvestigacao": "Research Team",
         "projetos": "Research Projects",
-        "producaoCientifica": "Scientific Articles",
+        "producaoCientifica": "Scientific Output",
         "laboratorio": "Laboratory",
         "colecoes": "Collections"
       },
@@ -266,7 +266,7 @@
         "Research",
         "Research Team",
         "Research Projects",
-        "Scientific Articles",
+        "Scientific Output",
         "Laboratory",
         "Collections"
       ],
