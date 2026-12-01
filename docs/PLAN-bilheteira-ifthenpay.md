@@ -5,7 +5,7 @@ Estudo de base: https://claude.ai/artifact/CscHF5Jjj1LHxf9tZffiBV (30/11/2026).
 
 ## Objetivo
 
-O visitante compra bilhetes no site do Museu, escolhe data e sessão, paga com **MB WAY, referência Multibanco ou cartão** (ifthenpay) e recebe por email o bilhete com QR code e o documento fiscal certificado. O Regiondo deixa de ser usado.
+O visitante compra bilhetes no site do Museu, escolhe data e sessão, paga com **MB WAY, referência Multibanco ou cartão** (ifthenpay) e recebe por email os bilhetes com QR code. A fatura é emitida na receção do Museu. O Regiondo deixa de ser usado.
 
 ## Fora do âmbito (1.ª versão)
 
@@ -27,8 +27,7 @@ Visitante ──▶ /[locale]/bilheteira (Next.js)
                ▼
            GET /api/bilheteira/ifthenpay/callback  (verifica chave anti-phishing, valor e encomenda)
                │
-               ├─▶ Software de faturação certificado (API) ──▶ nº, ATCUD, QR, PDF
-               └─▶ Email (bilhete com QR + documento fiscal)
+               └─▶ Email (bilhetes com QR; fatura emitida à mão na receção)
                                   │
 Balcão ──▶ /[locale]/bilheteira/checkin (protegido) ──▶ marca bilhete como usado
 ```
@@ -38,7 +37,7 @@ Balcão ──▶ /[locale]/bilheteira/checkin (protegido) ──▶ marca bilhe
 - **Confirmação**: só o callback da ifthenpay marca a encomenda como paga. O redirect de sucesso só mostra "a confirmar…". Uma tarefa diária reconcilia encomendas pendentes com o estado na ifthenpay.
 - **Sem Strapi** (decisão de 01/12/2026): a bilheteira não usa o Strapi. Catálogo, encomendas e bilhetes ficam na nossa base de dados; a gestão faz-se num **backoffice próprio dentro da app Next.js** (`/backoffice`, ver abaixo). A ifthenpay só trata do pagamento: o backoffice dela mostra pagamentos recebidos, mas não sabe nada de bilhetes, sessões, lotação ou check-in.
 - **Alojamento e base de dados** (decisão de 01/12/2026): tudo em **Next.js** (sem backend Django separado), alojado no **Vercel Pro** (o plano Hobby não permite uso comercial, e vender bilhetes é uso comercial). Base de dados **Neon Postgres, plano gratuito**, ligada pelo Vercel Marketplace, com **cópia de segurança diária própria** (pg_dump agendado) para compensar o histórico de restauro curto do plano gratuito. O código não depende de funcionalidades exclusivas do Vercel, para se poder mudar de alojamento.
-- **Faturação**: uma interface `InvoiceProvider` no código, com a implementação do software que o contabilista indicar (InvoiceXpress, Moloni, Vendus ou o que o GEAL já usa). Se a emissão falhar, a encomenda fica marcada e é tentada de novo; nunca se envia bilhete sem documento.
+- **Faturação**: manual, na receção do Museu, no dia da visita (ver fase 3). Se no futuro houver software certificado com API, acrescenta-se a emissão automática depois do pagamento.
 
 ## Dados
 
@@ -80,10 +79,13 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Ativar o callback na ifthenpay (backoffice ou API "Activate Callback") com o URL acima.
 - [ ] Cópia de segurança diária da base de dados (GitHub Actions + pg_dump).
 
-### Fase 3 · Documento fiscal e email
-- [ ] `InvoiceProvider` + implementação do software escolhido; motivo de isenção configurável por tipo de bilhete.
-- [ ] Email transacional (p.ex. Resend) com bilhete, QR code e PDF do documento; aviso de que o pagamento aparece como "ifthenpay" no extrato.
-- [ ] Reenvio de email e nova tentativa de emissão automática.
+### Fase 3 · Bilhetes e email — feita (01/12/2026)
+- [x] **Sem faturação automática** (decisão de 01/12/2026): a fatura é emitida à mão na receção do Museu, no dia da visita, com o NIF que o comprador indicou. O email e a página da encomenda dizem isso. O backoffice regista o n.º da fatura (`invoice_ref`, `invoiced_at`). A confirmar com o contabilista: prazo de emissão quando o pagamento é feito antes da visita e o caso de quem paga e não vem.
+- [x] QR por bilhete (`qrcode`, conteúdo = código aleatório do bilhete), na página da encomenda e no email.
+- [x] Email com os bilhetes (`resend`): enviado logo após a confirmação do pagamento (depois da resposta à ifthenpay), com QR inline; sem `RESEND_API_KEY` grava o HTML numa pasta temporária (desenvolvimento).
+- [x] Repetição automática: a tarefa agendada reenvia emails que falharam (até 5 tentativas).
+- [ ] Domínio de envio verificado no Resend (registos DNS de museulourinha.org) e `BILHETEIRA_EMAIL_FROM` (ex. `Museu da Lourinhã <bilheteira@museulourinha.org>`).
+- [ ] Museu: rever os textos do email (PT) e as traduções EN.
 
 ### Fase 4 · Backoffice e operação (`/backoffice`, na app Next.js)
 Equivalente ao que o Museu hoje faz no Regiondo, mas no nosso site:
@@ -92,7 +94,8 @@ Equivalente ao que o Museu hoje faz no Regiondo, mas no nosso site:
 - [ ] Ocupação: sessões dos próximos dias com lugares vendidos/livres.
 - [ ] Catálogo: criar/editar produtos, tipos de bilhete, preços, horários, lotação; fechar datas ou sessões.
 - [ ] Check-in (telemóvel/tablet no balcão): ler QR ou procurar por código/email; marcar como usado.
-- [ ] Reembolsos e cancelamentos: reembolso na ifthenpay + nota de crédito; reenvio de bilhetes.
+- [ ] Reembolsos e cancelamentos: reembolso na ifthenpay; reenvio de bilhetes.
+- [ ] Fatura: no check-in mostrar o NIF e registar o n.º da fatura emitida à mão.
 - [ ] Termos e condições, política de privacidade e informação RAL no site.
 
 ### Fase 5 · Lançamento e remoção do Regiondo
@@ -113,8 +116,6 @@ BILHETEIRA_HOLD_MINUTES=60
 CRON_SECRET=
 SITE_URL=                       # ex. https://museulourinha.org
 DATABASE_URL=
-INVOICE_PROVIDER=               # ex. invoicexpress | moloni
-INVOICE_API_KEY=
 RESEND_API_KEY=
 BILHETEIRA_EMAIL_FROM=
 AUTH_SECRET=                    # sessões do backoffice
@@ -141,8 +142,8 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 
 | # | Decisão | Quem |
 |---|---|---|
-| D1 | Software de faturação certificado e documento a emitir (bilhete como fatura vs fatura-recibo) | Contabilista |
-| D2 | Códigos de isenção de IVA por produto | Contabilista |
+| D1 | ~~Faturação automática~~ → fatura manual na receção (decidido). Confirmar prazos com pagamento antecipado | Contabilista |
+| D2 | Códigos de isenção de IVA por produto (para a fatura manual) | Contabilista |
 | D3 | Lotação por sessão/produto; aceitar Multibanco para visitas próximas? | Museu |
 | D4 | Política de cancelamento/reembolso; bilhetes datados ou abertos | Museu / jurídico |
 | D5 | Escolas: pedido de marcação (recomendado) ou compra online | Museu |

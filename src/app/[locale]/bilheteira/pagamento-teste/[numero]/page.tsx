@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { markPaid } from "@/lib/bilheteira/orders.server";
+import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { formatPrice } from "@/lib/bilheteira/catalog";
 
@@ -30,10 +30,11 @@ export default async function PagamentoTestePage({ params, searchParams }: Props
   async function pay(formData: FormData) {
     "use server";
     if (!mockPaymentsEnabled()) return;
-    await markPaid(
+    const r = await markPaid(
       { orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null },
       "mock",
     );
+    if (r.outcome === "paid" && r.orderId) await sendTicketsEmail(r.orderId);
     redirect(okUrl);
   }
 

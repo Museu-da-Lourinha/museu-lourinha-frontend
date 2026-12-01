@@ -46,6 +46,12 @@ export const orders = pgTable(
     paymentPin: text("payment_pin"),
     paymentMethod: text("payment_method"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Email com os bilhetes: enviado em / tentativas (a tarefa agendada repete as falhas). */
+    emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+    emailAttempts: integer("email_attempts").notNull().default(0),
+    /** Fatura emitida à mão na receção: n.º do documento e quando (backoffice). */
+    invoiceRef: text("invoice_ref"),
+    invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
     /** Pago depois de expirar e já sem lugar: o backoffice tem de resolver (reembolso). */
     needsAttention: boolean("needs_attention").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

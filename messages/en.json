@@ -792,7 +792,7 @@
         "name": "Name",
         "email": "Email",
         "nif": "Tax number (optional)",
-        "nifHint": "Portuguese NIF, for an invoice with your tax number.",
+        "nifHint": "Portuguese tax number (NIF). The invoice is issued at the Museum reception on the day of your visit.",
         "terms": "I have read and accept the terms and conditions of sale and the privacy policy.",
         "noTickets": "No tickets chosen yet.",
         "total": "Total",
@@ -845,7 +845,8 @@
             "title": "Order expired",
             "text": "The time to pay for this order has ended and the places were released."
           }
-        }
+        },
+        "invoice": "The invoice is issued at the Museum reception on the day of your visit."
       }
     }
   },
@@ -1262,5 +1263,22 @@
       "small": "Discover also",
       "label": "The Museum"
     }
+  },
+  "BilheteiraEmail": {
+    "subject": "Your tickets · Museu da Lourinhã · order {n}",
+    "eyebrow": "Order no. {n}",
+    "title": "Your tickets",
+    "hello": "Hello {name}, thank you for your purchase. Here are the tickets for your visit.",
+    "visit": "Visit",
+    "date": "Date",
+    "time": "Time",
+    "where": "Address",
+    "tickets": "Tickets",
+    "ticket": "Ticket",
+    "showQr": "Show each ticket's QR code at the Museum reception, on your phone or printed.",
+    "total": "Total",
+    "statement": "The payment shows on your statement as ifthenpay. The invoice is issued at the Museum reception on the day of your visit.",
+    "viewOrder": "View order",
+    "questions": "Questions or changes? Contact us:"
   }
 }

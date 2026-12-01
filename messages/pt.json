@@ -855,7 +855,7 @@
         "name": "Nome",
         "email": "Email",
         "nif": "NIF (opcional)",
-        "nifHint": "Para a fatura com o seu número de contribuinte.",
+        "nifHint": "A fatura é emitida na receção do Museu, no dia da visita, com este número.",
         "terms": "Li e aceito os termos e condições de venda e a política de privacidade.",
         "noTickets": "Ainda não escolheu bilhetes.",
         "total": "Total",
@@ -908,7 +908,8 @@
             "title": "Encomenda expirada",
             "text": "O prazo para pagar esta encomenda terminou e os lugares foram libertados."
           }
-        }
+        },
+        "invoice": "A fatura é emitida na receção do Museu, no dia da visita."
       }
     }
   },
@@ -1654,5 +1655,22 @@
       "small": "Conheça também",
       "label": "O Museu"
     }
+  },
+  "BilheteiraEmail": {
+    "subject": "Os seus bilhetes · Museu da Lourinhã · encomenda {n}",
+    "eyebrow": "Encomenda n.º {n}",
+    "title": "Os seus bilhetes",
+    "hello": "Olá {name}, obrigado pela sua compra. Aqui estão os bilhetes para a sua visita.",
+    "visit": "Visita",
+    "date": "Data",
+    "time": "Hora",
+    "where": "Morada",
+    "tickets": "Bilhetes",
+    "ticket": "Bilhete",
+    "showQr": "Mostre o QR de cada bilhete na receção do Museu, no telemóvel ou impresso.",
+    "total": "Total",
+    "statement": "O pagamento aparece no extrato como ifthenpay. A fatura é emitida na receção do Museu, no dia da visita.",
+    "viewOrder": "Ver a encomenda",
+    "questions": "Dúvidas ou alterações? Fale connosco:"
   }
 }

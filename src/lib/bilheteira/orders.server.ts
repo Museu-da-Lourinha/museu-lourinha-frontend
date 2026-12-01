@@ -1,11 +1,14 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { orderLines, orders, paymentEvents, tickets, type Order } from "@/lib/db/schema";
 import { getProduct, tx } from "./catalog";
+import { siteUrl } from "./site-url";
 import { quote, type OrderError } from "./order";
 import { getPaymentProvider } from "./payments";
 import type { ConfirmedPayment } from "./payments/types";
+import { sendMail } from "./email/send";
+import { ticketEmail } from "./email/ticket-email";
 
 /**
  * Encomendas da bilheteira (só servidor).
@@ -73,7 +76,7 @@ async function lockSession(t: Tx, product: string, date: string, session: string
   await t.execute(sql`select pg_advisory_xact_lock(hashtext(${`${product}|${date}|${session}`}))`);
 }
 
-export async function createOrder(input: CreateOrderInput, siteUrl: string): Promise<{ order: Order; redirectUrl: string }> {
+export async function createOrder(input: CreateOrderInput, site: string): Promise<{ order: Order; redirectUrl: string }> {
   const product = getProduct(input.product);
   if (!product || product.group !== "publico") throw new OrderRejected([{ code: "unknown-product" }]);
 
@@ -125,11 +128,12 @@ export async function createOrder(input: CreateOrderInput, siteUrl: string): Pro
     return o;
   });
 
-  const orderPage = `${siteUrl}/${input.locale}/bilheteira/encomenda/${order.id}?t=${order.accessToken}`;
+  const orderPage = `${site}/${input.locale}/bilheteira/encomenda/${order.id}?t=${order.accessToken}`;
 
   // Bilhetes gratuitos (ex.: Jornalistas): sem pagamento.
   if (order.totalCents === 0) {
     await markPaid({ orderNumber: order.number, amountCents: 0, method: "FREE", paidAtRaw: null }, "free");
+    await sendTicketsEmail(order.id);
     return { order, redirectUrl: orderPage };
   }
 
@@ -144,7 +148,7 @@ export async function createOrder(input: CreateOrderInput, siteUrl: string): Pro
       successUrl: `${orderPage}&r=ok`,
       errorUrl: `${orderPage}&r=erro`,
       cancelUrl: `${orderPage}&r=cancelado`,
-      closeUrl: `${siteUrl}/${input.locale}/bilheteira`,
+      closeUrl: `${site}/${input.locale}/bilheteira`,
     });
     await db.update(orders).set({ paymentUrl: link.url, paymentPin: link.pin ?? null }).where(eq(orders.id, order.id));
     return { order, redirectUrl: link.url };
@@ -155,7 +159,8 @@ export async function createOrder(input: CreateOrderInput, siteUrl: string): Pro
   }
 }
 
-export type MarkPaidResult = "paid" | "already-paid" | "unknown-order" | "amount-mismatch" | "not-payable";
+export type MarkPaidOutcome = "paid" | "already-paid" | "unknown-order" | "amount-mismatch" | "not-payable";
+export type MarkPaidResult = { outcome: MarkPaidOutcome; orderId?: string };
 
 /**
  * Confirma um pagamento: marca a encomenda como paga e emite os bilhetes.
@@ -172,19 +177,19 @@ export async function markPaid(p: ConfirmedPayment, source: string): Promise<Mar
 
     if (!o) {
       await log("unknown-order");
-      return "unknown-order";
+      return { outcome: "unknown-order" };
     }
     if (o.status === "paid") {
       await log("already-paid");
-      return "already-paid";
+      return { outcome: "already-paid", orderId: o.id };
     }
     if (o.status === "refunded") {
       await log("not-payable");
-      return "not-payable";
+      return { outcome: "not-payable", orderId: o.id };
     }
     if (p.amountCents !== o.totalCents) {
       await log("amount-mismatch");
-      return "amount-mismatch";
+      return { outcome: "amount-mismatch", orderId: o.id };
     }
 
     let needsAttention = false;
@@ -207,7 +212,7 @@ export async function markPaid(p: ConfirmedPayment, source: string): Promise<Mar
     if (rows.length) await t.insert(tickets).values(rows);
 
     await log(needsAttention ? "paid-over-capacity" : "paid");
-    return "paid";
+    return { outcome: "paid", orderId: o.id };
   });
 }
 
@@ -246,7 +251,52 @@ export async function applyReconciliation(payments: ConfirmedPayment[]): Promise
   let n = 0;
   for (const o of open) {
     const p = payments.find((x) => x.orderNumber === o.number)!;
-    if ((await markPaid(p, "reconciliation")) === "paid") n++;
+    const r = await markPaid(p, "reconciliation");
+    if (r.outcome === "paid" && r.orderId) {
+      n++;
+      await sendTicketsEmail(r.orderId);
+    }
   }
+  return n;
+}
+
+/**
+ * Envia (ou reenvia) o email com os bilhetes. Nunca lança: em caso de falha
+ * conta a tentativa, e a tarefa agendada volta a tentar.
+ */
+export async function sendTicketsEmail(orderId: string, opts: { force?: boolean } = {}): Promise<boolean> {
+  const db = getDb();
+  const [o] = await db.select().from(orders).where(eq(orders.id, orderId));
+  if (!o || o.status !== "paid" || (o.emailSentAt && !opts.force)) return false;
+  try {
+    const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, o.id));
+    const tks = await db.select().from(tickets).where(eq(tickets.orderId, o.id));
+    await sendMail(await ticketEmail(o, lines, tks, siteUrl()));
+    await db.update(orders).set({ emailSentAt: new Date(), emailAttempts: o.emailAttempts + 1 }).where(eq(orders.id, o.id));
+    return true;
+  } catch (e) {
+    console.error("[bilheteira] email dos bilhetes falhou", o.number, e);
+    await db.update(orders).set({ emailAttempts: o.emailAttempts + 1 }).where(eq(orders.id, o.id));
+    return false;
+  }
+}
+
+/** Emails por enviar (falhas anteriores), até 5 tentativas. */
+export async function retryTicketEmails(): Promise<number> {
+  const db = getDb();
+  const due = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.status, "paid"),
+        isNull(orders.emailSentAt),
+        lt(orders.emailAttempts, 5),
+        lt(orders.paidAt, sql`now() - interval '2 minutes'`),
+      ),
+    )
+    .limit(50);
+  let n = 0;
+  for (const o of due) if (await sendTicketsEmail(o.id)) n++;
   return n;
 }

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { applyReconciliation, expireOrders } from "@/lib/bilheteira/orders.server";
+import { applyReconciliation, expireOrders, retryTicketEmails } from "@/lib/bilheteira/orders.server";
 import { listPayments } from "@/lib/bilheteira/payments/ifthenpay";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 
 /**
  * GET /api/bilheteira/cron — tarefa agendada (Vercel Cron, ver vercel.json):
  * 1. reconciliação: pagamentos das últimas 48 h na ifthenpay que não chegaram por callback;
- * 2. expira encomendas pendentes fora de prazo e desativa os links.
+ * 2. expira encomendas pendentes fora de prazo e desativa os links;
+ * 3. volta a tentar os emails de bilhetes que falharam.
  * Protegida com CRON_SECRET (o Vercel envia "Authorization: Bearer <CRON_SECRET>").
  */
 export const dynamic = "force-dynamic";
@@ -28,5 +29,6 @@ export async function GET(req: Request) {
     }
   }
   const expired = await expireOrders();
-  return NextResponse.json({ reconciled, expired, reconcileError });
+  const emails = await retryTicketEmails();
+  return NextResponse.json({ reconciled, expired, emails, reconcileError });
 }

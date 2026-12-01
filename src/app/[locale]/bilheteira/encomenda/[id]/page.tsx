@@ -9,6 +9,7 @@ import { PageMotion } from "@/components/site/SiteMotion";
 import { AutoRefresh } from "@/components/bilheteira/AutoRefresh";
 import { OWN_SHOP, formatPrice } from "@/lib/bilheteira/catalog";
 import { getOrderForPage } from "@/lib/bilheteira/orders.server";
+import { qrSvg } from "@/lib/bilheteira/qr";
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
@@ -28,6 +29,8 @@ export default async function EncomendaPage({ params, searchParams }: Props) {
   if (!data) notFound();
   const { order, lines, tickets } = data;
   const t = await getTranslations("BilheteiraPage.shop.order");
+  const qrs = await Promise.all(tickets.map((tk) => qrSvg(tk.code)));
+  const lineName = (id: string) => lines.find((l) => l.id === id)?.ticketName ?? "";
 
   const pending = order.status === "pending";
   const state = order.status === "paid" ? "paid" : pending ? (r === "cancelado" || r === "erro" ? r : "pending") : "closed";
@@ -86,13 +89,17 @@ export default async function EncomendaPage({ params, searchParams }: Props) {
                 <div className="order-tickets">
                   <span className="bk-label">{t("tickets")}</span>
                   <ul>
-                    {tickets.map((tk) => (
+                    {tickets.map((tk, i) => (
                       <li key={tk.id}>
+                        {/* SVG gerado no servidor a partir do código do bilhete */}
+                        <span aria-hidden className="order-qr" dangerouslySetInnerHTML={{ __html: qrs[i] }} />
+                        <small>{lineName(tk.orderLineId)}</small>
                         <code>{tk.code}</code>
                       </li>
                     ))}
                   </ul>
                   <p className="bk-hint">{t("ticketsHint")}</p>
+                  <p className="bk-hint">{t("invoice")}</p>
                 </div>
               )}
               {state === "closed" && (
