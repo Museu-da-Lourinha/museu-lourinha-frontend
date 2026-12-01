@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { auditLog, orderLines, orders, paymentEvents, tickets } from "@/lib/db/schema";
-import { PRODUCTS } from "@/data/bilheteira";
+import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 
 /** Consultas do backoffice (só servidor; as páginas já verificaram a sessão). */
@@ -106,8 +106,9 @@ export async function sessionOccupancy(from: string, to: string) {
     .where(and(gte(orders.visitDate, from), lte(orders.visitDate, to), eq(orders.status, "paid")))
     .groupBy(orders.productSlug, orders.visitDate, orders.sessionStart);
 
+  const catalog = await loadCatalog();
   return rows.map((r) => {
-    const product = PRODUCTS.find((p) => p.slug === r.product);
+    const product = catalog.find((p) => p.slug === r.product);
     const c = checked.find((x) => x.product === r.product && x.date === r.date && x.session === r.session);
     return { ...r, name: product?.name.pt ?? r.product, capacity: product?.capacity ?? null, ticketsUsed: c?.used ?? 0, ticketsTotal: c?.total ?? 0 };
   });

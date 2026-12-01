@@ -43,7 +43,7 @@ Balcão ──▶ /[locale]/bilheteira/checkin (protegido) ──▶ marca bilhe
 
 | Entidade | Campos principais | Onde |
 |---|---|---|
-| Produto | slug, nome PT/EN, descrição, imagem, grupo (público/escolas), ativo | Base de dados, gerido no backoffice (fase 1: ficheiro `src/data/bilheteira.ts`) |
+| Produto | slug, nome PT/EN, descrição, imagem, grupo (público/escolas), ativo | Base de dados (`products`), gerido no backoffice |
 | Tipo de bilhete | produto, nome PT/EN, preço, IVA/código de isenção | idem |
 | Sessão | produto, dias da semana, horários, lotação, antecedência mínima | idem; datas encerradas/exceções no backoffice |
 | Encomenda | id, estado (pendente/paga/expirada/reembolsada), linhas, total, método, ref. ifthenpay, email, nome, NIF opcional, idioma | Base de dados (Postgres) |
@@ -96,7 +96,8 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [x] Fatura manual: mostra o NIF e regista o n.º da fatura.
 - [x] Anular/reembolsar (Administração): anula bilhetes e liberta lugares; o dinheiro devolve-se no backoffice da ifthenpay ou por transferência. Com as chaves, passa a chamar a API Refund.
 - [x] Utilizadores (Administração): criar, mudar papel, bloquear, mudar password. Ações registadas em `audit_log`.
-- [ ] **Catálogo editável** (visitas, bilhetes, preços, horários, lotação, datas fechadas): hoje está em `src/data/bilheteira.ts`; passar para a base de dados com ecrãs no backoffice.
+- [x] **Catálogo editável** (Administração): tabelas `products`, `ticket_types`, `closures`; carga inicial com `npm run catalog:seed` (a partir de `src/data/bilheteira.ts`, nunca sobrepõe edições). Ecrãs: Catálogo (visitas: nome PT/EN, separador, visível/oculta, imagem, dias, horários, lotação, antecedência, duração, textos PT/EN; bilhetes: nome, nota, preço, mín./máx., pessoas por bilhete, à venda) e Datas fechadas (Museu todo ou uma visita, dia todo ou uma sessão, intervalo de datas, motivo). O site e o servidor de encomendas leem da base de dados a cada pedido.
+- [ ] Imagens: hoje escreve-se o caminho de uma imagem já no site; carregar imagens novas precisa de armazenamento (ex. Vercel Blob).
 - [ ] Reembolso automático pela API da ifthenpay (precisa da Backoffice Key).
 
 ### Fase 5 · Lançamento e remoção do Regiondo

@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "backoffice:admin": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/backoffice-admin.ts"
+    "backoffice:admin": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/backoffice-admin.ts",
+    "catalog:seed": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/catalog-seed.ts"
   },
   "dependencies": {
     "algoliasearch": "^5.52.1",

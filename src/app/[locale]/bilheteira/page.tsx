@@ -10,7 +10,8 @@ import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { RegiondoWidget, type BookingTab } from "@/components/bilheteira/RegiondoWidget";
 import { ShopTabs, type ShopTab } from "@/components/bilheteira/ShopTabs";
-import { OWN_SHOP, formatDuration, formatPrice, fromPrice, productsIn, tx } from "@/lib/bilheteira/catalog";
+import { OWN_SHOP, formatDuration, formatPrice, fromPrice, tx } from "@/lib/bilheteira/catalog";
+import { productsIn } from "@/lib/bilheteira/catalog.server";
 import type { BookingGroup } from "@/data/bilheteira";
 
 type Props = {
@@ -32,12 +33,14 @@ const CARD_IMGS = [
 ];
 
 /** Cartões da bilheteira própria, por separador (Público em geral / Escolas). */
-function shopTabs(locale: string, t: Awaited<ReturnType<typeof getTranslations<"BilheteiraPage">>>): ShopTab[] {
-  return (["publico", "escolas"] as BookingGroup[]).map((group) => ({
+async function shopTabs(locale: string, t: Awaited<ReturnType<typeof getTranslations<"BilheteiraPage">>>): Promise<ShopTab[]> {
+  const groups = ["publico", "escolas"] as BookingGroup[];
+  const lists = await Promise.all(groups.map((g) => productsIn(g)));
+  return groups.map((group, gi) => ({
     key: group,
     label: t(`shop.groups.${group}`),
     intro: group === "escolas" ? t("shop.schoolsIntro") : undefined,
-    cards: productsIn(group).map((p) => {
+    cards: lists[gi].map((p) => {
       const price = fromPrice(p);
       const meta = [price ? t("shop.from", { price: formatPrice(price, locale) }) : t("shop.free")];
       if (p.duration) meta.push(t("shop.duration", { d: formatDuration(p.duration, locale) }));
@@ -53,6 +56,9 @@ function shopTabs(locale: string, t: Awaited<ReturnType<typeof getTranslations<"
     }),
   }));
 }
+
+/** Com a bilheteira própria, os produtos vêm da base de dados (editados no backoffice). */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -74,7 +80,7 @@ export default async function BilheteiraPage({ params }: Props) {
         <div className="container">
           <div className="reveal" style={{ marginTop: 40 }}>
             {OWN_SHOP ? (
-              <ShopTabs tabs={shopTabs(locale, t)} />
+              <ShopTabs tabs={await shopTabs(locale, t)} />
             ) : (
               <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} tabs={t.raw("tabs") as BookingTab[]} />
             )}

@@ -18,6 +18,74 @@ import {
  * desenvolvimento). Alterações: editar aqui e correr `npm run db:generate`.
  */
 
+/* ---------- Catálogo (editável no backoffice) ---------- */
+
+export const productGroup = pgEnum("product_group", ["publico", "escolas"]);
+
+/** Visita à venda. Textos em listas de parágrafos { pt, en? }. */
+export const products = pgTable("products", {
+  slug: text("slug").primaryKey(),
+  regiondoId: text("regiondo_id"),
+  group: productGroup("group").notNull(),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  namePt: text("name_pt").notNull(),
+  nameEn: text("name_en"),
+  image: text("image").notNull(),
+  description: jsonb("description").$type<{ pt: string; en?: string }[]>().notNull().default([]),
+  details: jsonb("details").$type<{ pt: string; en?: string }[]>().notNull().default([]),
+  info: jsonb("info").$type<{ pt: string; en?: string }[]>().notNull().default([]),
+  bring: jsonb("bring").$type<{ pt: string; en?: string }[]>().notNull().default([]),
+  highlights: jsonb("highlights").$type<{ pt: string; en?: string }[]>().notNull().default([]),
+  duration: jsonb("duration").$type<{ min: number; max: number; unit: "min" | "h" | "d" } | null>(),
+  /** Dias da semana (0 = domingo). */
+  weekdays: jsonb("weekdays").$type<number[]>().notNull(),
+  sessions: jsonb("sessions").$type<{ start: string; end?: string }[]>().notNull(),
+  /** Lotação por sessão (null = sem limite). */
+  capacity: integer("capacity"),
+  leadDays: integer("lead_days").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+/** Tipo de bilhete de uma visita. O id é guardado nas encomendas (não se apaga se já houver vendas). */
+export const ticketTypes = pgTable(
+  "ticket_types",
+  {
+    id: text("id").primaryKey(),
+    productSlug: text("product_slug")
+      .notNull()
+      .references(() => products.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+    active: boolean("active").notNull().default(true),
+    sort: integer("sort").notNull().default(0),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en"),
+    notePt: text("note_pt"),
+    noteEn: text("note_en"),
+    priceCents: integer("price_cents").notNull(),
+    minQty: integer("min_qty").notNull().default(1),
+    maxQty: integer("max_qty").notNull().default(20),
+    seats: integer("seats").notNull().default(1),
+  },
+  (t) => [index("ticket_types_product_idx").on(t.productSlug)],
+);
+
+/** Datas/sessões sem venda. Sem visita = Museu todo; sem hora = dia todo. */
+export const closures = pgTable(
+  "closures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    date: date("date").notNull(),
+    productSlug: text("product_slug").references(() => products.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+    sessionStart: text("session_start"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("closures_date_idx").on(t.date)],
+);
+
 export const orderStatus = pgEnum("order_status", ["pending", "paid", "expired", "cancelled", "refunded"]);
 /* "refunded" = encomenda paga e depois anulada/reembolsada no backoffice (bilhetes anulados). */
 export const ticketStatus = pgEnum("ticket_status", ["valid", "used", "void"]);

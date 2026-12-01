@@ -9,6 +9,7 @@ import { easterSunday } from "@/lib/museum-hours";
  * Regras (as do Regiondo, ver src/data/bilheteira.ts):
  * - dias da semana do produto (`weekdays`);
  * - o Museu encerra a 1 jan, 1 mai, 25 dez e no domingo de Páscoa;
+ * - datas/sessões fechadas no backoffice (`product.closures`);
  * - antecedência mínima (`leadDays`); no próprio dia, só sessões que ainda não
  *   começaram — ou, nas janelas (10:00–13:00), até 30 min antes do fim (última entrada).
  */
@@ -70,11 +71,14 @@ export function sessionsOn(product: Product, d: IsoDate, now: Date = new Date())
   const today = lisbonToday(now);
   if (d < addDays(today.date, product.leadDays)) return [];
   if (!product.weekdays.includes(weekday(d)) || isMuseumHoliday(d)) return [];
+  const closed = (product.closures ?? []).filter((c) => c.date === d);
+  if (closed.some((c) => !c.sessionStart)) return [];
+  const open = product.sessions.filter((s) => !closed.some((c) => c.sessionStart === s.start));
   if (d === today.date)
-    return product.sessions.filter((s) =>
+    return open.filter((s) =>
       s.end ? toMinutes(s.end) - LAST_ENTRY_MIN > today.minutes : toMinutes(s.start) > today.minutes,
     );
-  return product.sessions;
+  return open;
 }
 
 export function isBookable(product: Product, d: IsoDate, now: Date = new Date()): boolean {

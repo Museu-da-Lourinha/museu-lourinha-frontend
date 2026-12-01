@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { orderLines, orders, paymentEvents, tickets, type Order } from "@/lib/db/schema";
-import { getProduct, tx } from "./catalog";
+import { tx } from "./catalog";
+import { getProduct } from "./catalog.server";
 import { siteUrl } from "./site-url";
 import { quote, type OrderError } from "./order";
 import { getPaymentProvider } from "./payments";
@@ -77,7 +78,7 @@ async function lockSession(t: Tx, product: string, date: string, session: string
 }
 
 export async function createOrder(input: CreateOrderInput, site: string): Promise<{ order: Order; redirectUrl: string }> {
-  const product = getProduct(input.product);
+  const product = await getProduct(input.product);
   if (!product || product.group !== "publico") throw new OrderRejected([{ code: "unknown-product" }]);
 
   const q = quote(product, { date: input.date, session: input.session, quantities: input.quantities });
@@ -194,7 +195,7 @@ export async function markPaid(p: ConfirmedPayment, source: string): Promise<Mar
 
     let needsAttention = false;
     if (o.status !== "pending" || o.expiresAt <= new Date()) {
-      const product = getProduct(o.productSlug);
+      const product = await getProduct(o.productSlug, { includeInactive: true });
       await lockSession(t, o.productSlug, o.visitDate, o.sessionStart);
       if (product?.capacity != null) {
         const taken = await seatsTaken(t, o.productSlug, o.visitDate, o.sessionStart, o.id);

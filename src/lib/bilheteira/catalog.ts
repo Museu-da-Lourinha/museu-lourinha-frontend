@@ -1,18 +1,15 @@
-import { PRODUCTS, type BookingGroup, type Duration, type LocalizedText, type Product } from "@/data/bilheteira";
+import type { Duration, LocalizedText, Product } from "@/data/bilheteira";
+
+/*
+ * Funções de apresentação do catálogo (servidor e browser). A leitura da base
+ * de dados está em catalog.server.ts.
+ */
 
 /**
  * Bilheteira própria ligada? Enquanto não, a página Bilheteira continua com o
  * widget do Regiondo e as páginas de produto não existem (404).
  */
 export const OWN_SHOP = process.env.NEXT_PUBLIC_BILHETEIRA === "propria";
-
-export function getProduct(slug: string): Product | undefined {
-  return PRODUCTS.find((p) => p.slug === slug);
-}
-
-export function productsIn(group: BookingGroup): Product[] {
-  return PRODUCTS.filter((p) => p.group === group);
-}
 
 /** Texto no idioma pedido; sem tradução do Museu, mostra o PT. */
 export function tx(text: LocalizedText | undefined, locale: string): string {

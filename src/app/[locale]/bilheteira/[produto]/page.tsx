@@ -5,29 +5,26 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/data/navigation";
-import { PRODUCTS, type LocalizedText } from "@/data/bilheteira";
+import type { LocalizedText } from "@/data/bilheteira";
 import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { BookingPanel } from "@/components/bilheteira/BookingPanel";
-import { OWN_SHOP, formatDuration, formatPrice, getProduct, tx } from "@/lib/bilheteira/catalog";
+import { OWN_SHOP, formatDuration, formatPrice, tx } from "@/lib/bilheteira/catalog";
+import { getProduct } from "@/lib/bilheteira/catalog.server";
 import { sessionLabel } from "@/lib/bilheteira/availability";
 
 type Props = {
   params: Promise<{ locale: string; produto: string }>;
 };
 
-/** Só existem as páginas dos produtos do catálogo (e só com a bilheteira própria ligada). */
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  if (!OWN_SHOP) return [];
-  return routing.locales.flatMap((locale) => PRODUCTS.map((p) => ({ locale, produto: p.slug })));
-}
+/** Produtos lidos da base de dados a cada pedido (o backoffice pode mudá-los). */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props) {
   const { locale, produto } = await params;
-  const p = getProduct(produto);
+  if (!OWN_SHOP) return {};
+  const p = await getProduct(produto);
   if (!p) return {};
   const t = await getTranslations({ locale, namespace: "BilheteiraPage" });
   return { title: `${tx(p.name, locale)} · ${t("meta")}` };
@@ -45,8 +42,9 @@ function weekdayList(days: number[], locale: string): string {
 export default async function ProdutoPage({ params }: Props) {
   const { locale, produto } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const p = getProduct(produto);
-  if (!OWN_SHOP || !p) notFound();
+  if (!OWN_SHOP) notFound();
+  const p = await getProduct(produto);
+  if (!p) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("BilheteiraPage");
   const name = tx(p.name, locale);

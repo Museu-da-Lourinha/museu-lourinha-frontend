@@ -13,7 +13,13 @@ export default async function PainelLayout({ children }: { children: React.React
     { href: "/backoffice/checkin", label: "Check-in" },
     { href: "/backoffice/sessoes", label: "Sessões" },
     { href: "/backoffice/encomendas", label: "Encomendas" },
-    ...(staff.isAdmin ? [{ href: "/backoffice/utilizadores", label: "Utilizadores" }] : []),
+    ...(staff.isAdmin
+      ? [
+          { href: "/backoffice/catalogo", label: "Catálogo" },
+          { href: "/backoffice/fechos", label: "Datas fechadas" },
+          { href: "/backoffice/utilizadores", label: "Utilizadores" },
+        ]
+      : []),
   ];
   return (
     <>

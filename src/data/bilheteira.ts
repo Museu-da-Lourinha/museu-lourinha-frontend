@@ -10,7 +10,10 @@
  * - `weekdays` usa a numeração de Date#getDay (0 = domingo).
  * - `capacity` é por sessão (null = sem limite no Regiondo).
  * - `seats` = pessoas que um bilhete ocupa (bilhetes família/grupo contam mais).
- * - Fase seguinte: isto passa para a base de dados e é gerido no backoffice.
+ * - Este ficheiro é só o ponto de partida: os dados vivem na base de dados
+ *   (tabelas products, ticket_types, closures), carregados com `npm run catalog:seed`
+ *   e editados no backoffice (/backoffice/catalogo). Os tipos abaixo são os usados
+ *   em todo o código.
  */
 
 export type BookingGroup = "publico" | "escolas";
@@ -28,7 +31,12 @@ export type Ticket = {
   minQty: number;
   maxQty: number;
   seats: number;
+  /** false = já não se vende (mantém-se por causa das encomendas antigas). */
+  active?: boolean;
 };
+
+/** Data ou sessão fechada (sessionStart vazio = dia todo). */
+export type Closure = { date: string; sessionStart?: string | null };
 
 export type Session = { start: string; end?: string };
 
@@ -52,6 +60,9 @@ export type Product = {
   /** Dias de antecedência mínima para reservar (0 = no próprio dia). */
   leadDays: number;
   tickets: Ticket[];
+  active?: boolean;
+  /** Datas/sessões fechadas desta visita ou do Museu todo (só as próximas). */
+  closures?: Closure[];
 };
 
 export const PRODUCTS: Product[] = [
