@@ -12,6 +12,10 @@ import { Accordion } from "@/components/site/Accordion";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
+import { gealContent } from "@/lib/site/geal";
+
+/** Órgãos Sociais e documentos vêm da base de dados: renova a cada 5 minutos (e ao guardar no backoffice). */
+export const revalidate = 300;
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -110,7 +114,7 @@ export default async function GealPage({ params }: Props) {
       </section>
 
       {/* 03 · Estatutos e Órgãos Sociais (PT: conteúdo completo; EN: ainda "em breve") */}
-      {t.has("docs.title") ? <DocsSection t={t} /> : <DocsSoonSection t={t} />}
+      {t.has("docs.title") ? <DocsSection t={t} data={await docsData(locale, t)} /> : <DocsSoonSection t={t} />}
 
       <NextPage href={ROUTES.museu} small={t("next.small")} label={t("next.label")} />
       <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/geal" }]} />
@@ -120,8 +124,31 @@ export default async function GealPage({ params }: Props) {
 }
 
 type T = Awaited<ReturnType<typeof getTranslations<"GealPage">>>;
+type DocsData = { bodies: Body[]; years: Year[]; keys: [string, string][] };
 
-function DocsSection({ t }: { t: T }) {
+/**
+ * Órgãos Sociais e Assembleia Geral da base de dados (backoffice → Site → GEAL),
+ * com os números do topo calculados. Se a base de dados falhar, usa o conteúdo
+ * antigo em messages.
+ */
+async function docsData(locale: string, t: T): Promise<DocsData> {
+  const keys = t.raw("docs.keys") as [string, string][];
+  try {
+    const c = await gealContent(locale);
+    return {
+      bodies: c.bodies,
+      years: c.years,
+      keys: keys.map(([b, label], i) =>
+        i === 1 ? [String(c.counts.bodies), label] : i === 2 ? [String(c.counts.docs), label.replace(/\(\d{4}[–-]\d{4}\)/, c.counts.range ? `(${c.counts.range})` : "")] : [b, label],
+      ),
+    };
+  } catch (e) {
+    console.error("[geal] base de dados indisponível", e);
+    return { bodies: t.raw("docs.bodies") as Body[], years: t.raw("docs.years") as Year[], keys };
+  }
+}
+
+function DocsSection({ t, data }: { t: T; data: DocsData }) {
   return (
     <section className="sec" id="estatutos">
       <div className="container">
@@ -130,7 +157,7 @@ function DocsSection({ t }: { t: T }) {
           <h2>{t("docs.title")}</h2>
         </div>
         <div className="keys reveal">
-          {(t.raw("docs.keys") as [string, string][]).map(([b, s]) => (
+          {data.keys.map(([b, s]) => (
             <div key={s}>
               <b>{b}</b>
               <span>{s}</span>
@@ -162,7 +189,7 @@ function DocsSection({ t }: { t: T }) {
           {t("docs.bodiesTitle")}
         </h3>
         <div className="acc-grp reveal indent">
-          {(t.raw("docs.bodies") as Body[]).map((b) => (
+          {data.bodies.map((b) => (
             <Accordion key={b.title} title={b.title}>
               <p className="fund">{b.fund}</p>
               <div className="team">
@@ -185,7 +212,7 @@ function DocsSection({ t }: { t: T }) {
           {t("docs.assemblyText")}
         </p>
         <div className="acc-grp reveal">
-          {(t.raw("docs.years") as Year[]).map((y) => (
+          {data.years.map((y) => (
             <Accordion key={y.year} title={y.year}>
               {y.groups.map((g) => (
                 <Fragment key={g.title}>

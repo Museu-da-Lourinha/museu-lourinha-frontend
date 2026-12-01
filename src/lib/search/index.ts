@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { museumStaff, publications, researchProjects, teamMembers } from "@/lib/db/schema";
+import { gealBodies, gealDocuments, museumStaff, publications, researchProjects, teamMembers } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { OWN_SHOP, tx } from "@/lib/bilheteira/catalog";
 import type { InvestigacaoContent } from "@/components/investigacao/types";
@@ -43,7 +43,7 @@ const PAGES: { ns: string; path: string; sections: [anchor: string, key: string]
 ];
 
 /** Chaves que não são texto visível (ou só repetem o título). */
-const SKIP_KEY = /(^|[a-z])(alt|Alt|src|href|img|icon|art)$|^(meta|crumb|eyebrow|subnav|label|next|t|cls|bodyCls|id|style|more)$/;
+const SKIP_KEY = /(^|[a-z])(alt|Alt|src|href|img|icon|art)$|^(meta|crumb|eyebrow|subnav|label|next|t|cls|bodyCls|id|style|more|bodies|years)$/;
 
 const stripHtml = (s: string) =>
   s
@@ -122,7 +122,9 @@ function pageDocs(locale: SearchLocale): SearchDoc[] {
 async function dbDocs(locale: SearchLocale): Promise<SearchDoc[]> {
   const en = locale === "en";
   const db = getDb();
-  const [staff, team, projects, pubs, catalog] = await Promise.all([
+  const [bodies, gdocs, staff, team, projects, pubs, catalog] = await Promise.all([
+    db.select().from(gealBodies).where(eq(gealBodies.active, true)).orderBy(asc(gealBodies.sort)),
+    db.select().from(gealDocuments).where(eq(gealDocuments.active, true)).orderBy(asc(gealDocuments.year), asc(gealDocuments.sort)),
     db.select().from(museumStaff).where(eq(museumStaff.active, true)).orderBy(asc(museumStaff.sort)),
     db.select().from(teamMembers).where(eq(teamMembers.active, true)).orderBy(asc(teamMembers.sort)),
     db.select().from(researchProjects).where(eq(researchProjects.active, true)).orderBy(asc(researchProjects.sort)),
@@ -135,6 +137,16 @@ async function dbDocs(locale: SearchLocale): Promise<SearchDoc[]> {
   const docs: SearchDoc[] = [];
 
   const museuTeam = clean(String((MESSAGES[locale].MuseuPage as Record<string, Record<string, string>>).team.staffTitle));
+  // GEAL: órgãos sociais (com os membros) e documentos da Assembleia Geral (só na página PT, por agora).
+  const geal = clean(String((MESSAGES[locale].GealPage as Record<string, string>).title));
+  if (locale === "pt") {
+    for (const b of bodies) {
+      docs.push({ id: `geal-body:${b.id}`, type: "page", title: b.titlePt, context: geal, text: join([b.notePt, ...b.members.map((m) => `${m.name} (${m.rolePt})`)]), url: "/geal#orgaos-sociais" });
+    }
+    for (const d of gdocs) {
+      docs.push({ id: `geal-doc:${d.id}`, type: "page", title: d.labelPt, context: `${geal} · ${d.year}`, text: d.groupPt, url: "/geal#assembleia-geral", external: d.file });
+    }
+  }
   for (const p of staff) {
     docs.push({ id: `staff:${p.id}`, type: "team", title: p.name, context: join([(en && p.roleEn) || p.rolePt]), text: museuTeam, url: "/museu#equipa" });
   }
@@ -196,7 +208,7 @@ const loadDocs = unstable_cache(
     }
     return [...pageDocs(locale), ...fromDb];
   },
-  ["search-docs-v3"],
+  ["search-docs-v4"],
   { revalidate: 300, tags: ["search"] },
 );
 

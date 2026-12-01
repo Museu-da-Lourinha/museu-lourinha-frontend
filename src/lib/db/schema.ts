@@ -326,6 +326,51 @@ export const museumStaff = pgTable("museum_staff", {
     .$onUpdate(() => new Date()),
 });
 
+/* ---------- GEAL: Órgãos Sociais e documentos da Assembleia Geral (página GEAL) ---------- */
+
+export type GealMember = { name: string; initials?: string | null; rolePt: string; roleEn?: string | null };
+
+/** Órgão social (Mesa da Assembleia-Geral, Direção, Conselho Fiscal…) com os membros. */
+export const gealBodies = pgTable("geal_bodies", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  titlePt: text("title_pt").notNull(),
+  titleEn: text("title_en"),
+  /** Linha por baixo do título (ex.: "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027."). */
+  notePt: text("note_pt"),
+  noteEn: text("note_en"),
+  members: jsonb("members").$type<GealMember[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+/** Documento da Assembleia Geral (PDF), agrupado por ano e por grupo (ex.: "Plano Anual de Atividades e Orçamento"). */
+export const gealDocuments = pgTable(
+  "geal_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    active: boolean("active").notNull().default(true),
+    year: integer("year").notNull(),
+    groupPt: text("group_pt").notNull(),
+    groupEn: text("group_en"),
+    labelPt: text("label_pt").notNull(),
+    labelEn: text("label_en"),
+    /** URL do PDF (/ficheiros/… no site, ou Vercel Blob). */
+    file: text("file").notNull(),
+    sort: integer("sort").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("geal_documents_year_idx").on(t.year, t.sort)],
+);
+
 /* ---------- Visitas escolares (pedidos do formulário da página Visitar) ---------- */
 
 export const schoolVisitStatus = pgEnum("school_visit_status", ["pendente", "confirmada", "recusada", "cancelada"]);

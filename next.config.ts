@@ -72,7 +72,8 @@ const BACKOFFICE_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // Vercel Blob: carregamento direto de PDFs a partir do browser.
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
