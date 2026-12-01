@@ -6,6 +6,7 @@ import { schoolVisits } from "@/lib/db/schema";
 import { dateLong, dateTime } from "@/lib/backoffice/format";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { STATUS_LABEL } from "@/lib/school-visits";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Visitas escolares" };
 
@@ -80,6 +81,9 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
               <th>Professor</th>
               <th>Estado</th>
               <th>Recebido</th>
+              <th className="bo-act">
+                <span className="sr-only">Ações</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -108,11 +112,14 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
                   <span className={`bo-badge ${TONE[v.status]}`}>{STATUS_LABEL[v.status]}</span>
                 </td>
                 <td className="bo-muted">{dateTime(v.createdAt)}</td>
+                <td className="bo-act">
+                  <EditLink href={`/backoffice/visitas-escolares/${v.id}`} label={`pedido de ${v.schoolName}`} />
+                </td>
               </tr>
             ))}
             {!rows.length && (
               <tr>
-                <td className="bo-muted" colSpan={8}>
+                <td className="bo-muted" colSpan={9}>
                   {tab === "pendentes" && !q ? "Não há pedidos por tratar." : "Nenhum pedido encontrado."}
                 </td>
               </tr>

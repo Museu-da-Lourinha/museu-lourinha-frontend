@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { publications } from "@/lib/db/schema";
 import { reorderPublications } from "@/lib/backoffice/research-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Produção científica" };
 
@@ -99,6 +100,9 @@ export default async function ProducaoPage({ searchParams }: { searchParams: SP 
                 {items.map((p) => (
                   <li key={p.id} className={p.active ? undefined : "off"}>
                     {content(p)}
+                    <div className="bo-order">
+                      <EditLink href={`/backoffice/site/producao/${p.id}`} label={p.citation.slice(0, 60)} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -106,7 +110,13 @@ export default async function ProducaoPage({ searchParams }: { searchParams: SP 
               <Sortable
                 className="bo-list"
                 onReorder={reorderPublications.bind(null, kind, year)}
-                items={items.map((p) => ({ id: p.id, label: p.citation.slice(0, 60), className: p.active ? undefined : "off", content: content(p) }))}
+                items={items.map((p) => ({
+                  id: p.id,
+                  label: p.citation.slice(0, 60),
+                  className: p.active ? undefined : "off",
+                  content: content(p),
+                  extra: <EditLink href={`/backoffice/site/producao/${p.id}`} label={p.citation.slice(0, 60)} />,
+                }))}
               />
             );
           })()}

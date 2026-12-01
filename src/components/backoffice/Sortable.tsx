@@ -22,8 +22,10 @@ export type SortableItem = {
   label: string;
   className?: string;
   content: ReactNode;
-  /** Botões extra ao lado da pega (ex.: "→ Passados"). */
+  /** Botões extra ao lado da pega (ex.: "→ Passados", lápis de editar). */
   extra?: ReactNode;
+  /** Lápis de editar (fica a seguir aos botões extra, antes da pega). */
+  edit?: ReactNode;
 };
 
 type Props = {
@@ -122,6 +124,7 @@ export function Sortable({ items, onReorder, className }: Props) {
               {activeItem.content}
               <div className="bo-order">
                 {activeItem.extra}
+                {activeItem.edit}
                 <span className="bo-grip">
                   <Grip />
                 </span>
@@ -148,6 +151,7 @@ function Row({ item }: { item: SortableItem }) {
       {item.content}
       <div className="bo-order">
         {item.extra}
+        {item.edit}
         <button
           ref={setActivatorNodeRef}
           type="button"

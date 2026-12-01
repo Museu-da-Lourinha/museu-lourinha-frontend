@@ -5,6 +5,7 @@ import { researchProjects } from "@/lib/db/schema";
 import { PROJECT_ORDER } from "@/lib/site/research";
 import { reorderProjects, setProjectStatus } from "@/lib/backoffice/research-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Projetos de investigação" };
 
@@ -60,6 +61,7 @@ export default async function ProjetosPage() {
                       </button>
                     </form>
                   ),
+                  edit: <EditLink href={`/backoffice/site/projetos/${p.id}`} label={p.titlePt} />,
                 }))}
               />
             ) : (

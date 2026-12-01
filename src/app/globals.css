@@ -488,6 +488,8 @@
   .bo-ini { width: 56px; height: 56px; display: grid; place-items: center; background: var(--lima); color: var(--azulao); font-family: var(--display); font-weight: 800; font-size: 18px; }
   .bo-member-preview { max-width: 320px; }
   .bo-year + .bo-year { margin-top: 26px; }
+  .bo-table .bo-act { width: 44px; text-align: right; }
+  .bo-table .bo-act .bo-icon-btn { margin-left: auto; }
   .bo-icon-btn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--azulao); border: 1.5px solid transparent; border-radius: 3px; transition: background .15s, border-color .15s; }
   .bo-icon-btn:hover { background: rgba(37,64,143,.08); border-color: rgba(37,64,143,.25); }
   .bo-icon-btn:focus-visible { outline: 2px solid var(--azulao); outline-offset: 1px; }

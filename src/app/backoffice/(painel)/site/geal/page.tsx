@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
 import { asc, desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { gealBodies, gealDocuments } from "@/lib/db/schema";
 import { reorderBodies, reorderDocuments } from "@/lib/backoffice/geal-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "GEAL · Órgãos e documentos" };
 
@@ -63,9 +63,7 @@ export default async function GealAdminPage() {
               </div>
             ),
             extra: (
-              <Link className="bo-icon-btn" href={`/backoffice/site/geal/orgaos/${b.id}`} aria-label={`Editar ${b.titlePt} e os seus membros`} title="Editar">
-                <Pencil aria-hidden="true" size={17} strokeWidth={2} />
-              </Link>
+              <EditLink href={`/backoffice/site/geal/orgaos/${b.id}`} label={`${b.titlePt} e os seus membros`} />
             ),
           }))}
         />
@@ -94,9 +92,7 @@ export default async function GealAdminPage() {
                     label: d.labelPt,
                     className: d.active ? undefined : "off",
                     extra: (
-                      <Link className="bo-icon-btn" href={`/backoffice/site/geal/documentos/${d.id}`} aria-label={`Editar ${d.labelPt}`} title="Editar">
-                        <Pencil aria-hidden="true" size={17} strokeWidth={2} />
-                      </Link>
+                      <EditLink href={`/backoffice/site/geal/documentos/${d.id}`} label={d.labelPt} />
                     ),
                     content: (
                       <div>

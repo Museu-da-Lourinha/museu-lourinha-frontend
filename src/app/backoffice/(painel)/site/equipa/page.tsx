@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { teamMembers } from "@/lib/db/schema";
 import { reorderTeam } from "@/lib/backoffice/team-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Equipa de investigação" };
 
@@ -32,6 +33,7 @@ export default async function EquipaPage() {
             id: m.id,
             label: m.namePt,
             className: m.active ? undefined : "off",
+            extra: <EditLink href={`/backoffice/site/equipa/${m.id}`} label={m.namePt} />,
             content: (
               <>
                 <img alt="" src={m.photo ?? "/img/ic-pegada-azulao.png"} style={{ objectPosition: m.photoPosition ?? undefined }} />

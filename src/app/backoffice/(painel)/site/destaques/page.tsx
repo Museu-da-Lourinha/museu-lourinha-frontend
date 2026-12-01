@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { siteHighlights } from "@/lib/db/schema";
 import { activeHighlight } from "@/lib/site/highlights";
 import { dateLong, dateTime } from "@/lib/backoffice/format";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Destaques" };
 
@@ -42,6 +43,9 @@ export default async function DestaquesPage() {
               <th>Estado</th>
               <th>Datas</th>
               <th>Editado</th>
+              <th className="bo-act">
+                <span className="sr-only">Ações</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -59,11 +63,14 @@ export default async function DestaquesPage() {
                   {h.startsOn ? dateLong(h.startsOn) : "—"} → {h.endsOn ? dateLong(h.endsOn) : "—"}
                 </td>
                 <td className="bo-muted">{dateTime(h.updatedAt)}</td>
+                <td className="bo-act">
+                  <EditLink href={`/backoffice/site/destaques/${h.id}`} label={h.titlePt} />
+                </td>
               </tr>
             ))}
             {!list.length && (
               <tr>
-                <td className="bo-muted" colSpan={4}>
+                <td className="bo-muted" colSpan={5}>
                   Ainda não há destaques.
                 </td>
               </tr>

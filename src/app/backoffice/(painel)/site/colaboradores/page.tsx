@@ -6,6 +6,7 @@ import { museumStaff } from "@/lib/db/schema";
 import { reorderStaff } from "@/lib/backoffice/staff-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
 import { initialsOf } from "@/lib/site/initials";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Colaboradores do Museu" };
 
@@ -36,6 +37,7 @@ export default async function ColaboradoresPage() {
               id: m.id,
               label: m.name,
               className: m.active ? undefined : "off",
+              extra: <EditLink href={`/backoffice/site/colaboradores/${m.id}`} label={m.name} />,
               content: (
                 <>
                   <span className="bo-ini" aria-hidden="true">

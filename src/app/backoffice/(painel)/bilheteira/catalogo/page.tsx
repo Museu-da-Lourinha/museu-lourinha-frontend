@@ -4,6 +4,7 @@ import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { formatDuration, fromPrice } from "@/lib/bilheteira/catalog";
 import { sessionLabel } from "@/lib/bilheteira/availability";
 import { eur } from "@/lib/backoffice/format";
+import { EditLink } from "@/components/backoffice/EditLink";
 
 export const metadata = { title: "Catálogo" };
 
@@ -37,6 +38,9 @@ export default async function CatalogoPage() {
                 <th className="num">Lotação</th>
                 <th className="num">Desde</th>
                 <th className="num">Bilhetes</th>
+                <th className="bo-act">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -56,6 +60,9 @@ export default async function CatalogoPage() {
                     <td className="num">{p.capacity ?? "—"}</td>
                     <td className="num">{eur(fromPrice({ ...p, tickets: p.tickets.filter((t) => t.active !== false) }))}</td>
                     <td className="num">{p.tickets.filter((t) => t.active !== false).length}</td>
+                    <td className="bo-act">
+                      <EditLink href={`/backoffice/bilheteira/catalogo/${p.slug}`} label={p.name.pt} />
+                    </td>
                   </tr>
                 ))}
             </tbody>
