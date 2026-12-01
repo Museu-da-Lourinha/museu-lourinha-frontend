@@ -37,6 +37,7 @@ Balcão ──▶ /[locale]/bilheteira/checkin (protegido) ──▶ marca bilhe
 - **Pagamento**: começar pelo **Pay by Link / Pinpay** (página alojada da ifthenpay com os três métodos). É o mais rápido e o Museu não toca em dados de cartão. MB WAY direto na página (API MB WAY v2, sem redirect) fica como melhoria na fase 5.
 - **Confirmação**: só o callback da ifthenpay marca a encomenda como paga. O redirect de sucesso só mostra "a confirmar…". Uma tarefa diária reconcilia encomendas pendentes com o estado na ifthenpay.
 - **Sem Strapi** (decisão de 01/12/2026): a bilheteira não usa o Strapi. Catálogo, encomendas e bilhetes ficam na nossa base de dados; a gestão faz-se num **backoffice próprio dentro da app Next.js** (`/backoffice`, ver abaixo). A ifthenpay só trata do pagamento: o backoffice dela mostra pagamentos recebidos, mas não sabe nada de bilhetes, sessões, lotação ou check-in.
+- **Alojamento e base de dados** (decisão de 01/12/2026): tudo em **Next.js** (sem backend Django separado), alojado no **Vercel Pro** (o plano Hobby não permite uso comercial, e vender bilhetes é uso comercial). Base de dados **Neon Postgres, plano gratuito**, ligada pelo Vercel Marketplace, com **cópia de segurança diária própria** (pg_dump agendado) para compensar o histórico de restauro curto do plano gratuito. O código não depende de funcionalidades exclusivas do Vercel, para se poder mudar de alojamento.
 - **Faturação**: uma interface `InvoiceProvider` no código, com a implementação do software que o contabilista indicar (InvoiceXpress, Moloni, Vendus ou o que o GEAL já usa). Se a emissão falhar, a encomenda fica marcada e é tentada de novo; nunca se envia bilhete sem documento.
 
 ## Dados
@@ -69,7 +70,8 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Museu: traduções EN dos textos dos produtos (o Regiondo só os tem em PT) e revisão da microcopy nova.
 
 ### Fase 2 · Encomendas e pagamento
-- [ ] Base de dados (Postgres via Vercel Marketplace, p.ex. Neon) e migrações.
+- [ ] Base de dados Neon (plano gratuito, via Vercel Marketplace) e migrações.
+- [ ] Cópia de segurança diária da base de dados (GitHub Actions + pg_dump).
 - [ ] `POST /api/bilheteira/orders`: valida no servidor (preços nunca vêm do browser), verifica lotação, cria encomenda pendente e devolve o link de pagamento ifthenpay.
 - [ ] `GET /api/bilheteira/ifthenpay/callback`: valida chave anti-phishing, valor e id; idempotente; marca paga.
 - [ ] Páginas de retorno: sucesso ("a confirmar"), cancelado, erro.
