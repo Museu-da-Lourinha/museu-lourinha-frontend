@@ -56,7 +56,7 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 
 ### Fase 0 · Preparação (bloqueia o resto)
 - [ ] Contrato ifthenpay: Gateway Key (Pay by Link), chave anti-phishing, conta de testes, confirmar taxas (Multibanco) e certificação PCI.
-- [ ] Contabilista: software certificado com API, códigos de isenção de IVA por produto, bilhete-fatura vs fatura-recibo, regra para NIF.
+- [ ] Contabilista: fatura manual na receção com pagamento antecipado (prazos, quem não comparece), códigos de isenção de IVA por produto.
 - [ ] Museu: lotação por sessão e produto, política de reembolso/cancelamento, termos e condições, entidade RAL.
 - [ ] Aprovar dependências novas (ver abaixo).
 
