@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { LocalizedText, Product } from "@/data/bilheteira";
 import { saveProduct, type FormState } from "@/lib/backoffice/catalog-actions";
 import { ImageField } from "./ImageField";
+import { Select } from "@/components/backoffice/Select";
 
 const DAYS = [
   [1, "Seg"],
@@ -52,10 +53,7 @@ export function ProductForm({ product: p }: { product?: Product }) {
         </label>
         <label>
           Separador
-          <select defaultValue={p?.group ?? "publico"} name="group">
-            <option value="publico">Público em geral (compra online)</option>
-            <option value="escolas">Escolas (pedido de marcação)</option>
-          </select>
+          <Select name="group" defaultValue={p?.group ?? "publico"} options={[{ value: "publico", label: "Público em geral (compra online)" }, { value: "escolas", label: "Escolas (pedido de marcação)" }]} />
         </label>
         <label className="bo-check">
           <input defaultChecked={p?.active ?? true} name="active" type="checkbox" /> À venda / visível no site
@@ -97,11 +95,7 @@ export function ProductForm({ product: p }: { product?: Product }) {
         </label>
         <label>
           Unidade
-          <select defaultValue={p?.duration?.unit ?? "h"} name="durUnit">
-            <option value="min">minutos</option>
-            <option value="h">horas</option>
-            <option value="d">dias</option>
-          </select>
+          <Select name="durUnit" defaultValue={p?.duration?.unit ?? "h"} options={[{ value: "min", label: "minutos" }, { value: "h", label: "horas" }, { value: "d", label: "dias" }]} />
         </label>
       </div>
 

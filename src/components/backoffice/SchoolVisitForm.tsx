@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { SchoolVisit } from "@/lib/db/schema";
 import { updateSchoolVisit } from "@/lib/backoffice/school-visit-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
+import { Select } from "@/components/backoffice/Select";
 
 const STATUS = [
   ["pendente", "Pendente (por tratar)"],
@@ -19,13 +20,7 @@ export function SchoolVisitForm({ visit: v }: { visit: SchoolVisit }) {
     <form action={action} className="bo-form">
       <label>
         Estado
-        <select defaultValue={v.status} name="status">
-          {STATUS.map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
+        <Select name="status" defaultValue={v.status} options={STATUS.map(([value, label]) => ({ value, label }))} />
       </label>
       <div className="bo-form-row">
         <label>

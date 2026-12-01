@@ -6,6 +6,7 @@ import type { teamMembers } from "@/lib/db/schema";
 import { saveTeamMember } from "@/lib/backoffice/team-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
 import { Pair } from "./Pair";
+import { Select } from "@/components/backoffice/Select";
 
 type M = typeof teamMembers.$inferSelect;
 
@@ -43,13 +44,7 @@ export function TeamMemberForm({ member: m }: { member?: M }) {
           </label>
           <label>
             Enquadramento da fotografia
-            <select name="photoPosition" onChange={(e) => setPosition(e.target.value)} value={position}>
-              {POSITIONS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+            <Select name="photoPosition" value={position} onChange={setPosition} options={POSITIONS.map(([value, label]) => ({ value, label }))} />
           </label>
           <label className="bo-check">
             <input defaultChecked={m?.active ?? true} name="active" type="checkbox" /> Visível no site

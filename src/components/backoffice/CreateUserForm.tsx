@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createStaffUser } from "@/lib/backoffice/actions";
+import { Select } from "@/components/backoffice/Select";
 
 export function CreateUserForm() {
   const [state, action, pending] = useActionState(createStaffUser, {});
@@ -22,10 +23,7 @@ export function CreateUserForm() {
         </label>
         <label>
           Papel
-          <select defaultValue="user" name="role">
-            <option value="user">Receção</option>
-            <option value="admin">Administração</option>
-          </select>
+          <Select name="role" defaultValue="user" options={[{ value: "user", label: "Receção" }, { value: "admin", label: "Administração" }]} />
         </label>
         <button className="btn btn-az" disabled={pending} type="submit">
           Criar conta

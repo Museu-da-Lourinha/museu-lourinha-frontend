@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import type { publications } from "@/lib/db/schema";
 import { savePublication } from "@/lib/backoffice/research-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
+import { Select } from "@/components/backoffice/Select";
 
 type P = typeof publications.$inferSelect;
 
@@ -20,10 +21,7 @@ export function PublicationForm({ publication: p, kind: initialKind }: { publica
       <div className="bo-form-row">
         <label>
           Tipo
-          <select name="kind" onChange={(e) => setKind(e.target.value)} value={kind}>
-            <option value="article">Artigo ou dataset</option>
-            <option value="book">Livro ou capítulo</option>
-          </select>
+          <Select name="kind" value={kind} onChange={setKind} options={[{ value: "article", label: "Artigo ou dataset" }, { value: "book", label: "Livro ou capítulo" }]} />
         </label>
         <label>
           Ano

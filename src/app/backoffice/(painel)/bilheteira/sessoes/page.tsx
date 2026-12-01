@@ -3,6 +3,7 @@ import Link from "next/link";
 import { sessionOccupancy } from "@/lib/backoffice/queries";
 import { dateLong } from "@/lib/backoffice/format";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
+import { Select } from "@/components/backoffice/Select";
 
 export const metadata = { title: "Sessões" };
 
@@ -30,11 +31,7 @@ export default async function SessoesPage({ searchParams }: Props) {
         </label>
         <label>
           Período
-          <select defaultValue={String(days)} name="dias">
-            <option value="7">7 dias</option>
-            <option value="14">14 dias</option>
-            <option value="31">31 dias</option>
-          </select>
+          <Select name="dias" defaultValue={String(days)} options={[{ value: "7", label: "7 dias" }, { value: "14", label: "14 dias" }, { value: "31", label: "31 dias" }]} />
         </label>
         <button className="btn btn-az" type="submit">
           Ver

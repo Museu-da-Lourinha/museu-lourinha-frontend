@@ -5,6 +5,7 @@ import type { researchProjects } from "@/lib/db/schema";
 import { saveProject } from "@/lib/backoffice/research-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
 import { Pair } from "./Pair";
+import { Select } from "@/components/backoffice/Select";
 
 type P = typeof researchProjects.$inferSelect;
 
@@ -15,10 +16,7 @@ export function ProjectForm({ project: p }: { project?: P }) {
       <div className="bo-form-row">
         <label>
           Estado
-          <select defaultValue={p?.status ?? "ongoing"} name="status">
-            <option value="ongoing">A decorrer</option>
-            <option value="past">Passado</option>
-          </select>
+          <Select name="status" defaultValue={p?.status ?? "ongoing"} options={[{ value: "ongoing", label: "A decorrer" }, { value: "past", label: "Passado" }]} />
         </label>
         <label className="bo-check">
           <input defaultChecked={p?.active ?? true} name="active" type="checkbox" /> Visível no site

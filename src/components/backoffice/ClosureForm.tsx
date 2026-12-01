@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { addClosure, type FormState } from "@/lib/backoffice/catalog-actions";
+import { Select } from "@/components/backoffice/Select";
 
 export function ClosureForm({ products }: { products: { slug: string; name: string }[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(addClosure, {});
@@ -18,14 +19,7 @@ export function ClosureForm({ products }: { products: { slug: string; name: stri
         </label>
         <label>
           Visita
-          <select defaultValue="" name="product">
-            <option value="">Todas (Museu fechado)</option>
-            {products.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <Select name="product" defaultValue="" options={[{ value: "", label: "Todas (Museu fechado)" }, ...products.map((p) => ({ value: p.slug, label: p.name }))]} />
         </label>
         <label>
           Só a sessão das <small className="bo-muted">(vazio = dia todo)</small>

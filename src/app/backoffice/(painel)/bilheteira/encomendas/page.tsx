@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listOrders } from "@/lib/backoffice/queries";
 import { METHOD, STATUS, dateLong, dateTime, eur } from "@/lib/backoffice/format";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
+import { Select } from "@/components/backoffice/Select";
 
 export const metadata = { title: "Encomendas" };
 
@@ -33,14 +34,7 @@ export default async function EncomendasPage({ searchParams }: Props) {
         </label>
         <label>
           Estado
-          <select defaultValue={sp.estado ?? ""} name="estado">
-            <option value="">Todos</option>
-            {Object.entries(STATUS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v.label}
-              </option>
-            ))}
-          </select>
+          <Select name="estado" defaultValue={sp.estado ?? ""} options={[{ value: "", label: "Todos" }, ...Object.entries(STATUS).map(([k, v]) => ({ value: k, label: v.label }))]} />
         </label>
         <label>
           Data da visita
