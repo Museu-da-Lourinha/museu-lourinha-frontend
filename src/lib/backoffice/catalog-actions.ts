@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
+import { imageFromForm } from "./image-field";
 import { getDb } from "@/lib/db";
 import { auditLog, closures, orderLines, products, ticketTypes } from "@/lib/db/schema";
 
@@ -69,8 +70,9 @@ export async function saveProduct(slug: string | null, _: FormState, f: FormData
   const dMax = intOrNull(str(f, "durMax"));
   const unit = z.enum(["min", "h", "d"]).safeParse(str(f, "durUnit"));
   const duration = dMin && unit.success ? { min: dMin, max: dMax && dMax >= dMin ? dMax : dMin, unit: unit.data } : null;
-  const image = str(f, "image") || "/img/bilheteira/visita-simples.jpg";
-  if (!image.startsWith("/img/") && !image.startsWith("https://")) return { error: "Imagem: caminho /img/… ou endereço https://" };
+  const img = await imageFromForm(f, "image", { folder: "visitas", title: namePt, maxSize: 1600 });
+  if ("error" in img) return { error: img.error };
+  const image = img.image ?? "/img/bilheteira/visita-simples.jpg";
 
   const values = {
     group: str(f, "group") === "escolas" ? ("escolas" as const) : ("publico" as const),

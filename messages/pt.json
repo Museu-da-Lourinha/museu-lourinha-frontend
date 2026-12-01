@@ -154,7 +154,6 @@
       "p2": "Aqui, os vestígios do passado falam connosco, desde os dinossauros que caminharam nesta terra até às tradições que moldaram a nossa identidade.",
       "cta": "Comprar bilhete",
       "ctaHref": "/bilheteira",
-      "goTo": "Ir para a imagem {n}",
       "slides": {
         "pal": "Paleontologia",
         "arq": "Arqueologia",
@@ -166,7 +165,9 @@
         "arq": "Sala de Arqueologia",
         "etn": "Sala de Etnologia",
         "jar": "Jardim Jurássico"
-      }
+      },
+      "pause": "Pausar galeria",
+      "play": "Retomar galeria"
     },
     "visitbar": {
       "aria": "Informação de visita",

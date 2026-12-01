@@ -1,10 +1,9 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { motionEnabled } from "@/lib/motion";
 
 /**
  * Hero da homepage — FECHADO: réplica do site atual do Museu.
@@ -30,6 +29,13 @@ const SWITCHES = [
 ];
 
 const INTERVAL = 6000;
+
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const onReduceChange = (cb: () => void) => {
+  const m = window.matchMedia(REDUCE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 const PREV_HOLD = 1250;
 
 export function HomeHero() {
@@ -39,7 +45,6 @@ export function HomeHero() {
   const [hover, setHover] = useState<number | null>(null);
   const curRef = useRef(0);
   const prevTimer = useRef<number | undefined>(undefined);
-  const loopTimer = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLElement>(null);
 
   const go = useCallback((i: number) => {
@@ -52,26 +57,27 @@ export function HomeHero() {
     setCur(i);
   }, []);
 
-  // Acessibilidade: sem rotação automática com "reduzir movimento"; em pausa
-  // enquanto o rato ou o foco do teclado estão no hero.
-  const loop = useCallback(() => {
-    window.clearInterval(loopTimer.current);
-    if (!motionEnabled()) return;
-    loopTimer.current = window.setInterval(() => go((curRef.current + 1) % SLIDES.length), INTERVAL);
-  }, [go]);
-  const pause = () => window.clearInterval(loopTimer.current);
+  // Rotação automática: parada pelo botão Pausar, com "reduzir movimento"
+  // (começa em pausa; o botão permite retomar) e enquanto o rato ou o foco do
+  // teclado estão no hero.
+  const reduce = useSyncExternalStore(onReduceChange, () => window.matchMedia(REDUCE).matches, () => false);
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+  const paused = userPaused ?? reduce;
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    if (paused || held) return;
+    const id = window.setInterval(() => go((curRef.current + 1) % SLIDES.length), INTERVAL);
+    return () => window.clearInterval(id);
+  }, [paused, held, go]);
 
   useEffect(() => {
     // Pré-descodifica as imagens para a transição não "piscar".
     rootRef.current?.querySelectorAll<HTMLImageElement>(".slide img").forEach((im) => {
       im.decode?.().catch(() => {});
     });
-    loop();
-    return () => {
-      window.clearInterval(loopTimer.current);
-      window.clearTimeout(prevTimer.current);
-    };
-  }, [loop]);
+    return () => window.clearTimeout(prevTimer.current);
+  }, []);
 
   return (
     <section
@@ -79,11 +85,11 @@ export function HomeHero() {
       aria-label={t("aria")}
       aria-roledescription="carousel"
       className="hero"
-      onMouseEnter={pause}
-      onMouseLeave={loop}
-      onFocus={pause}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) loop();
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
       }}
     >
       {SLIDES.map((s, k) => {
@@ -137,6 +143,22 @@ export function HomeHero() {
               </button>
             );
           })}
+          <button
+            type="button"
+            className="sw sw-pause"
+            aria-label={paused ? t("play") : t("pause")}
+            onClick={() => setUserPaused(!paused)}
+          >
+            {paused ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, siteHighlights } from "@/lib/db/schema";
 import type { FormState } from "./catalog-actions";
+import { imageFromForm } from "./image-field";
 
 /** Conteúdos do site (Administração). */
 
@@ -22,9 +23,9 @@ export async function saveHighlight(id: string | null, _: FormState, f: FormData
   const endsOn = str(f, "endsOn");
   if ((startsOn && !DATE.test(startsOn)) || (endsOn && !DATE.test(endsOn)) || (startsOn && endsOn && endsOn < startsOn))
     return { error: "Datas inválidas." };
-  const image = str(f, "image");
   const ctaLink = str(f, "ctaLink");
-  if (image && !image.startsWith("/") && !image.startsWith("https://")) return { error: "Imagem: caminho /img/… ou endereço https://" };
+  const img = await imageFromForm(f, "image", { folder: "destaques", title: titlePt, maxSize: 1200 });
+  if ("error" in img) return { error: img.error };
   if (ctaLink && !ctaLink.startsWith("/") && !ctaLink.startsWith("https://"))
     return { error: "Ligação: caminho do site (ex.: /visitar) ou endereço https://" };
 
@@ -38,7 +39,7 @@ export async function saveHighlight(id: string | null, _: FormState, f: FormData
     titleEn: orNull(str(f, "titleEn")),
     textPt: orNull(str(f, "textPt")),
     textEn: orNull(str(f, "textEn")),
-    image: orNull(image),
+    image: img.image,
     ctaTextPt: orNull(str(f, "ctaTextPt")),
     ctaTextEn: orNull(str(f, "ctaTextEn")),
     ctaLink: orNull(ctaLink),

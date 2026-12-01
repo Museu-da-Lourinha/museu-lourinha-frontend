@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { siteHighlights } from "@/lib/db/schema";
 import { saveHighlight } from "@/lib/backoffice/site-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
+import { ImageField } from "./ImageField";
 
 type H = typeof siteHighlights.$inferSelect;
 
@@ -50,11 +51,8 @@ export function HighlightForm({ highlight: h }: { highlight?: H }) {
           Ligação do botão <small className="bo-muted">caminho do site (ex.: /visitar#horarios) ou https://…</small>
           <input defaultValue={h?.ctaLink ?? ""} name="ctaLink" />
         </label>
-        <label>
-          Imagem <small className="bo-muted">(opcional) ex.: /img/hero-paleo.jpg</small>
-          <input defaultValue={h?.image ?? ""} name="image" />
-        </label>
       </div>
+      <ImageField name="image" label="Imagem (opcional)" value={h?.image} aspect="16 / 9" optional />
       {state.error && <p className="bo-msg bad">{state.error}</p>}
       {state.ok && <p className="bo-msg ok">{state.ok}</p>}
       <div>

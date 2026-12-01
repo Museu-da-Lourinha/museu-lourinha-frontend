@@ -154,7 +154,6 @@
       "p2": "Here, the traces of the past speak to us — from the dinosaurs that walked this land to the traditions that shaped our identity.",
       "cta": "Plan your visit",
       "ctaHref": "/visitar#planear-visita",
-      "goTo": "Go to image {n}",
       "slides": {
         "pal": "Palaeontology",
         "arq": "Archaeology",
@@ -166,7 +165,9 @@
         "arq": "Archaeology room",
         "etn": "Ethnology room",
         "jar": "Jurassic Garden"
-      }
+      },
+      "pause": "Pause slideshow",
+      "play": "Play slideshow"
     },
     "visitbar": {
       "aria": "Visitor information",

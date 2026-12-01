@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { LocalizedText, Product } from "@/data/bilheteira";
 import { saveProduct, type FormState } from "@/lib/backoffice/catalog-actions";
+import { ImageField } from "./ImageField";
 
 const DAYS = [
   [1, "Seg"],
@@ -60,12 +61,7 @@ export function ProductForm({ product: p }: { product?: Product }) {
           <input defaultChecked={p?.active ?? true} name="active" type="checkbox" /> À venda / visível no site
         </label>
       </div>
-      <div className="bo-form-row">
-        <label style={{ gridColumn: "span 2" }}>
-          Imagem <small className="bo-muted">caminho no site (ex.: /img/bilheteira/visita-simples.jpg)</small>
-          <input defaultValue={p?.image ?? "/img/bilheteira/"} name="image" />
-        </label>
-      </div>
+      <ImageField name="image" label="Imagem" value={p?.image} aspect="4 / 3" hint="aparece no cartão e na página da visita · JPG, PNG ou WebP, reduzida automaticamente" />
 
       <h3 className="bo-h3">Quando</h3>
       <div className="bo-form-row">

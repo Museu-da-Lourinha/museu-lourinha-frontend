@@ -449,3 +449,19 @@
   /* Foco do teclado visível nos campos dos formulários (o rato não muda nada). */
   .school-form input:focus-visible, .school-form select:focus-visible, .bk input:focus-visible { outline: 2px solid var(--azulao); outline-offset: 1px; }
 }
+
+@layer components {
+  /* Botão Pausar/Retomar da galeria do hero: mesmo quadrado dos ícones (.sw). */
+  .sw-pause { color: #fff; background: transparent; margin-left: 6px; }
+  .sw-pause:hover { background: rgba(255,255,255,.15); }
+  .sw-pause:focus-visible, .sw:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+}
+
+@media (max-width: 640px) {
+  /* Com o botão Pausar, a fila do seletor fica mais larga: espaços menores e, se
+     ainda não couber (ex.: "Jardim Jurássico" em 360px), o nome passa para cima. */
+  .switch .in { gap: 8px; flex-wrap: wrap; row-gap: 10px; }
+  .switch .lbl { margin-right: 4px; }
+  .sw-pause { margin-left: 2px; }
+}
