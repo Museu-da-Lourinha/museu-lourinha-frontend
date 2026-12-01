@@ -2,296 +2,198 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { search } from "@/lib/algolia";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { SearchHit, SearchLocale } from "@/types/search";
+import { Marked } from "@/components/search/Marked";
 
-type Props = {
-  locale: SearchLocale;
-};
-
-const DEBOUNCE_MS = 250;
+const DEBOUNCE_MS = 200;
 const MIN_CHARS = 2;
-const DROPDOWN_HITS = 5;
 
-export function SearchBar({ locale }: Props) {
+type Result = { q: string; total: number; hits: SearchHit[] };
+
+/**
+ * Caixa de pesquisa da navegação: a lupa do protótipo (.srch) abre um campo
+ * com sugestões (padrão combobox). Enter sem sugestão escolhida abre a página
+ * de resultados; sem JavaScript, o formulário leva lá diretamente.
+ */
+export function SearchBar({ locale }: { locale: SearchLocale }) {
   const t = useTranslations("Search");
   const router = useRouter();
-
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<SearchHit[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [active, setActive] = useState(-1);
+  const boxRef = useRef<HTMLFormElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const seq = useRef(0);
+  const listId = useId();
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const listboxId = useId();
+  const q = query.trim();
+  const showList = expanded && q.length >= MIN_CHARS && result?.q === q;
+  const hits = showList ? result.hits : [];
 
+  const close = (focusOpener = false) => {
+    setExpanded(false);
+    setActive(-1);
+    if (focusOpener) requestAnimationFrame(() => openerRef.current?.focus());
+  };
+
+  // Fecha ao clicar fora da caixa.
   useEffect(() => {
     if (!expanded) return;
-    inputRef.current?.focus();
+    const onDown = (e: MouseEvent) => {
+      if (boxRef.current?.contains(e.target as Node)) return;
+      setExpanded(false);
+      setActive(-1);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
   }, [expanded]);
 
-  useEffect(() => {
-    if (query.trim().length < MIN_CHARS) {
-      setHits([]);
-      setOpen(false);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    const controller = new AbortController();
-    const id = window.setTimeout(async () => {
+  const onChange = (value: string) => {
+    setQuery(value);
+    setActive(-1);
+    window.clearTimeout(timer.current);
+    const v = value.trim();
+    if (v.length < MIN_CHARS) return;
+    const n = ++seq.current;
+    timer.current = window.setTimeout(async () => {
       try {
-        const res = await search({
-          locale,
-          query: query.trim(),
-          hitsPerPage: DROPDOWN_HITS,
-        });
-        if (controller.signal.aborted) return;
-        setHits(res.hits);
-        setOpen(true);
-        setActiveIndex(-1);
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          console.error("Search failed", err);
-          setHits([]);
-        }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        const res = await fetch(`/api/pesquisa?locale=${locale}&q=${encodeURIComponent(v)}`);
+        const data = (await res.json()) as { total: number; hits: SearchHit[] };
+        if (n === seq.current) setResult({ q: v, ...data });
+      } catch {
+        if (n === seq.current) setResult({ q: v, total: 0, hits: [] });
       }
     }, DEBOUNCE_MS);
+  };
 
-    return () => {
-      controller.abort();
-      window.clearTimeout(id);
-    };
-  }, [query, locale]);
-
-  useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        setOpen(false);
-        setExpanded(false);
-      }
-    };
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
-
-  const submit = (q: string) => {
-    if (!q.trim()) return;
-    setOpen(false);
-    setExpanded(false);
-    router.push({ pathname: "/pesquisa", query: { q: q.trim() } });
+  const go = (href: string) => {
+    close();
+    setQuery("");
+    setResult(null);
+    router.push(href);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" && hits.length) {
       e.preventDefault();
-      if (!open && hits.length > 0) setOpen(true);
-      setActiveIndex((i) => Math.min(i + 1, hits.length - 1));
-    } else if (e.key === "ArrowUp") {
+      setActive((i) => (i + 1) % hits.length);
+    } else if (e.key === "ArrowUp" && hits.length) {
       e.preventDefault();
-      setActiveIndex((i) => Math.max(i - 1, -1));
-    } else if (e.key === "Enter") {
+      setActive((i) => (i <= 0 ? hits.length - 1 : i - 1));
+    } else if (e.key === "Enter" && active >= 0 && hits[active]) {
       e.preventDefault();
-      if (activeIndex >= 0 && hits[activeIndex]) {
-        const hit = hits[activeIndex];
-        setOpen(false);
-        setExpanded(false);
-        router.push(hit.url);
-      } else {
-        submit(query);
-      }
+      go(hits[active].url);
     } else if (e.key === "Escape") {
       e.preventDefault();
-      if (open) {
-        setOpen(false);
-      } else {
-        setExpanded(false);
-        inputRef.current?.blur();
-      }
+      if (active >= 0) setActive(-1);
+      else close(true);
     }
   };
 
-  const showDropdown = expanded && open && query.trim().length >= MIN_CHARS;
-  const optionId = (i: number) => `${listboxId}-option-${i}`;
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!q) return;
+    go(`/pesquisa?q=${encodeURIComponent(q)}`);
+  };
+
+  const optionId = (i: number) => `${listId}-${i}`;
+
+  if (!expanded) {
+    return (
+      <button ref={openerRef} type="button" aria-label={t("openLabel")} onClick={() => setExpanded(true)} className="srch">
+        <SearchIcon size={20} />
+      </button>
+    );
+  }
 
   return (
-    <div ref={containerRef} className="relative">
-      {/* Fechado: o mesmo botão de lupa do protótipo (.srch). */}
-      {!expanded && (
-        <button type="button" aria-label={t("openLabel")} onClick={() => setExpanded(true)} className="srch">
-          <svg fill="none" height="20" viewBox="0 0 24 24" width="20" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-            <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-          </svg>
-        </button>
-      )}
+    <form ref={boxRef} role="search" action={`/${locale}/pesquisa`} className="srch-box" onSubmit={onSubmit}>
+      <span className="srch-ic" aria-hidden="true">
+        <SearchIcon size={18} />
+      </span>
+      <input
+        autoFocus
+        name="q"
+        type="search"
+        role="combobox"
+        aria-label={t("label")}
+        aria-autocomplete="list"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+        autoComplete="off"
+        enterKeyHint="search"
+        placeholder={t("placeholder")}
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+      />
+      <button type="button" className="srch-x" aria-label={t("closeLabel")} onClick={() => close(true)}>
+        <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+        </svg>
+      </button>
 
-      {expanded && (
-        <div
-          role="combobox"
-          aria-expanded={showDropdown}
-          aria-haspopup="listbox"
-          aria-controls={listboxId}
-          aria-owns={listboxId}
-          className="flex h-10 items-center"
-        >
-          <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-white/70">
-              <SearchIcon />
-            </span>
-            <input
-              ref={inputRef}
-              type="search"
-              role="searchbox"
-              aria-label={t("label")}
-              aria-autocomplete="list"
-              aria-controls={listboxId}
-              aria-activedescendant={
-                activeIndex >= 0 ? optionId(activeIndex) : undefined
-              }
-              placeholder={t("placeholder")}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={onKeyDown}
-              onFocus={() => {
-                if (hits.length > 0) setOpen(true);
-              }}
-              className="w-64 rounded-full border border-white/30 bg-black/30 py-2 pl-10 pr-9 font-[inherit] text-sm text-white placeholder:text-white/60 backdrop-blur-md focus:border-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 sm:w-72"
-            />
-            {query && (
-              <button
-                type="button"
-                aria-label={t("closeLabel")}
-                onClick={() => {
-                  setQuery("");
-                  setHits([]);
-                  setOpen(false);
-                  inputRef.current?.focus();
-                }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
-              >
-                <CloseIcon />
-              </button>
-            )}
-          </div>
-
-          {showDropdown && (
-            <ul
-              id={listboxId}
-              role="listbox"
-              aria-label={t("label")}
-              className="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-lg bg-black/85 text-white shadow-2xl backdrop-blur-md sm:w-96"
-            >
-              {loading && hits.length === 0 ? (
-                <li className="px-4 py-3 text-sm text-white/70">
-                  {t("loading")}
-                </li>
-              ) : hits.length === 0 ? (
-                <li className="px-4 py-3 text-sm text-white/70">
-                  {t("noResults", { query: query.trim() })}
-                </li>
-              ) : (
-                <>
-                  {hits.map((hit, i) => {
-                    const isActive = i === activeIndex;
-                    return (
-                      <li
-                        key={hit.objectID}
-                        id={optionId(i)}
-                        role="option"
-                        aria-selected={isActive}
-                        onMouseEnter={() => setActiveIndex(i)}
-                        className={`border-b border-white/10 last:border-0 ${
-                          isActive ? "bg-white/15" : ""
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpen(false);
-                            setExpanded(false);
-                            router.push(hit.url);
-                          }}
-                          className="block w-full px-4 py-3 text-left"
-                        >
-                          <div className="text-xs uppercase tracking-wide text-white/60">
-                            {t(`filter${capitalize(hit.type)}` as never)}
-                          </div>
-                          <div className="mt-0.5 text-sm font-semibold">
-                            {hit.title}
-                          </div>
-                          {hit.excerpt && (
-                            <div className="mt-1 line-clamp-2 text-xs text-white/75">
-                              {hit.excerpt}
-                            </div>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                  <li className="border-t border-white/15">
-                    <button
-                      type="button"
-                      onClick={() => submit(query)}
-                      className="block w-full px-4 py-3 text-left text-sm font-semibold text-verde-lima hover:bg-white/10"
-                    >
-                      {t("viewAll")} →
-                    </button>
-                  </li>
-                </>
-              )}
-            </ul>
-          )}
-        </div>
-      )}
-    </div>
+      <div className="srch-pop" hidden={!showList}>
+        <ul id={listId} role="listbox" aria-label={t("label")}>
+          {hits.map((hit, i) => (
+            <li key={hit.id} id={optionId(i)} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)}>
+              <Link href={hit.url} tabIndex={-1} onClick={() => go(hit.url)}>
+                <span className="srch-type">{hit.context ? `${t(`type.${hit.type}`)} · ${hit.context}` : t(`type.${hit.type}`)}</span>
+                <span className="srch-title">
+                  <Marked text={hit.title} marks={hit.titleMarks} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {showList && result.total === 0 && <p className="srch-empty">{t("noResults", { query: q })}</p>}
+        {showList && result.total > 0 && (
+          <button type="submit" className="srch-all">
+            {t("viewAll", { count: result.total })} <span aria-hidden="true">→</span>
+          </button>
+        )}
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {showList ? t("resultsCount", { count: result.total }) : ""}
+      </span>
+    </form>
   );
 }
 
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+/** Campo simples para o menu móvel: leva à página de resultados. */
+export function MobileSearch({ locale, onDone }: { locale: SearchLocale; onDone?: () => void }) {
+  const t = useTranslations("Search");
+  const router = useRouter();
+  return (
+    <form
+      role="search"
+      action={`/${locale}/pesquisa`}
+      className="mm-search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+        if (!q) return;
+        onDone?.();
+        router.push(`/pesquisa?q=${encodeURIComponent(q)}`);
+      }}
+    >
+      <input name="q" type="search" aria-label={t("label")} placeholder={t("placeholder")} enterKeyHint="search" autoComplete="off" />
+      <button type="submit" aria-label={t("submitLabel")}>
+        <SearchIcon size={18} />
+      </button>
+    </form>
+  );
 }
 
-function SearchIcon() {
+function SearchIcon({ size }: { size: number }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="h-5 w-5"
-    >
+    <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>
       <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-      <path
-        d="M20 20l-3.5-3.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="h-4 w-4"
-    >
-      <path
-        d="M6 6l12 12M18 6L6 18"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
     </svg>
   );
 }

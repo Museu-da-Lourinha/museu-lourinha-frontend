@@ -5,20 +5,31 @@
     "openLabel": "Abrir pesquisa",
     "closeLabel": "Fechar pesquisa",
     "submitLabel": "Pesquisar",
-    "viewAll": "Ver todos os resultados",
-    "noResults": "Sem resultados para \"{query}\"",
-    "emptyState": "Comece a escrever para pesquisar no museu.",
-    "resultsFor": "Resultados para \"{query}\"",
+    "viewAll": "Ver todos os resultados ({count})",
+    "noResults": "Sem resultados para “{query}”.",
+    "emptyState": "Escreva o que procura: uma exposição, um horário, um investigador, um artigo…",
+    "noResultsHelp": "Experimente outras palavras, ou menos palavras.",
+    "eyebrow": "Pesquisa",
+    "resultsFor": "Resultados para “{query}”",
     "resultsCount": "{count, plural, =0 {Sem resultados} =1 {1 resultado} other {# resultados}}",
     "filterAll": "Tudo",
-    "filterNews": "Notícias",
-    "filterExhibition": "Exposições",
-    "filterProject": "Projetos",
-    "filterPublication": "Publicações",
-    "filterTeam": "Equipa",
-    "filterStatic": "Páginas",
-    "loading": "A pesquisar…",
-    "notConfigured": "A pesquisa ainda não está configurada."
+    "filtersLabel": "Filtrar resultados",
+    "filter": {
+      "page": "Páginas",
+      "visit": "Visitas",
+      "project": "Projetos",
+      "publication": "Publicações",
+      "team": "Equipa"
+    },
+    "type": {
+      "page": "Página",
+      "visit": "Visita",
+      "project": "Projeto",
+      "publication": "Publicação",
+      "team": "Equipa"
+    },
+    "external": "Ver publicação",
+    "newTab": "(abre num novo separador)"
   },
   "Home": {
     "title": "Museu da Lourinhã",
@@ -874,7 +885,9 @@
           "terms": "Tem de aceitar os termos e condições.",
           "payError": "Não foi possível iniciar o pagamento. Tente de novo dentro de momentos.",
           "soldOut": "Já não há lugares suficientes nesta sessão (restam {n}).",
-          "freeRatio": "Os bilhetes gratuitos têm de ser acompanhados de bilhetes pagos (no máximo um gratuito por cada pessoa com bilhete pago).",
+          "freeRatio": "Os bilhetes gratuitos que acompanham bilhetes pagos são no máximo um por cada pessoa com bilhete pago.",
+          "freeOnly": "Sem bilhetes pagos, pode reservar até {n} bilhetes gratuitos.",
+          "tooManyFree": "Já fez hoje uma reserva só com bilhetes gratuitos. Para outra reserva, contacte o Museu.",
           "tooManyPending": "Já tem encomendas à espera de pagamento. Conclua o pagamento dessas encomendas ou aguarde que expirem (até uma hora)."
         },
         "sending": "A preparar o pagamento…"

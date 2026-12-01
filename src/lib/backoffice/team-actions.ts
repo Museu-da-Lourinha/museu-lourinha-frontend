@@ -1,7 +1,7 @@
 "use server";
 
 import { asc, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -16,6 +16,7 @@ const orNull = (v: string) => v || null;
 const POSITIONS = ["", "top", "center 25%", "center", "bottom"];
 
 function refreshSite() {
+  updateTag("search");
   revalidatePath("/pt/investigacao-cientifica");
   revalidatePath("/en/investigacao-cientifica");
   revalidatePath("/backoffice/site/equipa");

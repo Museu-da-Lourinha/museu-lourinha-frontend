@@ -1,34 +1,25 @@
 export type SearchLocale = "pt" | "en";
 
-export type SearchType =
-  | "news"
-  | "exhibition"
-  | "project"
-  | "publication"
-  | "team"
-  | "static";
+/** page: secção de uma página do site · visit: visita à venda na bilheteira. */
+export type SearchType = "page" | "visit" | "project" | "publication" | "team";
 
-export type SearchRecord = {
-  objectID: string;
+export const SEARCH_TYPES: SearchType[] = ["page", "visit", "project", "publication", "team"];
+
+export type SearchDoc = {
+  id: string;
   type: SearchType;
   title: string;
-  excerpt: string;
+  /** Onde está (ex.: a página de uma secção, o cargo de uma pessoa, o ano de uma publicação). */
+  context: string | null;
+  text: string;
+  /** Caminho no site, sem o idioma (ex.: "/visitar#horario"). */
   url: string;
-  locale: SearchLocale;
-  publishedAt?: string;
+  /** Ligação externa (ex.: o artigo científico). */
+  external?: string | null;
 };
 
-export type SearchHit = SearchRecord & {
-  _highlightResult?: {
-    title?: { value: string };
-    excerpt?: { value: string };
-  };
-};
-
-export type SearchResponse = {
-  hits: SearchHit[];
-  nbHits: number;
-  page: number;
-  nbPages: number;
-  query: string;
+export type SearchHit = SearchDoc & {
+  /** Posições dos termos encontrados, para destacar. */
+  titleMarks: [number, number][];
+  textMarks: [number, number][];
 };

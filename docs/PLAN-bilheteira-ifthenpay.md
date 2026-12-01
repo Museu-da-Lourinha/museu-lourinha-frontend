@@ -149,6 +149,7 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 - Callback: chave anti-phishing, valor exato, encomenda existente e pendente; idempotente; registado.
 - Códigos de bilhete aleatórios (não sequenciais); check-in protegido.
 - Dados pessoais mínimos (nome, email, NIF opcional); acordos de subcontratação (ifthenpay, faturação, email, base de dados).
+- Bilhetes gratuitos (Jornalistas, Menores de 2 anos): com bilhetes pagos, no máximo um gratuito por lugar pago; sem bilhetes pagos, até 2 lugares, uma encomenda destas por email e 3 por IP em 24 h (ficam confirmadas sem pagamento).
 
 ## Decisões em aberto
 
@@ -162,6 +163,7 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 | D6 | Check-in com leitor de QR ou só pesquisa | Museu |
 | D8 | Vender todos os dias em julho e agosto? (o Regiondo só tem terça a domingo; o Museu abre todos os dias no verão) | Museu |
 | D7 | Prazo de rescisão do contrato Regiondo | Museu |
+| D9 | Jornalistas: reserva online livre (até 2, uma por dia) ou só por pedido/acreditação? | Museu |
 
 ## Referências
 

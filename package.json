@@ -7,8 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "setup:algolia": "tsx --env-file=.env.local scripts/setup-algolia-indexes.ts",
-    "sync:static": "tsx --env-file=.env.local scripts/sync-static-search.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
     "db:studio": "drizzle-kit studio",
@@ -19,7 +17,6 @@
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
-    "algoliasearch": "^5.52.1",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "graphql": "^16.12.0",

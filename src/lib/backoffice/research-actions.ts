@@ -1,7 +1,7 @@
 "use server";
 
 import { and, asc, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -15,6 +15,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").replace(/\r\n/g, 
 const orNull = (v: string) => v || null;
 
 function refreshSite(...paths: string[]) {
+  updateTag("search");
   revalidatePath("/pt/investigacao-cientifica");
   revalidatePath("/en/investigacao-cientifica");
   for (const p of paths) revalidatePath(p);

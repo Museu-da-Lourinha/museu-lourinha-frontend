@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { orderLines, orders, paymentEvents, tickets, type Order } from "@/lib/db/schema";
 import { tx } from "./catalog";
@@ -29,6 +29,9 @@ const HOLD_MINUTES = Number(process.env.BILHETEIRA_HOLD_MINUTES ?? 60);
  */
 const MAX_PENDING_PER_EMAIL = 2;
 const MAX_PENDING_PER_IP = 4;
+/** Encomendas só gratuitas por dia (24 h): um jornalista não precisa de mais. */
+const MAX_FREE_PER_EMAIL = 1;
+const MAX_FREE_PER_IP = 3;
 
 export type CreateOrderInput = {
   product: string;
@@ -42,7 +45,7 @@ export type CreateOrderInput = {
 
 export class OrderRejected extends Error {
   constructor(
-    public errors: (OrderError | { code: "sold-out"; left: number } | { code: "unknown-product" } | { code: "too-many-pending" })[],
+    public errors: (OrderError | { code: "sold-out"; left: number } | { code: "unknown-product" } | { code: "too-many-pending" } | { code: "too-many-free" })[],
   ) {
     super("order rejected");
   }
@@ -107,6 +110,17 @@ export async function createOrder(input: CreateOrderInput, site: string): Promis
     .where(holding);
   if ((pend?.byEmail ?? 0) >= MAX_PENDING_PER_EMAIL || (pend?.byIp ?? 0) >= MAX_PENDING_PER_IP)
     throw new OrderRejected([{ code: "too-many-pending" }]);
+
+  if (q.totalCents === 0) {
+    const [free] = await db
+      .select({
+        byEmail: sql<number>`count(*) filter (where ${orders.buyerEmail} = ${email})::int`,
+        byIp: ip ? sql<number>`count(*) filter (where ${orders.clientIp} = ${ip})::int` : sql<number>`0`,
+      })
+      .from(orders)
+      .where(and(eq(orders.totalCents, 0), ne(orders.status, "cancelled"), gt(orders.createdAt, sql`now() - interval '24 hours'`)));
+    if ((free?.byEmail ?? 0) >= MAX_FREE_PER_EMAIL || (free?.byIp ?? 0) >= MAX_FREE_PER_IP) throw new OrderRejected([{ code: "too-many-free" }]);
+  }
 
   const order = await db.transaction(async (t) => {
     await lockSession(t, product.slug, input.date, input.session);

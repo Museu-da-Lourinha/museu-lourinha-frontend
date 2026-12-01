@@ -23,8 +23,13 @@ export type OrderError =
   | { code: "min-qty"; ticketId: string; min: number }
   | { code: "max-qty"; ticketId: string; max: number }
   | { code: "capacity"; max: number }
-  /** Bilhetes gratuitos só acompanhados de bilhetes pagos (e no máximo tantos quantos os pagos). */
-  | { code: "free-ratio"; max: number };
+  /** Com bilhetes pagos: no máximo um gratuito por cada lugar pago. */
+  | { code: "free-ratio"; max: number }
+  /** Só bilhetes gratuitos (ex.: jornalista): no máximo FREE_ONLY_MAX lugares. */
+  | { code: "free-only"; max: number };
+
+/** Lugares gratuitos numa encomenda sem bilhetes pagos (ex.: um jornalista e um colega). */
+export const FREE_ONLY_MAX = 2;
 
 export type Quote = { lines: OrderLine[]; totalCents: number; seats: number; errors: OrderError[] };
 
@@ -43,13 +48,16 @@ export function quote(product: Product, req: Omit<OrderRequest, "product">, now:
   }
 
   if (!lines.length) errors.push({ code: "no-tickets" });
-  // Sem esta regra, encomendas só com bilhetes gratuitos ficavam pagas sem pagamento:
+  // Encomendas só com bilhetes gratuitos ficam confirmadas sem pagamento: sem limites,
   // qualquer pessoa podia esgotar sessões e mandar emails para qualquer endereço.
+  // Por isso têm poucos lugares (e um limite diário por email/IP em orders.server.ts).
   const byId = new Map(product.tickets.map((t) => [t.id, t]));
   const seatsOf = (free: boolean) =>
     lines.filter((l) => (l.unitCents === 0) === free).reduce((n, l) => n + l.qty * (byId.get(l.ticketId)?.seats ?? 1), 0);
   const freeSeats = seatsOf(true);
-  if (freeSeats > 0 && freeSeats > seatsOf(false)) errors.push({ code: "free-ratio", max: seatsOf(false) });
+  const paidSeats = seatsOf(false);
+  if (paidSeats === 0 && freeSeats > FREE_ONLY_MAX) errors.push({ code: "free-only", max: FREE_ONLY_MAX });
+  if (paidSeats > 0 && freeSeats > paidSeats) errors.push({ code: "free-ratio", max: paidSeats });
   if (!sessionsOn(product, req.date, now).some((s) => s.start === req.session)) errors.push({ code: "no-session" });
   // Lotação total da sessão; as vendas já feitas entram na fase 2 (base de dados).
   if (product.capacity !== null && seats > product.capacity) errors.push({ code: "capacity", max: product.capacity });

@@ -99,6 +99,8 @@ export function BookingPanel({ product }: { product: Product }) {
         return t("errors.capacity", { n: e.max });
       case "free-ratio":
         return t("errors.freeRatio");
+      case "free-only":
+        return t("errors.freeOnly", { n: e.max });
     }
   };
 
@@ -135,12 +137,14 @@ export function BookingPanel({ product }: { product: Product }) {
         window.location.assign(data.redirectUrl);
         return;
       }
-      const errs: string[] = (data.errors ?? []).map((x: OrderError | { code: "sold-out"; left: number } | { code: "too-many-pending" }) =>
+      const errs: string[] = (data.errors ?? []).map((x: OrderError | { code: "sold-out"; left: number } | { code: "too-many-pending" } | { code: "too-many-free" }) =>
         x.code === "sold-out"
           ? t("errors.soldOut", { n: x.left })
           : x.code === "too-many-pending"
             ? t("errors.tooManyPending")
-            : (errMsg(x as OrderError) ?? t("errors.payError")),
+            : x.code === "too-many-free"
+              ? t("errors.tooManyFree")
+              : (errMsg(x as OrderError) ?? t("errors.payError")),
       );
       setServerErrors(errs.length ? errs : [t("errors.payError")]);
     } catch {

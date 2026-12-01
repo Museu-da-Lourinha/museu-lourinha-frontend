@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { NAV } from "@/data/navigation";
-import { SearchBar } from "@/components/SearchBar";
+import { MobileSearch, SearchBar } from "@/components/SearchBar";
 import type { SearchLocale } from "@/types/search";
 
 const Chevron = () => (
@@ -148,6 +148,7 @@ export function SiteHeader() {
       </nav>
 
       <div className="mmenu" id="mmenu">
+        <MobileSearch locale={locale as SearchLocale} onDone={() => setMenuOpen(false)} />
         {NAV.map((group) => (
           <details key={group.key}>
             <summary>{t(`nav.${group.key}.label`)}</summary>

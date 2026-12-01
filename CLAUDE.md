@@ -36,7 +36,7 @@ The approved static prototype (repo `museu-lourinha-oficial/museu-lourinha`) is 
 
 - `src/styles/prototype.css` is the prototype's CSS, copied unchanged and wrapped in `@layer components` (Tailwind utilities override it; Turbopack dev ignores `@import … layer()`, hence the wrapper in the file). Tailwind's preflight is intentionally **not** loaded.
 - Fonts: next/font self-hosts Dosis/Barlow under their real family names, so the prototype's `--display`/`--text` stacks are used as-is. Don't point them at `var(--font-dosis)` — its generated "Dosis Fallback" changes glyph widths (e.g. →).
-- Search: the existing Algolia `SearchBar` is wired to the prototype's search button (`.srch`).
+- Search: own index, no external service (`src/lib/search`, `/api/pesquisa`, `/[locale]/pesquisa`). The `SearchBar` opens from the prototype's search button (`.srch`); the mobile menu has a search field. Static page text comes from `messages/*.json` (section map in `PAGES`) and the research JSON; team, projects, publications and visits come from the DB. Cache 5 min, tag `search`.
 - Never run `next build` while `next dev` is running in the same folder — it corrupts `.next`.
 - Prototype pages live as components in `src/components/site/` (header, footer, motion, status) and `src/components/{page}/`.
 - Navigation structure: `src/data/navigation.ts`; texts in `messages/*.json` under `Site` and `HomePage`.

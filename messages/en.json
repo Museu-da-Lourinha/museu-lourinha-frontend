@@ -5,20 +5,31 @@
     "openLabel": "Open search",
     "closeLabel": "Close search",
     "submitLabel": "Search",
-    "viewAll": "View all results",
-    "noResults": "No results for \"{query}\"",
-    "emptyState": "Start typing to search the museum.",
-    "resultsFor": "Results for \"{query}\"",
+    "viewAll": "See all results ({count})",
+    "noResults": "No results for “{query}”.",
+    "emptyState": "Type what you are looking for: an exhibition, opening hours, a researcher, a paper…",
+    "noResultsHelp": "Try different words, or fewer words.",
+    "eyebrow": "Search",
+    "resultsFor": "Results for “{query}”",
     "resultsCount": "{count, plural, =0 {No results} =1 {1 result} other {# results}}",
     "filterAll": "All",
-    "filterNews": "News",
-    "filterExhibition": "Exhibitions",
-    "filterProject": "Projects",
-    "filterPublication": "Publications",
-    "filterTeam": "Team",
-    "filterStatic": "Pages",
-    "loading": "Searching…",
-    "notConfigured": "Search is not configured yet."
+    "filtersLabel": "Filter results",
+    "filter": {
+      "page": "Pages",
+      "visit": "Visits",
+      "project": "Projects",
+      "publication": "Publications",
+      "team": "Team"
+    },
+    "type": {
+      "page": "Page",
+      "visit": "Visit",
+      "project": "Project",
+      "publication": "Publication",
+      "team": "Team"
+    },
+    "external": "View publication",
+    "newTab": "(opens in a new tab)"
   },
   "Home": {
     "title": "Museu da Lourinhã",
@@ -811,7 +822,9 @@
           "terms": "You must accept the terms and conditions.",
           "payError": "The payment could not be started. Please try again in a moment.",
           "soldOut": "There are not enough places left in this session ({n} left).",
-          "freeRatio": "Free tickets must be booked together with paid tickets (at most one free ticket per paying visitor).",
+          "freeRatio": "Free tickets booked with paid tickets are limited to one per paying visitor.",
+          "freeOnly": "Without paid tickets, you can book up to {n} free tickets.",
+          "tooManyFree": "You have already made a free-only booking today. For another booking, please contact the Museum.",
           "tooManyPending": "You already have orders waiting for payment. Complete their payment or wait for them to expire (up to one hour)."
         },
         "sending": "Preparing payment…"
