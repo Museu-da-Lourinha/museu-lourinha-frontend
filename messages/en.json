@@ -139,7 +139,12 @@
       "copyright": "© 2026 Museu da Lourinhã. All rights reserved."
     },
     "home": "Home",
-    "onThisPage": "On this page"
+    "onThisPage": "On this page",
+    "skip": "Skip to content",
+    "menuClose": "Close menu",
+    "submenu": "{section} submenu",
+    "newTab": "(opens in a new tab)",
+    "close": "Close"
   },
   "HomePage": {
     "hero": {

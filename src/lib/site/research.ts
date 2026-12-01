@@ -27,6 +27,7 @@ const L = {
     amount: "Montante:",
     article: "Ver artigo",
     book: "Ver livro",
+    newTab: "(abre num novo separador)",
   },
   en: {
     researchers: "Involved researchers:",
@@ -35,6 +36,7 @@ const L = {
     amount: "Funding Amount:",
     article: "View article",
     book: "View book",
+    newTab: "(opens in a new tab)",
   },
 } as const;
 
@@ -68,7 +70,7 @@ export function projectItem(p: Project, lang: Lang): AccItem {
 }
 
 function pubLi(p: Publication, lang: Lang): string {
-  const link = p.url ? ` <a href="${attr(p.url)}" rel="noopener" target="_blank">${L[lang][p.kind === "book" ? "book" : "article"]}</a>` : "";
+  const link = p.url ? ` <a href="${attr(p.url)}" rel="noopener" target="_blank">${L[lang][p.kind === "book" ? "book" : "article"]}<span class="sr-only"> ${L[lang].newTab}</span></a>` : "";
   const text = esc(p.citation) + link;
   return p.cover ? `<li><img alt="" class="cover" src="${attr(p.cover)}"/><span>${text}</span></li>` : `<li>${text}</li>`;
 }

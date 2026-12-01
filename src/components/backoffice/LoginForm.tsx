@@ -15,7 +15,7 @@ export function LoginForm() {
         Password
         <input autoComplete="current-password" name="password" required type="password" />
       </label>
-      {state.error && <p className="bo-msg bad">{state.error}</p>}
+      {state.error && <p className="bo-msg bad" role="alert">{state.error}</p>}
       <button className="btn btn-az" disabled={pending} type="submit">
         {pending ? "A entrar…" : "Entrar"}
       </button>

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 
 export type ShopCard = {
@@ -25,10 +25,22 @@ export type ShopTab = { key: string; label: string; intro?: string; cards: ShopC
 export function ShopTabs({ tabs }: { tabs: ShopTab[] }) {
   const [active, setActive] = useState(tabs[0]?.key);
   const tab = tabs.find((t) => t.key === active) ?? tabs[0];
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Padrão de separadores: setas esquerda/direita, Home e End mudam de separador.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const i = tabs.findIndex((t) => t.key === tab.key);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const k = tabs[(next + tabs.length) % tabs.length].key;
+    setActive(k);
+    listRef.current?.querySelector<HTMLButtonElement>(`#tabbtn-${k}`)?.focus();
+  };
 
   return (
     <div>
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" ref={listRef} onKeyDown={onKeyDown}>
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -38,13 +50,14 @@ export function ShopTabs({ tabs }: { tabs: ShopTab[] }) {
             id={`tabbtn-${t.key}`}
             onClick={() => setActive(t.key)}
             role="tab"
+            tabIndex={t.key === tab.key ? 0 : -1}
             type="button"
           >
             {t.label}
           </button>
         ))}
       </div>
-      <div aria-labelledby={`tabbtn-${tab.key}`} id={`tab-${tab.key}`} role="tabpanel">
+      <div aria-labelledby={`tabbtn-${tab.key}`} id={`tab-${tab.key}`} role="tabpanel" tabIndex={0}>
         {tab.intro && <p className="shop-intro">{tab.intro}</p>}
         <div className="cards shop-cards">
           {tab.cards.map((c) => (

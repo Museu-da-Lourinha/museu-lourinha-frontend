@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 /**
@@ -34,10 +35,11 @@ type FieldKey = keyof typeof NAMES;
 export function SchoolForm() {
   const t = useTranslations("VisitarPage.school.form");
   const locale = useLocale();
+  const uid = useId();
 
   const field = (k: FieldKey, type: string, extra: Record<string, string> = {}) => (
     <label>
-      {t(`fields.${k}`)} *
+      {t(`fields.${k}`)} <span aria-hidden="true">*</span>
       <input name={NAMES[k]} required type={type} {...extra} />
     </label>
   );
@@ -61,30 +63,36 @@ export function SchoolForm() {
         <input name="subject" type="hidden" value={t("subject")} />
         <input name="redirect" type="hidden" defaultValue="" />
         <div className="sf-body">
-          <div className="sf-group">
-            <span className="sf-label">{t("groups.visit")}</span>
+          <div className="sf-group" role="group" aria-labelledby={`${uid}-visit`}>
+            <span className="sf-label" id={`${uid}-visit`}>
+              {t("groups.visit")}
+            </span>
             <div className="grid2">
               {field("date", "date")}
               {field("arrival", "time")}
               {field("end", "time")}
             </div>
           </div>
-          <div className="sf-group">
-            <span className="sf-label">{t("groups.school")}</span>
+          <div className="sf-group" role="group" aria-labelledby={`${uid}-school`}>
+            <span className="sf-label" id={`${uid}-school`}>
+              {t("groups.school")}
+            </span>
             <div className="grid2">
-              {field("schoolName", "text")}
-              {field("address", "text")}
-              {field("year", "text")}
+              {field("schoolName", "text", { autoComplete: "organization" })}
+              {field("address", "text", { autoComplete: "street-address" })}
+              {field("year", "text", { autoComplete: "off" })}
               {field("students", "number", { min: "1" })}
               {field("companions", "number", { min: "0" })}
-              {field("schoolPhone", "tel")}
-              {field("nif", "text")}
+              {field("schoolPhone", "tel", { autoComplete: "tel" })}
+              {field("nif", "text", { autoComplete: "off" })}
             </div>
           </div>
-          <div className="sf-group">
-            <span className="sf-label">{t("groups.activity")}</span>
+          <div className="sf-group" role="group" aria-labelledby={`${uid}-activity`}>
+            <span className="sf-label" id={`${uid}-activity`}>
+              {t("groups.activity")}
+            </span>
             <label className="full">
-              {t("fields.activity")} *
+              {t("fields.activity")} <span aria-hidden="true">*</span>
               <select name={NAMES.activity} required defaultValue="">
                 <option value="">{t("choose")}</option>
                 {(t.raw("activities") as string[]).map((a) => (
@@ -93,12 +101,14 @@ export function SchoolForm() {
               </select>
             </label>
           </div>
-          <div className="sf-group">
-            <span className="sf-label">{t("groups.contact")}</span>
+          <div className="sf-group" role="group" aria-labelledby={`${uid}-contact`}>
+            <span className="sf-label" id={`${uid}-contact`}>
+              {t("groups.contact")}
+            </span>
             <div className="grid2">
-              {field("teacher", "text")}
-              {field("mobile", "tel")}
-              {field("email", "email")}
+              {field("teacher", "text", { autoComplete: "name" })}
+              {field("mobile", "tel", { autoComplete: "tel" })}
+              {field("email", "email", { autoComplete: "email" })}
             </div>
           </div>
           <div className="decl">

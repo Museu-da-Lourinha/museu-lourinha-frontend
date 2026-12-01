@@ -139,7 +139,12 @@
       "copyright": "© 2026 Museu da Lourinhã. Todos os direitos reservados."
     },
     "home": "Início",
-    "onThisPage": "Nesta página"
+    "onThisPage": "Nesta página",
+    "skip": "Saltar para o conteúdo",
+    "menuClose": "Fechar menu",
+    "submenu": "Submenu {section}",
+    "newTab": "(abre num novo separador)",
+    "close": "Fechar"
   },
   "HomePage": {
     "hero": {

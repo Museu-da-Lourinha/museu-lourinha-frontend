@@ -1,13 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cssFrom } from "@/lib/css";
 import type { TeamCardData } from "./types";
 
 /** Cartão de investigador com bio expansível ("Ler mais" / "Ler menos"). */
 export function TeamCard({ card }: { card: TeamCardData }) {
   const [open, setOpen] = useState(false);
+  const id = useId();
   return (
     <div className={`${card.cls}${open ? " open" : ""}`}>
       <div className="frame">
@@ -15,13 +16,21 @@ export function TeamCard({ card }: { card: TeamCardData }) {
       </div>
       <div className="bd">
         <span className="n">{card.role}</span>
-        <h4>{card.name}</h4>
+        <h4 id={`${id}-n`}>{card.name}</h4>
         <span className="aff" dangerouslySetInnerHTML={{ __html: card.aff }} />
-        <div className="bio" dangerouslySetInnerHTML={{ __html: card.bio }} />
-        <button type="button" className="more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <div className="bio" id={`${id}-b`} dangerouslySetInnerHTML={{ __html: card.bio }} />
+        {/* "Ler mais" + o nome da pessoa, para os leitores de ecrã. */}
+        <button
+          type="button"
+          className="more"
+          aria-expanded={open}
+          aria-controls={`${id}-b`}
+          aria-describedby={`${id}-n`}
+          onClick={() => setOpen((o) => !o)}
+        >
           <span className="t1">{card.more[0]}</span>
           <span className="t2">{card.more[1]}</span>
-          <span className="ar">↓</span>
+          <span className="ar" aria-hidden="true">↓</span>
         </button>
       </div>
     </div>

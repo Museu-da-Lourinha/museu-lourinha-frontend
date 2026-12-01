@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { motionEnabled } from "@/lib/motion";
 
 /**
  * Hero da homepage — FECHADO: réplica do site atual do Museu.
@@ -51,10 +52,14 @@ export function HomeHero() {
     setCur(i);
   }, []);
 
+  // Acessibilidade: sem rotação automática com "reduzir movimento"; em pausa
+  // enquanto o rato ou o foco do teclado estão no hero.
   const loop = useCallback(() => {
     window.clearInterval(loopTimer.current);
+    if (!motionEnabled()) return;
     loopTimer.current = window.setInterval(() => go((curRef.current + 1) % SLIDES.length), INTERVAL);
   }, [go]);
+  const pause = () => window.clearInterval(loopTimer.current);
 
   useEffect(() => {
     // Pré-descodifica as imagens para a transição não "piscar".
@@ -69,11 +74,22 @@ export function HomeHero() {
   }, [loop]);
 
   return (
-    <section ref={rootRef} aria-label={t("aria")} aria-roledescription="carousel" className="hero">
+    <section
+      ref={rootRef}
+      aria-label={t("aria")}
+      aria-roledescription="carousel"
+      className="hero"
+      onMouseEnter={pause}
+      onMouseLeave={loop}
+      onFocus={pause}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) loop();
+      }}
+    >
       {SLIDES.map((s, k) => {
         const cls = ["slide", `s${k + 1}`, k === cur ? "on" : "", k === prev && k !== cur ? "prev" : ""].filter(Boolean).join(" ");
         return (
-          <div key={s.key} className={cls}>
+          <div key={s.key} className={cls} aria-hidden={k !== cur}>
             <img alt={t(`alts.${s.key}`)} src={s.bg} loading="eager" fetchPriority={k === 0 ? "high" : undefined} />
             {s.front && (
               <div className="front">
@@ -106,17 +122,14 @@ export function HomeHero() {
               <button
                 key={k}
                 type="button"
-                aria-label={t("goTo", { n: k + 1 })}
+                aria-label={t(`slides.${SLIDES[k].key}`)}
                 aria-current={on}
                 className={`sw${on ? " on" : ""}`}
                 data-i={k}
                 data-bg={sw.bg}
                 data-ic={sw.ic}
                 style={{ background: lit ? sw.bg : "transparent" }}
-                onClick={() => {
-                  go(k);
-                  loop();
-                }}
+                onClick={() => go(k)}
                 onMouseEnter={() => setHover(k)}
                 onMouseLeave={() => setHover(null)}
               >

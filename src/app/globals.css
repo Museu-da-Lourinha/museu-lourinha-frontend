@@ -291,7 +291,7 @@
   .bo-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--noite); }
   .bo-login-box { width: 100%; max-width: 400px; background: #fff; }
   .bo-login-head { background: var(--azulao); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
-  .bo-login-head span { font-family: var(--display); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--lima); }
+  .bo-login-head span, .bo-login-head h1 { font-family: var(--display); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--lima); }
   .bo-login .bo-form { padding: 26px 28px 30px; }
 
   .bo-checkin { max-width: 760px; }
@@ -421,4 +421,31 @@
     .srp { padding-top: 44px; }
     .srp-list h2 { font-size: 19px; }
   }
+}
+
+/* Acessibilidade (não muda o aspeto): ligação "Saltar para o conteúdo", visível só com foco. */
+@layer components {
+  .skip { position: fixed; top: 12px; left: 12px; z-index: 200; padding: 12px 18px; background: #fff; color: var(--azulao); font-weight: 700; transform: translateY(-200%); }
+  .skip:focus { transform: none; outline: 3px solid var(--lima); }
+  #main:focus { outline: none; }
+  /* Submenus: com o teclado, só abrem pela seta (o hover continua igual); assim o Tab não percorre todos os submenus. */
+  .nav-item:focus-within:not(.open):not(:hover) .dd { opacity: 0; visibility: hidden; transform: translateY(-4px); }
+}
+
+@layer components {
+  /* Botão de fechar da lightbox: só aparece com o foco do teclado (o clique em qualquer sítio continua a fechar). */
+  .lb-x { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; display: grid; place-items: center; color: #fff; opacity: 0; }
+  .lb-x:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+@layer components {
+  /* Secções que recebem o foco ao seguir uma âncora: sem contorno. */
+  [tabindex="-1"]:focus { outline: none; }
+}
+
+@layer components {
+  /* Títulos longos dos acordeões não alargam a página em ecrãs de 320px. */
+  .acc > button { overflow-wrap: anywhere; }
+  /* Foco do teclado visível nos campos dos formulários (o rato não muda nada). */
+  .school-form input:focus-visible, .school-form select:focus-visible, .bk input:focus-visible { outline: 2px solid var(--azulao); outline-offset: 1px; }
 }

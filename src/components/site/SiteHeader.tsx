@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { NAV } from "@/data/navigation";
@@ -8,7 +8,7 @@ import { MobileSearch, SearchBar } from "@/components/SearchBar";
 import type { SearchLocale } from "@/types/search";
 
 const Chevron = () => (
-  <svg viewBox="0 0 10 10">
+  <svg aria-hidden="true" viewBox="0 0 10 10">
     <path d="M3.5 2l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.4" />
   </svg>
 );
@@ -65,15 +65,46 @@ export function SiteHeader() {
 
   // Submenus abertos por clique fecham com qualquer clique fora.
   useEffect(() => {
-    const close = () => setOpenItem(null);
+    // (O React escuta no próprio document: o stopPropagation da seta não chega para isto.)
+    const close = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.(".chev")) return;
+      setOpenItem(null);
+    };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
 
-  // Menu móvel: o CSS depende de body.menu-open.
+  // Menu móvel: o CSS depende de body.menu-open. Aberto, o resto da página fica
+  // inerte (o teclado e os leitores de ecrã ficam no menu) e o Escape fecha-o.
+  const burgerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
+    const rest = document.querySelectorAll<HTMLElement>("#main, footer, .nav-right");
+    rest.forEach((el) => (el.inert = menuOpen));
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      burgerRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      rest.forEach((el) => (el.inert = false));
+    };
   }, [menuOpen]);
+
+  // Submenu aberto por teclado: o Escape fecha-o e devolve o foco à seta.
+  useEffect(() => {
+    if (!openItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      document.querySelector<HTMLButtonElement>(`#chev-${openItem}`)?.focus();
+      setOpenItem(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openItem]);
 
   // Fecha menus ao mudar de página.
   const [lastPath, setLastPath] = useState(pathname);
@@ -87,6 +118,9 @@ export function SiteHeader() {
 
   return (
     <>
+      <a className="skip" href="#main">
+        {t("skip")}
+      </a>
       <nav aria-label={t("navAria")} className={`nav${scrolled ? " scrolled" : ""}`} id="nav">
         <div className="nav-in">
           <Link aria-label={t("logoAria")} className="nav-logo" href="/">
@@ -102,26 +136,21 @@ export function SiteHeader() {
               {NAV.map((group) => (
                 <div key={group.key} className={`nav-item${openItem === group.key ? " open" : ""}`}>
                   <Link href={group.href}>{t(`nav.${group.key}.label`)}</Link>
-                  <span
+                  <button
+                    type="button"
                     className="chev"
-                    role="button"
-                    tabIndex={0}
+                    id={`chev-${group.key}`}
                     aria-expanded={openItem === group.key}
+                    aria-controls={`dd-${group.key}`}
+                    aria-label={t("submenu", { section: t(`nav.${group.key}.label`) })}
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleItem(group.key);
                     }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleItem(group.key);
-                      }
-                    }}
                   >
                     <Chevron />
-                  </span>
-                  <div className="dd">
+                  </button>
+                  <div className="dd" id={`dd-${group.key}`}>
                     {group.children.map((c) => (
                       <Link key={c.key} href={c.href}>
                         {t(`nav.${group.key}.${c.key}`)}
@@ -133,9 +162,11 @@ export function SiteHeader() {
             </div>
           </div>
           <button
+            ref={burgerRef}
             type="button"
             aria-expanded={menuOpen}
-            aria-label={t("menuAria")}
+            aria-controls="mmenu"
+            aria-label={menuOpen ? t("menuClose") : t("menuAria")}
             className="burger"
             id="burger"
             onClick={() => setMenuOpen((o) => !o)}
@@ -147,7 +178,7 @@ export function SiteHeader() {
         </div>
       </nav>
 
-      <div className="mmenu" id="mmenu">
+      <div className="mmenu" id="mmenu" inert={!menuOpen}>
         <MobileSearch locale={locale as SearchLocale} onDone={() => setMenuOpen(false)} />
         {NAV.map((group) => (
           <details key={group.key}>

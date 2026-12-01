@@ -104,18 +104,30 @@ export function BookingPanel({ product }: { product: Product }) {
     }
   };
 
+  const bad = {
+    name: !buyer.name.trim(),
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email.trim()),
+    nif: !!buyer.nif.trim() && !NIF_RE.test(buyer.nif.replace(/\s/g, "")),
+    terms: !buyer.terms,
+  };
   const buyerErrors: string[] = [];
-  if (!buyer.name.trim()) buyerErrors.push(t("errors.name"));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email.trim())) buyerErrors.push(t("errors.email"));
-  if (buyer.nif.trim() && !NIF_RE.test(buyer.nif.replace(/\s/g, ""))) buyerErrors.push(t("errors.nif"));
-  if (!buyer.terms) buyerErrors.push(t("errors.terms"));
+  if (bad.name) buyerErrors.push(t("errors.name"));
+  if (bad.email) buyerErrors.push(t("errors.email"));
+  if (bad.nif) buyerErrors.push(t("errors.nif"));
+  if (bad.terms) buyerErrors.push(t("errors.terms"));
+  // Acessibilidade: campos com erro marcados e ligados à lista de erros.
+  const invalid = (k: keyof typeof bad) =>
+    submitted && bad[k] ? { "aria-invalid": true as const, "aria-describedby": "bk-errors" } : {};
   const orderErrors = date ? q.errors.map(errMsg) : [t("errors.date")];
   const allErrors = [...orderErrors, ...buyerErrors, ...serverErrors];
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (orderErrors.length || buyerErrors.length || sending) return;
+    if (orderErrors.length || buyerErrors.length || sending) {
+      requestAnimationFrame(() => document.getElementById("bk-errors")?.focus());
+      return;
+    }
     setSending(true);
     setServerErrors([]);
     try {
@@ -252,6 +264,7 @@ export function BookingPanel({ product }: { product: Product }) {
               {t("name")} *
               <input
                 autoComplete="name"
+                {...invalid("name")}
                 onChange={(e) => setBuyer({ ...buyer, name: e.target.value })}
                 required
                 type="text"
@@ -262,6 +275,7 @@ export function BookingPanel({ product }: { product: Product }) {
               {t("email")} *
               <input
                 autoComplete="email"
+                {...invalid("email")}
                 onChange={(e) => setBuyer({ ...buyer, email: e.target.value })}
                 required
                 type="email"
@@ -273,6 +287,7 @@ export function BookingPanel({ product }: { product: Product }) {
               <input
                 inputMode="numeric"
                 maxLength={11}
+                {...invalid("nif")}
                 onChange={(e) => setBuyer({ ...buyer, nif: e.target.value })}
                 type="text"
                 value={buyer.nif}
@@ -281,7 +296,7 @@ export function BookingPanel({ product }: { product: Product }) {
             </label>
           </div>
           <label className="bk-check">
-            <input checked={buyer.terms} onChange={(e) => setBuyer({ ...buyer, terms: e.target.checked })} type="checkbox" />
+            <input checked={buyer.terms} {...invalid("terms")} onChange={(e) => setBuyer({ ...buyer, terms: e.target.checked })} type="checkbox" />
             <span>{t("terms")}</span>
           </label>
         </fieldset>
@@ -316,7 +331,7 @@ export function BookingPanel({ product }: { product: Product }) {
         </div>
 
         {submitted && allErrors.length > 0 && (
-          <ul className="bk-errors" role="alert">
+          <ul className="bk-errors" id="bk-errors" role="alert" tabIndex={-1}>
             {allErrors.map((m) => (
               <li key={m}>{m}</li>
             ))}
@@ -324,7 +339,7 @@ export function BookingPanel({ product }: { product: Product }) {
         )}
 
         <button aria-busy={sending} className="btn btn-az bk-submit" disabled={sending} type="submit">
-          {sending ? t("sending") : t("submit")} <span aria-hidden>→</span>
+          {sending ? t("sending") : t("submit")} <span aria-hidden="true">→</span>
         </button>
       </div>
     </form>

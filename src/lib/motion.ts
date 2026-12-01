@@ -33,5 +33,8 @@ export function scrollToHash(hash: string, immediate = false) {
   if (!el) return;
   const l = getLenis();
   if (l) l.scrollTo(el, { offset: anchorOffset(), immediate });
-  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + anchorOffset(), behavior: immediate ? "auto" : "smooth" });
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + anchorOffset(), behavior: immediate || !motionEnabled() ? "auto" : "smooth" });
+  // Acessibilidade: o foco acompanha o scroll (o Tab seguinte continua na secção).
+  if (!el.matches("a[href], button, input, select, textarea, [tabindex]")) el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
 }

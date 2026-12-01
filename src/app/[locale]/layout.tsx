@@ -58,7 +58,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <NextIntlClientProvider messages={messages}>
       <JsonLd data={siteJsonLd(locale)} />
       <SiteHeader />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter />
       <Lightbox />
       <SiteMotion />

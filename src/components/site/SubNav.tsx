@@ -44,7 +44,7 @@ export function SubNav({ label, items }: Props) {
       <div className="in" ref={barRef}>
         <span className="k">{label}</span>
         {items.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} className={active === id ? "on" : undefined}>
+          <a key={id} href={`#${id}`} className={active === id ? "on" : undefined} aria-current={active === id ? "location" : undefined}>
             {label}
           </a>
         ))}

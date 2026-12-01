@@ -3,7 +3,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const MOBILE = "(max-width: 900px)";
+const subscribe = (cb: () => void) => {
+  const m = window.matchMedia(MOBILE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 import type { NavGroup } from "@/lib/backoffice/nav";
 
 type Props = {
@@ -16,6 +23,8 @@ type Props = {
 export function Sidebar({ groups, user, signOut }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // No telemóvel, o menu fechado fica inerte (fora do ecrã, não deve receber o Tab).
+  const mobile = useSyncExternalStore(subscribe, () => window.matchMedia(MOBILE).matches, () => false);
   // O item ativo é o de href mais comprido que corresponde ao caminho atual.
   const all = groups.flatMap((g) => g.items.map((i) => i.href));
   const active = all.filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
@@ -30,7 +39,7 @@ export function Sidebar({ groups, user, signOut }: Props) {
           {open ? "Fechar" : "Menu"}
         </button>
       </div>
-      <aside className={`bo-side${open ? " open" : ""}`} id="bo-side">
+      <aside className={`bo-side${open ? " open" : ""}`} id="bo-side" inert={mobile && !open}>
         <Link className="bo-brand" href="/backoffice" onClick={() => setOpen(false)}>
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={120} />
           <span>Backoffice</span>

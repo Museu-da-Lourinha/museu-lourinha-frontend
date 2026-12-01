@@ -50,7 +50,9 @@ export function Calendar({ locale, month, onMonth, selected, onSelect, isAvailab
         >
           ←
         </button>
-        <span className="bk-cal-title">{title}</span>
+        <span className="bk-cal-title" aria-live="polite">
+          {title}
+        </span>
         <button
           aria-label={labels.next}
           className="bk-cal-nav"
@@ -61,9 +63,10 @@ export function Calendar({ locale, month, onMonth, selected, onSelect, isAvailab
           →
         </button>
       </div>
-      <div className="bk-cal-grid" role="grid">
+      {/* Sem role="grid": são botões numa grelha visual; cada um diz a data completa. */}
+      <div className="bk-cal-grid">
         {weekdays.map((w) => (
-          <span key={w} className="bk-cal-wd">
+          <span key={w} className="bk-cal-wd" aria-hidden="true">
             {w.replace(".", "").slice(0, 3)}
           </span>
         ))}
