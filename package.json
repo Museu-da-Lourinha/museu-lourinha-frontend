@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "backoffice:admin": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/backoffice-admin.ts",
     "catalog:seed": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/catalog-seed.ts",
-    "team:seed": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/team-seed.ts"
+    "team:seed": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/team-seed.ts",
+    "research:seed": "tsx --env-file=.env.local --tsconfig tsconfig.json scripts/research-seed.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

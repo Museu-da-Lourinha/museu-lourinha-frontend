@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import type { teamMembers } from "@/lib/db/schema";
 import { saveTeamMember } from "@/lib/backoffice/team-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
+import { Pair } from "./Pair";
 
 type M = typeof teamMembers.$inferSelect;
 
@@ -14,23 +15,6 @@ const POSITIONS: [string, string][] = [
   ["center 25%", "Ligeiramente acima"],
   ["bottom", "Base"],
 ];
-
-function Pair({ name, label, hint, m, rows }: { name: string; label: string; hint?: string; m?: M; rows?: number }) {
-  const v = (l: "Pt" | "En") => ((m as Record<string, unknown> | undefined)?.[`${name}${l}`] as string | null) ?? "";
-  return (
-    <div className="bo-pair">
-      <span className="bo-pair-label">
-        {label} {hint && <small>{hint}</small>}
-      </span>
-      {(["Pt", "En"] as const).map((l) => (
-        <label key={l}>
-          {l.toUpperCase()}
-          {rows ? <textarea defaultValue={v(l)} name={`${name}${l}`} rows={rows} /> : <input defaultValue={v(l)} name={`${name}${l}`} />}
-        </label>
-      ))}
-    </div>
-  );
-}
 
 export function TeamMemberForm({ member: m }: { member?: M }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveTeamMember.bind(null, m?.id ?? null), {});
@@ -72,10 +56,10 @@ export function TeamMemberForm({ member: m }: { member?: M }) {
           </label>
         </div>
       </div>
-      <Pair label="Nome" m={m} name="name" />
-      <Pair label="Função" hint="(ex.: INVESTIGADOR COLABORADOR)" m={m} name="role" />
-      <Pair hint="uma linha por linha (país · cargo, instituição…)" label="Afiliação" m={m} name="aff" rows={3} />
-      <Pair hint="parágrafos separados por uma linha em branco · emails e https://… viram ligações" label="Biografia" m={m} name="bio" rows={9} />
+      <Pair label="Nome" values={m} name="name" />
+      <Pair label="Função" hint="(ex.: INVESTIGADOR COLABORADOR)" values={m} name="role" />
+      <Pair hint="uma linha por linha (país · cargo, instituição…)" label="Afiliação" values={m} name="aff" rows={3} />
+      <Pair hint="parágrafos separados por uma linha em branco · emails e https://… viram ligações" label="Biografia" values={m} name="bio" rows={9} />
       {state.error && <p className="bo-msg bad">{state.error}</p>}
       {state.ok && <p className="bo-msg ok">{state.ok}</p>}
       <div>

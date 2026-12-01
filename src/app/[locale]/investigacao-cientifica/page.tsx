@@ -7,18 +7,19 @@ import { SubNav } from "@/components/site/SubNav";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { BlockView } from "@/components/investigacao/Blocks";
-import type { InvestigacaoContent } from "@/components/investigacao/types";
+import type { AccItem, InvestigacaoContent } from "@/components/investigacao/types";
 import pt from "@/content/investigacao/pt.json";
 import en from "@/content/investigacao/en.json";
 import { teamCards } from "@/lib/site/team";
+import { researchContent } from "@/lib/site/research";
 
 /**
  * Investigação Científica. O conteúdo (equipa, projetos, publicações, coleções)
  * é extenso, por isso vive em src/content/investigacao/{pt,en}.json em vez de
  * messages/ — extraído 1:1 do protótipo.
  *
- * A Equipa de Investigação vem da base de dados (backoffice → Site → Equipa de
- * investigação). Se a base de dados falhar, mostra a equipa do ficheiro.
+ * A Equipa de Investigação, os Projetos e a Produção Científica vêm da base de dados
+ * (backoffice → Site). Se a base de dados falhar, mostra o conteúdo do ficheiro.
  */
 
 /** Atualizada ao gravar no backoffice (revalidatePath); de 5 em 5 min por segurança. */
@@ -37,19 +38,41 @@ export async function generateMetadata({ params }: Props) {
   return { title: CONTENT[locale]?.hero.title };
 }
 
-/** Substitui os cartões da equipa pelos da base de dados. */
-async function withDynamicTeam(c: InvestigacaoContent, locale: string): Promise<InvestigacaoContent> {
-  let cards;
-  try {
-    cards = await teamCards(locale);
-  } catch (e) {
-    console.error("[investigacao] equipa da base de dados indisponível; a usar o ficheiro", e);
-    return c;
-  }
+/** Substitui um bloco de acordeões (o n-ésimo da secção) pelos itens da base de dados. */
+function replaceAccs(c: InvestigacaoContent, sectionId: string, lists: AccItem[][], keys?: [string, string][]): InvestigacaoContent {
   return {
     ...c,
-    sections: c.sections.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.t === "team" ? { ...b, cards } : b)) })),
+    sections: c.sections.map((s) => {
+      if (s.id !== sectionId) return s;
+      let n = 0;
+      const blocks = s.blocks.map((b) => {
+        if (b.t === "accs") return { ...b, items: lists[n++] ?? b.items };
+        if (b.t === "keys" && keys) return { ...b, items: b.items.map((it, i) => [keys[i]?.[0] ?? it[0], it[1]] as [string, string]) };
+        return b;
+      });
+      // Um grupo que fique vazio (ex.: nenhum projeto a decorrer) sai com o título.
+      const out = blocks.filter((b, i) => !(b.t === "accs" && !b.items.length) && !(b.t === "h3" && blocks[i + 1]?.t === "accs" && !(blocks[i + 1] as { items: unknown[] }).items.length));
+      return { ...s, blocks: out };
+    }),
   };
+}
+
+/** Equipa, projetos e produção científica vêm da base de dados; se falhar, ficam os do ficheiro. */
+async function withDynamicContent(c: InvestigacaoContent, locale: string): Promise<InvestigacaoContent> {
+  try {
+    const cards = await teamCards(locale);
+    c = { ...c, sections: c.sections.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.t === "team" ? { ...b, cards } : b)) })) };
+  } catch (e) {
+    console.error("[investigacao] equipa da base de dados indisponível; a usar o ficheiro", e);
+  }
+  try {
+    const r = await researchContent(locale);
+    c = replaceAccs(c, "projectos-de-investigacao", [r.ongoing, r.past]);
+    c = replaceAccs(c, "artigos-cientificos", [r.articles, r.books], [[String(r.counts.articles), ""], [String(r.counts.books), ""], [r.counts.range, ""]]);
+  } catch (e) {
+    console.error("[investigacao] projetos/publicações da base de dados indisponíveis; a usar o ficheiro", e);
+  }
+  return c;
 }
 
 /** O NextPage recebe hrefs sem prefixo de idioma (o Link acrescenta-o). */
@@ -59,7 +82,7 @@ export default async function InvestigacaoPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const c = await withDynamicTeam(CONTENT[locale], locale);
+  const c = await withDynamicContent(CONTENT[locale], locale);
 
   return (
     <>

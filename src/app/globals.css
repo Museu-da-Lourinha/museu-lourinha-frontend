@@ -329,6 +329,19 @@
   .bo-people { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
   .bo-people li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--paper); }
   .bo-people li.off { opacity: .55; }
+  .bo-list { list-style: none; display: grid; gap: 8px; }
+  .bo-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--paper); }
+  .bo-list li:has(.bo-cover) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .bo-list li.off { opacity: .55; }
+  .bo-list li > div > a { font-weight: 600; }
+  .bo-list small { display: block; color: var(--muted); font-size: 13px; }
+  .bo-list .bo-cite { font-weight: 400 !important; font-size: 14px; line-height: 1.45; color: var(--ink); }
+  .bo-cover { width: 44px; height: 60px; object-fit: cover; }
+  .bo-cover-box { aspect-ratio: 3 / 4; }
+  .bo-cover-box img { object-fit: contain !important; }
+  .bo-search { display: flex; gap: 8px; align-items: center; flex: 1 1 260px; }
+  .bo-search input { flex: 1; min-width: 0; }
+  .bo-btn-sm.on { background: var(--azulao); color: #fff; }
   .bo-people img { width: 56px; height: 56px; object-fit: cover; }
   .bo-people a { font-weight: 700; color: var(--azulao); }
   .bo-people small { display: block; color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }

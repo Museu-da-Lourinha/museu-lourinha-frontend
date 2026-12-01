@@ -257,6 +257,56 @@ export const teamMembers = pgTable("team_members", {
     .$onUpdate(() => new Date()),
 });
 
+/** Projetos de investigação (página Investigação Científica). */
+export const researchProjects = pgTable("research_projects", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  active: boolean("active").notNull().default(true),
+  /** "ongoing" (a decorrer) ou "past" (passados). */
+  status: text("status").notNull().default("ongoing"),
+  sort: integer("sort").notNull().default(0),
+  titlePt: text("title_pt").notNull(),
+  titleEn: text("title_en"),
+  /** Linha do financiamento, ex. "Sem financiamento" ou "Financiado por …". */
+  fundingPt: text("funding_pt"),
+  fundingEn: text("funding_en"),
+  descPt: text("desc_pt"),
+  descEn: text("desc_en"),
+  researchersPt: text("researchers_pt"),
+  researchersEn: text("researchers_en"),
+  institutionsPt: text("institutions_pt"),
+  institutionsEn: text("institutions_en"),
+  periodPt: text("period_pt"),
+  periodEn: text("period_en"),
+  amountPt: text("amount_pt"),
+  amountEn: text("amount_en"),
+  footnotePt: text("footnote_pt"),
+  footnoteEn: text("footnote_en"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+/** Produção científica: artigos/datasets e livros/capítulos. A referência é igual em PT e EN. */
+export const publications = pgTable("publications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  active: boolean("active").notNull().default(true),
+  /** "article" (artigos e datasets) ou "book" (livros e capítulos). */
+  kind: text("kind").notNull().default("article"),
+  year: integer("year").notNull(),
+  sort: integer("sort").notNull().default(0),
+  citation: text("citation").notNull(),
+  url: text("url"),
+  /** Capa (só livros). */
+  cover: text("cover"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
 export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;
