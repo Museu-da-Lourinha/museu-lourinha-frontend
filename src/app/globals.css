@@ -506,3 +506,9 @@
   .bo-sort-msg { min-height: 1.2em; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .bo-sort-msg:empty { display: none; }
 }
+
+@layer components {
+  /* Lista dentro de um bloco de exposição: marcadores recolhidos e espaço antes do parágrafo seguinte. */
+  .expo-block .tx .expo-list { list-style: disc; padding-left: 1.4em; margin: 0 0 24px; max-width: 52ch; }
+  .expo-block .tx .expo-list li { padding-left: .2em; margin-bottom: 4px; }
+}

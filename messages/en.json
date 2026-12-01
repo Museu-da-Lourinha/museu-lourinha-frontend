@@ -731,9 +731,16 @@
         "tag": "Palaeontology",
         "title": "The Lost World of Lourinhã",
         "alt": "Guided tour of the Palaeontology exhibition at Museu da Lourinhã",
-        "lead": "This collection consists of Upper Jurassic fossils of major scientific relevance worldwide. They are held across the three museum sites of Museu da Lourinhã: the Geoparque Oeste Interpretation Centre, the museum's main building in the town centre, and Dino Parque Lourinhã, in the park's entrance building. Visitors can also watch the ongoing work in the Fossil Preparation and Conservation laboratory.",
+        "lead": "This collection consists of Upper Jurassic fossils of major scientific relevance worldwide. They are held across the three museum sites of Museu da Lourinhã:",
+        "list": [
+          "in the museum's main building, in the town centre;",
+          "at the Geoparque Oeste Interpretation Centre;",
+          "at Dino Parque Lourinhã, in the park's entrance building."
+        ],
         "text": [
-          "At Museu da Lourinhã, history is not only kept: it breathes, walks and roars through fossils that tell of millions of years. This is where dinosaurs come to life, revealing to the world that Lourinhã was, in a remote past, home to giants. Being a guardian of this heritage is more than preserving bones; it means honouring the Earth that came before us, inspiring the future and keeping alive the memory of a past that makes us unique on this planet."
+          "Through unique fossils, we travel back 150 million years, to a time when Lourinhã was inhabited by dinosaurs and other forms of life, in an exceptionally well-preserved Jurassic ecosystem.",
+          "Skeletons of species found nowhere else in the world, dinosaur eggs with embryos and footprints with skin impressions reveal fascinating details about life in the Jurassic.",
+          "Discover this lost world, learn about the latest finds and follow the work of the scientists who have made Lourinhã an international reference in Palaeontology. Come and visit us!"
         ]
       },
       "arq": {

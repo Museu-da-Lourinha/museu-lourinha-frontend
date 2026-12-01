@@ -56,7 +56,7 @@ export default async function ExposicoesPage({ params }: Props) {
               <div className="reveal">
                 <p className="lead">{t(`blocks.${b.key}.lead`)}</p>
                 {t.has(`blocks.${b.key}.list`) && (
-                  <ul>
+                  <ul className="expo-list">
                     {(t.raw(`blocks.${b.key}.list`) as string[]).map((li) => (
                       <li key={li}>{li}</li>
                     ))}
