@@ -101,21 +101,21 @@ export async function markInvoiced(orderId: string, form: FormData) {
   if (!ref) return;
   await getDb().update(orders).set({ invoiceRef: ref, invoicedAt: new Date() }).where(eq(orders.id, orderId));
   await audit(staff, "invoice", orderId, { ref });
-  revalidatePath(`/backoffice/encomendas/${orderId}`);
+  revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 
 export async function resendTicketEmail(orderId: string) {
   const staff = await requireStaff();
   const ok = await sendTicketsEmail(orderId, { force: true });
   await audit(staff, "email-resend", orderId, { ok });
-  revalidatePath(`/backoffice/encomendas/${orderId}`);
+  revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 
 export async function resolveAttention(orderId: string) {
   const staff = await requireAdmin();
   await getDb().update(orders).set({ needsAttention: false }).where(eq(orders.id, orderId));
   await audit(staff, "attention-resolved", orderId);
-  revalidatePath(`/backoffice/encomendas/${orderId}`);
+  revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 
 /**
@@ -133,7 +133,7 @@ export async function refundOrder(orderId: string, form: FormData) {
     await t.update(tickets).set({ status: "void" }).where(and(eq(tickets.orderId, orderId), eq(tickets.status, "valid")));
   });
   await audit(staff, "refund", orderId, { reason });
-  revalidatePath(`/backoffice/encomendas/${orderId}`);
+  revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 
 /* ---------- Utilizadores (administração) ---------- */

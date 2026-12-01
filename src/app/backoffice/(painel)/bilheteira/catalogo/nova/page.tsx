@@ -9,7 +9,7 @@ export default async function NovaVisitaPage() {
   return (
     <>
       <p className="bo-muted">
-        <Link href="/backoffice/catalogo">← Catálogo</Link>
+        <Link href="/backoffice/bilheteira/catalogo">← Catálogo</Link>
       </p>
       <h1 className="bo-h1">Nova visita</h1>
       <p className="bo-sub">Depois de criar, acrescente os bilhetes e preços.</p>

@@ -28,7 +28,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <p className="bo-muted">
-        <Link href="/backoffice/encomendas">← Encomendas</Link>
+        <Link href="/backoffice/bilheteira/encomendas">← Encomendas</Link>
       </p>
       <h1 className="bo-h1">
         Encomenda #{o.number} <span className={`bo-badge ${st.tone}`}>{st.label}</span>

@@ -103,8 +103,8 @@ export async function saveProduct(slug: string | null, _: FormState, f: FormData
     target = s;
   }
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: slug ? "product-update" : "product-create", details: { slug: target } });
-  revalidatePath("/backoffice/catalogo");
-  if (!slug) redirect(`/backoffice/catalogo/${target}`);
+  revalidatePath("/backoffice/bilheteira/catalogo");
+  if (!slug) redirect(`/backoffice/bilheteira/catalogo/${target}`);
   return { ok: "Guardado. As alterações já estão no site." };
 }
 
@@ -135,7 +135,7 @@ export async function saveTicket(productSlug: string, id: string | null, _: Form
   if (id) await db.update(ticketTypes).set(values).where(and(eq(ticketTypes.id, id), eq(ticketTypes.productSlug, productSlug)));
   else await db.insert(ticketTypes).values({ id: `t${randomBytes(5).toString("hex")}`, productSlug, ...values });
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: id ? "ticket-update" : "ticket-create", details: { productSlug, id, ...values } });
-  revalidatePath(`/backoffice/catalogo/${productSlug}`);
+  revalidatePath(`/backoffice/bilheteira/catalogo/${productSlug}`);
   return { ok: id ? "Bilhete guardado." : "Bilhete criado." };
 }
 
@@ -147,7 +147,7 @@ export async function deleteTicket(productSlug: string, id: string) {
   if (n > 0) await db.update(ticketTypes).set({ active: false }).where(eq(ticketTypes.id, id));
   else await db.delete(ticketTypes).where(eq(ticketTypes.id, id));
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: n > 0 ? "ticket-deactivate" : "ticket-delete", details: { productSlug, id } });
-  revalidatePath(`/backoffice/catalogo/${productSlug}`);
+  revalidatePath(`/backoffice/bilheteira/catalogo/${productSlug}`);
 }
 
 export async function addClosure(_: FormState, f: FormData): Promise<FormState> {
@@ -166,7 +166,7 @@ export async function addClosure(_: FormState, f: FormData): Promise<FormState> 
   }
   await getDb().insert(closures).values(rows);
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "closure-add", details: { from, to, productSlug, sessionStart, reason } });
-  revalidatePath("/backoffice/fechos");
+  revalidatePath("/backoffice/bilheteira/fechos");
   return { ok: rows.length === 1 ? "Data fechada." : `${rows.length} dias fechados.` };
 }
 
@@ -174,5 +174,5 @@ export async function deleteClosure(id: string) {
   const staff = await requireAdmin();
   await getDb().delete(closures).where(eq(closures.id, id));
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "closure-delete", details: { id } });
-  revalidatePath("/backoffice/fechos");
+  revalidatePath("/backoffice/bilheteira/fechos");
 }

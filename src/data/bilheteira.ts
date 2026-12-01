@@ -12,7 +12,7 @@
  * - `seats` = pessoas que um bilhete ocupa (bilhetes família/grupo contam mais).
  * - Este ficheiro é só o ponto de partida: os dados vivem na base de dados
  *   (tabelas products, ticket_types, closures), carregados com `npm run catalog:seed`
- *   e editados no backoffice (/backoffice/catalogo). Os tipos abaixo são os usados
+ *   e editados no backoffice (/backoffice/bilheteira/catalogo). Os tipos abaixo são os usados
  *   em todo o código.
  */
 

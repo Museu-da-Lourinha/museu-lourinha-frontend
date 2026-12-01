@@ -20,7 +20,7 @@ export default async function CatalogoPage() {
         foram pagas.
       </p>
       <p style={{ marginBottom: 16 }}>
-        <Link className="btn btn-az" href="/backoffice/catalogo/nova">
+        <Link className="btn btn-az" href="/backoffice/bilheteira/catalogo/nova">
           Nova visita
         </Link>
       </p>
@@ -45,7 +45,7 @@ export default async function CatalogoPage() {
                 .map((p) => (
                   <tr key={p.slug}>
                     <td>
-                      <Link href={`/backoffice/catalogo/${p.slug}`}>{p.name.pt}</Link>
+                      <Link href={`/backoffice/bilheteira/catalogo/${p.slug}`}>{p.name.pt}</Link>
                       {p.duration && <div className="bo-muted">{formatDuration(p.duration, "pt")}</div>}
                     </td>
                     <td>

@@ -88,6 +88,7 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Museu: rever os textos do email (PT) e as traduções EN.
 
 ### Fase 4 · Backoffice (`/backoffice`, na app Next.js) — primeira versão feita (01/12/2026)
+O backoffice é do Museu todo, não só da bilheteira: menu lateral por temas (`src/lib/backoffice/nav.ts`), com a bilheteira em `/backoffice/bilheteira/…`. Próximos temas previstos: Loja online, conteúdos do site.
 - [x] Login (Better Auth, email + password, sem registo público). Papéis: **Administração** (tudo) e **Receção** (check-in, encomendas, fatura, reenvio de email). Primeira conta: `npm run backoffice:admin -- <email> <nome> <password>`.
 - [x] Painel: receita, encomendas, visitantes e valor médio (7/30/90/365 dias), receita por dia, por visita e por método de pagamento, sessões de hoje, alertas (pago sem lugar, email por enviar).
 - [x] Sessões: vendidos, a aguardar pagamento, livres e entradas, por sessão.

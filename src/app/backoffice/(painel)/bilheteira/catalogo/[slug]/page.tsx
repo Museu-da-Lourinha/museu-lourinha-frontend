@@ -16,7 +16,7 @@ export default async function EditarVisitaPage({ params }: { params: Promise<{ s
   return (
     <>
       <p className="bo-muted">
-        <Link href="/backoffice/catalogo">← Catálogo</Link>
+        <Link href="/backoffice/bilheteira/catalogo">← Catálogo</Link>
       </p>
       <h1 className="bo-h1">{p.name.pt}</h1>
       <p className="bo-sub">

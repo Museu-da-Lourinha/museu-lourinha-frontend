@@ -142,7 +142,7 @@ export function CheckInPanel() {
               <dt>Comprador</dt>
               <dd>
                 {result.buyerName} ·{" "}
-                <Link href={`/backoffice/encomendas/${result.orderId}`}>encomenda #{result.orderNumber}</Link>
+                <Link href={`/backoffice/bilheteira/encomendas/${result.orderId}`}>encomenda #{result.orderNumber}</Link>
               </dd>
               {result.orderTickets && (
                 <>

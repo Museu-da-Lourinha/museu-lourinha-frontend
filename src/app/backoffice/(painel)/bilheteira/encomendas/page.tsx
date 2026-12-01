@@ -47,7 +47,7 @@ export default async function EncomendasPage({ searchParams }: Props) {
         <button className="btn btn-az" type="submit">
           Filtrar
         </button>
-        <a className="bo-btn-sm" href={`/api/backoffice/encomendas.csv?de=${addDays(today, -30)}&ate=${addDays(today, 60)}`}>
+        <a className="bo-btn-sm" href={`/api/backoffice/bilheteira/encomendas.csv?de=${addDays(today, -30)}&ate=${addDays(today, 60)}`}>
           Exportar CSV
         </a>
       </form>
@@ -72,7 +72,7 @@ export default async function EncomendasPage({ searchParams }: Props) {
             {rows.map((o) => (
               <tr key={o.id}>
                 <td>
-                  <Link href={`/backoffice/encomendas/${o.id}`}>#{o.number}</Link>
+                  <Link href={`/backoffice/bilheteira/encomendas/${o.id}`}>#{o.number}</Link>
                 </td>
                 <td>
                   <span className={`bo-badge ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>

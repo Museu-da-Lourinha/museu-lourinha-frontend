@@ -205,21 +205,29 @@
  */
 @layer components {
   .bo { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.45; }
-  .bo-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
-  .bo-top { background: var(--azulao); color: #fff; position: sticky; top: 0; z-index: 10; }
-  .bo-top-in { display: flex; align-items: center; gap: 28px; min-height: 64px; flex-wrap: wrap; }
-  .bo-brand { display: flex; align-items: center; gap: 12px; }
-  .bo-brand span { font-family: var(--display); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--lima); }
-  .bo-nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
-  .bo-nav a { font-family: var(--display); font-weight: 700; font-size: 15px; padding: 21px 12px 18px; border-bottom: 3px solid transparent; color: rgba(255,255,255,.8); white-space: nowrap; }
-  .bo-nav a:hover { color: #fff; }
-  .bo-nav a.on { color: #fff; border-color: var(--lima); }
-  .bo-user { display: flex; align-items: center; gap: 14px; margin-left: auto; font-size: 14px; }
-  .bo-user span { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
-  .bo-user small { color: var(--lima); font-size: 12px; }
-  .bo-user button { border: 1.5px solid rgba(255,255,255,.5); padding: 6px 12px; font-family: var(--display); font-weight: 700; }
-  .bo-user button:hover { background: #fff; color: var(--azulao); }
-  .bo-main { padding-top: 30px; padding-bottom: 60px; }
+  .bo-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(to right, var(--azulao) 248px, var(--paper) 248px); }
+  .bo-side { background: var(--azulao); color: #fff; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: 22px 0 18px; }
+  .bo-side .bo-brand { display: flex; flex-direction: column; gap: 8px; padding: 0 22px 20px; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .bo-brand span { font-family: var(--display); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 11px; color: var(--lima); }
+  .bo-side nav { flex: 1; padding: 14px 0; }
+  .bo-side-home, .bo-side-group a { display: block; padding: 9px 22px; font-family: var(--display); font-weight: 600; font-size: 15px; color: rgba(255,255,255,.82); border-left: 4px solid transparent; transition: background .2s, color .2s; }
+  .bo-side-home:hover, .bo-side-group a:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .bo-side-home.on, .bo-side-group a.on { background: rgba(255,255,255,.1); color: #fff; border-left-color: var(--lima); }
+  .bo-side-group { margin-top: 18px; }
+  .bo-side-group ul { list-style: none; }
+  .bo-side-title { display: block; padding: 0 22px 6px; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lima); }
+  .bo-side-user { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 22px 0; border-top: 1px solid rgba(255,255,255,.15); font-size: 14px; }
+  .bo-side-user span { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .bo-side-user small { color: var(--lima); font-size: 12px; }
+  .bo-side-user button, .bo-mobilebar button { border: 1.5px solid rgba(255,255,255,.5); padding: 6px 12px; font-family: var(--display); font-weight: 700; color: #fff; }
+  .bo-side-user button:hover, .bo-mobilebar button:hover { background: #fff; color: var(--azulao); }
+  .bo-mobilebar, .bo-side-backdrop { display: none; }
+  .bo-home-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .bo-home-groups .bo-section { margin: 0; }
+  .bo-home-links { list-style: none; }
+  .bo-home-links a { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 700; color: var(--azulao); }
+  .bo-home-links a:hover { color: var(--ink); }
+  .bo-main { padding: 30px 32px 60px; max-width: 1240px; width: 100%; }
 
   .bo-h1 { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; color: var(--azulao); margin-bottom: 6px; }
   .bo-sub { color: var(--muted); margin-bottom: 24px; }
@@ -319,7 +327,12 @@
     .bo-pair { grid-template-columns: 1fr; }
     .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bo-grid2 { grid-template-columns: 1fr; }
-    .bo-user span { display: none; }
+    .bo-shell { grid-template-columns: minmax(0, 1fr); background: var(--paper); }
+    .bo-mobilebar { display: flex; align-items: center; justify-content: space-between; background: var(--azulao); padding: 10px 16px; position: sticky; top: 0; z-index: 30; }
+    .bo-side { position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 40; transform: translateX(-100%); transition: transform .25s var(--ease); }
+    .bo-side.open { transform: none; }
+    .bo-side-backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(15, 23, 51, .5); }
+    .bo-main { padding: 22px 16px 50px; }
     .bo-dl { grid-template-columns: 1fr; gap: 0; }
     .bo-dl dd { margin-bottom: 8px; }
   }

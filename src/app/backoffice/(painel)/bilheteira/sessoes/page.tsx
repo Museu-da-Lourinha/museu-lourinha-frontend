@@ -86,7 +86,7 @@ export default async function SessoesPage({ searchParams }: Props) {
                         {r.ticketsUsed} / {r.ticketsTotal}
                       </td>
                       <td className="num">
-                        <Link href={`/backoffice/encomendas?visita=${date}`}>encomendas</Link>
+                        <Link href={`/backoffice/bilheteira/encomendas?visita=${date}`}>encomendas</Link>
                       </td>
                     </tr>
                   );

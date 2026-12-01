@@ -1,0 +1,36 @@
+/**
+ * Menu lateral do backoffice, por temas. Para uma área nova (ex.: Loja,
+ * Guardiões, Conteúdos): acrescentar um grupo aqui e as páginas em
+ * src/app/backoffice/(painel)/<tema>/.
+ *
+ * `adminOnly`: só aparece (e só abre) para a Administração.
+ */
+export type NavItem = { href: string; label: string; adminOnly?: boolean };
+export type NavGroup = { key: string; label: string; items: NavItem[]; adminOnly?: boolean };
+
+export const BACKOFFICE_NAV: NavGroup[] = [
+  {
+    key: "bilheteira",
+    label: "Bilheteira",
+    items: [
+      { href: "/backoffice/bilheteira", label: "Vendas" },
+      { href: "/backoffice/bilheteira/checkin", label: "Check-in" },
+      { href: "/backoffice/bilheteira/sessoes", label: "Sessões" },
+      { href: "/backoffice/bilheteira/encomendas", label: "Encomendas" },
+      { href: "/backoffice/bilheteira/catalogo", label: "Catálogo", adminOnly: true },
+      { href: "/backoffice/bilheteira/fechos", label: "Datas fechadas", adminOnly: true },
+    ],
+  },
+  {
+    key: "administracao",
+    label: "Administração",
+    adminOnly: true,
+    items: [{ href: "/backoffice/utilizadores", label: "Utilizadores", adminOnly: true }],
+  },
+];
+
+export function navFor(isAdmin: boolean): NavGroup[] {
+  return BACKOFFICE_NAV.filter((g) => isAdmin || !g.adminOnly)
+    .map((g) => ({ ...g, items: g.items.filter((i) => isAdmin || !i.adminOnly) }))
+    .filter((g) => g.items.length);
+}
