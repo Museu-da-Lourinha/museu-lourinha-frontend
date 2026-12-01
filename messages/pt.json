@@ -804,7 +804,79 @@
         "label": "Escolas",
         "tags": "26994"
       }
-    ]
+    ],
+    "shop": {
+      "groups": {
+        "publico": "Público em geral",
+        "escolas": "Escolas"
+      },
+      "schoolsIntro": "As visitas escolares requerem marcação prévia. Escolha a atividade e envie o pedido de marcação; o Museu confirma a data e a fatura.",
+      "from": "Desde {price}",
+      "free": "Gratuito",
+      "duration": "Duração: {d}",
+      "capacity": "Máx. {n} participantes",
+      "cta": "Comprar bilhetes",
+      "ctaSchool": "Ver atividade",
+      "product": {
+        "all": "Todos os bilhetes",
+        "highlights": "Destaques",
+        "details": "Sobre a visita",
+        "info": "Informação importante",
+        "bring": "O que levar",
+        "facts": "Informação prática",
+        "duration": "Duração",
+        "sessions": "Horários",
+        "days": "Dias",
+        "prices": "Preços",
+        "capacity": "Lotação por sessão",
+        "capacityN": "{n} pessoas",
+        "schoolEyebrow": "Visitas escolares",
+        "schoolTitle": "Pedir marcação",
+        "schoolText": "As visitas escolares não se compram online. Envie o pedido de marcação e o Museu responde com a confirmação.",
+        "schoolCta": "Pedir marcação",
+        "perStudent": "por aluno"
+      },
+      "booking": {
+        "eyebrow": "Bilhetes",
+        "title": "Comprar bilhetes",
+        "date": "Data",
+        "session": "Horário",
+        "tickets": "Bilhetes",
+        "buyer": "Os seus dados",
+        "summary": "Resumo",
+        "prevMonth": "Mês anterior",
+        "nextMonth": "Mês seguinte",
+        "lead": "Reserva com pelo menos {n, plural, one {# dia} other {# dias}} de antecedência.",
+        "pickDateFirst": "Escolha primeiro a data.",
+        "minQty": "Mínimo {n} bilhetes",
+        "free": "Gratuito",
+        "less": "Menos um bilhete {ticket}",
+        "more": "Mais um bilhete {ticket}",
+        "name": "Nome",
+        "email": "Email",
+        "nif": "NIF (opcional)",
+        "nifHint": "Para a fatura com o seu número de contribuinte.",
+        "terms": "Li e aceito os termos e condições de venda e a política de privacidade.",
+        "noTickets": "Ainda não escolheu bilhetes.",
+        "total": "Total",
+        "payWith": "Pagamento com MB WAY, referência Multibanco ou cartão.",
+        "submit": "Continuar para pagamento",
+        "soonTitle": "Pagamento online em breve",
+        "soonText": "A compra de bilhetes neste site está em preparação. Por agora, contacte reservas@museulourinha.org ou +351 261 414 003.",
+        "errors": {
+          "date": "Escolha a data da visita.",
+          "session": "Escolha o horário.",
+          "tickets": "Escolha pelo menos um bilhete.",
+          "min": "{ticket}: mínimo de {n} bilhetes.",
+          "max": "{ticket}: máximo de {n} bilhetes.",
+          "capacity": "Esta sessão tem lugar para {n} pessoas no máximo.",
+          "name": "Indique o seu nome.",
+          "email": "Indique um email válido.",
+          "nif": "O NIF tem 9 algarismos.",
+          "terms": "Tem de aceitar os termos e condições."
+        }
+      }
+    }
   },
   "GuardioesPage": {
     "meta": "Guardiões",

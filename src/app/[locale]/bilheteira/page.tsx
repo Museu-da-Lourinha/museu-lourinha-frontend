@@ -9,6 +9,9 @@ import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
 import { RegiondoWidget, type BookingTab } from "@/components/bilheteira/RegiondoWidget";
+import { ShopTabs, type ShopTab } from "@/components/bilheteira/ShopTabs";
+import { OWN_SHOP, formatDuration, formatPrice, fromPrice, productsIn, tx } from "@/lib/bilheteira/catalog";
+import type { BookingGroup } from "@/data/bilheteira";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -27,6 +30,29 @@ const CARD_IMGS = [
   "/img/assets/visitar/planear-visita/visita-guiada-campo.jpg",
   "/img/assets/visitar/planear-visita/workshop-paleontologia.jpg",
 ];
+
+/** Cartões da bilheteira própria, por separador (Público em geral / Escolas). */
+function shopTabs(locale: string, t: Awaited<ReturnType<typeof getTranslations<"BilheteiraPage">>>): ShopTab[] {
+  return (["publico", "escolas"] as BookingGroup[]).map((group) => ({
+    key: group,
+    label: t(`shop.groups.${group}`),
+    intro: group === "escolas" ? t("shop.schoolsIntro") : undefined,
+    cards: productsIn(group).map((p) => {
+      const price = fromPrice(p);
+      const meta = [price ? t("shop.from", { price: formatPrice(price, locale) }) : t("shop.free")];
+      if (p.duration) meta.push(t("shop.duration", { d: formatDuration(p.duration, locale) }));
+      return {
+        slug: p.slug,
+        href: `${ROUTES.bilheteira}/${p.slug}`,
+        name: tx(p.name, locale),
+        image: p.image,
+        text: tx(p.description[0], locale),
+        meta,
+        cta: group === "escolas" ? t("shop.ctaSchool") : t("shop.cta"),
+      };
+    }),
+  }));
+}
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -47,7 +73,11 @@ export default async function BilheteiraPage({ params }: Props) {
       <section className="sec" id="introducao">
         <div className="container">
           <div className="reveal" style={{ marginTop: 40 }}>
-            <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} tabs={t.raw("tabs") as BookingTab[]} />
+            {OWN_SHOP ? (
+              <ShopTabs tabs={shopTabs(locale, t)} />
+            ) : (
+              <RegiondoWidget widgetId={REGIONDO_WIDGET_ID} tabs={t.raw("tabs") as BookingTab[]} />
+            )}
           </div>
           <div className="shead reveal" style={{ marginTop: 80 }}>
             <div className="eyebrow">{t("types.eyebrow")}</div>

@@ -36,15 +36,16 @@ Balcão ──▶ /[locale]/bilheteira/checkin (protegido) ──▶ marca bilhe
 - **Tudo no servidor** (Route Handlers do Next.js, runtime Node, no Vercel). Nenhuma chave da ifthenpay ou da faturação chega ao browser.
 - **Pagamento**: começar pelo **Pay by Link / Pinpay** (página alojada da ifthenpay com os três métodos). É o mais rápido e o Museu não toca em dados de cartão. MB WAY direto na página (API MB WAY v2, sem redirect) fica como melhoria na fase 5.
 - **Confirmação**: só o callback da ifthenpay marca a encomenda como paga. O redirect de sucesso só mostra "a confirmar…". Uma tarefa diária reconcilia encomendas pendentes com o estado na ifthenpay.
+- **Sem Strapi** (decisão de 01/12/2026): a bilheteira não usa o Strapi. Catálogo, encomendas e bilhetes ficam na nossa base de dados; a gestão faz-se num **backoffice próprio dentro da app Next.js** (`/backoffice`, ver abaixo). A ifthenpay só trata do pagamento: o backoffice dela mostra pagamentos recebidos, mas não sabe nada de bilhetes, sessões, lotação ou check-in.
 - **Faturação**: uma interface `InvoiceProvider` no código, com a implementação do software que o contabilista indicar (InvoiceXpress, Moloni, Vendus ou o que o GEAL já usa). Se a emissão falhar, a encomenda fica marcada e é tentada de novo; nunca se envia bilhete sem documento.
 
 ## Dados
 
 | Entidade | Campos principais | Onde |
 |---|---|---|
-| Produto | slug, nome PT/EN, descrição, imagem, grupo (público/escolas), ativo | Strapi (fase 1: ficheiro `src/data/bilheteira.ts`) |
-| Tipo de bilhete | produto, nome PT/EN, preço, IVA/código de isenção | Strapi (idem) |
-| Sessão | produto, data, janela (10:00–13:00 / 14:30–18:00), lotação | Gerada a partir do horário do Museu (`museum-hours.ts`) + lotação por produto; exceções no Strapi |
+| Produto | slug, nome PT/EN, descrição, imagem, grupo (público/escolas), ativo | Base de dados, gerido no backoffice (fase 1: ficheiro `src/data/bilheteira.ts`) |
+| Tipo de bilhete | produto, nome PT/EN, preço, IVA/código de isenção | idem |
+| Sessão | produto, dias da semana, horários, lotação, antecedência mínima | idem; datas encerradas/exceções no backoffice |
 | Encomenda | id, estado (pendente/paga/expirada/reembolsada), linhas, total, método, ref. ifthenpay, email, nome, NIF opcional, idioma | Base de dados (Postgres) |
 | Bilhete | encomenda, código único (QR), estado (válido/usado), usado_em | Base de dados |
 | Documento fiscal | encomenda, nº, ATCUD, PDF, estado de emissão | Base de dados + software de faturação |
@@ -59,11 +60,13 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Museu: lotação por sessão e produto, política de reembolso/cancelamento, termos e condições, entidade RAL.
 - [ ] Aprovar dependências novas (ver abaixo).
 
-### Fase 1 · Catálogo e escolha (front-end)
-- [ ] Modelo de dados (`src/data/bilheteira.ts`) com os produtos, tipos e preços atuais.
-- [ ] Página Bilheteira com os componentes do site: separadores (Público em geral / Escolas), cartões de produto (`.card`), página de produto, escolha de data (dias de abertura reais), sessão e quantidades (estilo dos `.price`/formulário).
-- [ ] Resumo da encomenda e dados do comprador (nome, email, NIF opcional), aceitação dos termos.
-- [ ] PT e EN.
+### Fase 1 · Catálogo e escolha (front-end) — feita (01/12/2026)
+- [x] Modelo de dados (`src/data/bilheteira.ts`), gerado a partir do Regiondo: 10 produtos, tipos de bilhete, preços, horários, lotação e antecedência.
+- [x] Página Bilheteira com separadores (Público em geral / Escolas) e cartões (`.card`); página de produto `/bilheteira/[produto]` com calendário, horário, quantidades, resumo e dados do comprador.
+- [x] Lógica partilhada com o servidor: `src/lib/bilheteira/{catalog,availability,order}.ts` (datas, encerramentos, mínimos/máximos, lotação, total).
+- [x] Escolas: mostram preços e "Pedir marcação" (formulário em `/visitar#visitas-escolares`), conforme D5.
+- [x] PT e EN. Atrás da flag `NEXT_PUBLIC_BILHETEIRA=propria`; sem ela, fica o widget do Regiondo.
+- [ ] Museu: traduções EN dos textos dos produtos (o Regiondo só os tem em PT) e revisão da microcopy nova.
 
 ### Fase 2 · Encomendas e pagamento
 - [ ] Base de dados (Postgres via Vercel Marketplace, p.ex. Neon) e migrações.
@@ -78,10 +81,14 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Email transacional (p.ex. Resend) com bilhete, QR code e PDF do documento; aviso de que o pagamento aparece como "ifthenpay" no extrato.
 - [ ] Reenvio de email e nova tentativa de emissão automática.
 
-### Fase 4 · Operação
-- [ ] Página de check-in protegida (telemóvel/tablet no balcão): ler QR com a câmara ou procurar por código/email; marcar como usado.
-- [ ] Lista de encomendas (pesquisa, filtro por dia, exportação CSV) para o Museu.
-- [ ] Reembolsos: reembolso na ifthenpay + nota de crédito no software de faturação.
+### Fase 4 · Backoffice e operação (`/backoffice`, na app Next.js)
+Equivalente ao que o Museu hoje faz no Regiondo, mas no nosso site:
+- [ ] Acesso com login (contas do Museu, com papéis: administração / balcão).
+- [ ] Vendas: painel com vendas por dia, por produto e por método de pagamento; lista de encomendas (pesquisa, filtros, detalhe), exportação CSV.
+- [ ] Ocupação: sessões dos próximos dias com lugares vendidos/livres.
+- [ ] Catálogo: criar/editar produtos, tipos de bilhete, preços, horários, lotação; fechar datas ou sessões.
+- [ ] Check-in (telemóvel/tablet no balcão): ler QR ou procurar por código/email; marcar como usado.
+- [ ] Reembolsos e cancelamentos: reembolso na ifthenpay + nota de crédito; reenvio de bilhetes.
 - [ ] Termos e condições, política de privacidade e informação RAL no site.
 
 ### Fase 5 · Lançamento e remoção do Regiondo
@@ -101,13 +108,14 @@ INVOICE_PROVIDER=               # ex. invoicexpress | moloni
 INVOICE_API_KEY=
 RESEND_API_KEY=
 BILHETEIRA_EMAIL_FROM=
-CHECKIN_PASSWORD=               # ou autenticação via Strapi
+AUTH_SECRET=                    # sessões do backoffice
 NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 ```
 
 ## Dependências novas (a aprovar)
 
-- Cliente Postgres + ORM leve (p.ex. `drizzle-orm` + driver Neon) para encomendas.
+- Cliente Postgres + ORM leve (p.ex. `drizzle-orm` + driver Neon) para catálogo, encomendas e bilhetes.
+- Autenticação do backoffice (p.ex. Auth.js / Better Auth com email+password ou link mágico).
 - `zod` para validar pedidos e callbacks.
 - `resend` (ou SMTP do Museu) para emails.
 - `qrcode` para gerar os QR dos bilhetes; leitor de QR no check-in (p.ex. `@zxing/browser`) ou só pesquisa manual na 1.ª versão.
@@ -130,6 +138,7 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 | D4 | Política de cancelamento/reembolso; bilhetes datados ou abertos | Museu / jurídico |
 | D5 | Escolas: pedido de marcação (recomendado) ou compra online | Museu |
 | D6 | Check-in com leitor de QR ou só pesquisa | Museu |
+| D8 | Vender todos os dias em julho e agosto? (o Regiondo só tem terça a domingo; o Museu abre todos os dias no verão) | Museu |
 | D7 | Prazo de rescisão do contrato Regiondo | Museu |
 
 ## Referências

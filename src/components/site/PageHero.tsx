@@ -6,6 +6,8 @@ import { Link } from "@/i18n/navigation";
 type Props = {
   /** Texto do último elemento das breadcrumbs (a página atual). */
   crumb: string;
+  /** Página-mãe nas breadcrumbs (ex.: Bilheteira numa página de produto). */
+  parent?: { href: string; label: string };
   eyebrow: string;
   title: ReactNode;
   lead?: ReactNode;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** Cabeçalho das páginas interiores (.phero), como no protótipo. */
-export function PageHero({ crumb, eyebrow, title, lead, art, artAlt = "", area }: Props) {
+export function PageHero({ crumb, parent, eyebrow, title, lead, art, artAlt = "", area }: Props) {
   const t = useTranslations("Site");
   return (
     <section className={`phero${area ? ` ${area}` : ""}`}>
@@ -26,6 +28,12 @@ export function PageHero({ crumb, eyebrow, title, lead, art, artAlt = "", area }
         <div className="crumbs">
           <Link href="/">{t("home")}</Link>
           <span>/</span>
+          {parent && (
+            <>
+              <Link href={parent.href}>{parent.label}</Link>
+              <span>/</span>
+            </>
+          )}
           <span>{crumb}</span>
         </div>
         <div className="eyebrow">{eyebrow}</div>

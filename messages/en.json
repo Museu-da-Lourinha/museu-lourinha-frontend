@@ -741,7 +741,79 @@
         "label": "Schools",
         "tags": "26994"
       }
-    ]
+    ],
+    "shop": {
+      "groups": {
+        "publico": "General public",
+        "escolas": "Schools"
+      },
+      "schoolsIntro": "School visits must be booked in advance. Choose the activity and send a booking request; the Museum confirms the date and the invoice.",
+      "from": "From {price}",
+      "free": "Free",
+      "duration": "Duration: {d}",
+      "capacity": "Max. {n} participants",
+      "cta": "Buy tickets",
+      "ctaSchool": "See activity",
+      "product": {
+        "all": "All tickets",
+        "highlights": "Highlights",
+        "details": "About the visit",
+        "info": "Important information",
+        "bring": "What to bring",
+        "facts": "Practical information",
+        "duration": "Duration",
+        "sessions": "Times",
+        "days": "Days",
+        "prices": "Prices",
+        "capacity": "Capacity per session",
+        "capacityN": "{n} people",
+        "schoolEyebrow": "School visits",
+        "schoolTitle": "Request a booking",
+        "schoolText": "School visits can't be bought online. Send a booking request and the Museum will reply with a confirmation.",
+        "schoolCta": "Request a booking",
+        "perStudent": "per student"
+      },
+      "booking": {
+        "eyebrow": "Tickets",
+        "title": "Buy tickets",
+        "date": "Date",
+        "session": "Time",
+        "tickets": "Tickets",
+        "buyer": "Your details",
+        "summary": "Summary",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "lead": "Book at least {n, plural, one {# day} other {# days}} in advance.",
+        "pickDateFirst": "Choose a date first.",
+        "minQty": "Minimum {n} tickets",
+        "free": "Free",
+        "less": "One less {ticket} ticket",
+        "more": "One more {ticket} ticket",
+        "name": "Name",
+        "email": "Email",
+        "nif": "Tax number (optional)",
+        "nifHint": "Portuguese NIF, for an invoice with your tax number.",
+        "terms": "I have read and accept the terms and conditions of sale and the privacy policy.",
+        "noTickets": "No tickets chosen yet.",
+        "total": "Total",
+        "payWith": "Pay with MB WAY, Multibanco reference or card.",
+        "submit": "Continue to payment",
+        "soonTitle": "Online payment coming soon",
+        "soonText": "Buying tickets on this website is being prepared. For now, contact reservas@museulourinha.org or +351 261 414 003.",
+        "errors": {
+          "date": "Choose the date of your visit.",
+          "session": "Choose a time.",
+          "tickets": "Choose at least one ticket.",
+          "min": "{ticket}: minimum {n} tickets.",
+          "max": "{ticket}: maximum {n} tickets.",
+          "capacity": "This session has room for {n} people at most.",
+          "name": "Enter your name.",
+          "email": "Enter a valid email.",
+          "nif": "The NIF has 9 digits.",
+          "terms": "You must accept the terms and conditions."
+        }
+      }
+    }
   },
   "GuardioesPage": {
     "meta": "Guardians",
