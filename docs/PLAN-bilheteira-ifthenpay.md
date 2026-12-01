@@ -124,7 +124,8 @@ IFTHENPAY_BACKOFFICE_KEY=       # reconciliação, reembolsos, ativação do cal
 IFTHENPAY_MBWAY_KEY=            # fase 5 (opcional)
 PAYMENT_PROVIDER=ifthenpay      # mock só em desenvolvimento
 BILHETEIRA_HOLD_MINUTES=60
-CRON_SECRET=
+CRON_SECRET=                    # vercel.json: cron diário (o plano Hobby só permite 1×/dia). No Pro, voltar a "*/15 * * * *" (reconciliação ifthenpay e emails de 15 em 15 min). As reservas pendentes libertam os lugares sozinhas quando expiram.
+
 SITE_URL=                       # ex. https://museulourinha.org
 DATABASE_URL=
 RESEND_API_KEY=
