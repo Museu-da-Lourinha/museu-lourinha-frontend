@@ -488,6 +488,11 @@
   .bo-ini { width: 56px; height: 56px; display: grid; place-items: center; background: var(--lima); color: var(--azulao); font-family: var(--display); font-weight: 800; font-size: 18px; }
   .bo-member-preview { max-width: 320px; }
   .bo-year + .bo-year { margin-top: 26px; }
+  .bo-icon-btn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--azulao); border: 1.5px solid transparent; border-radius: 3px; transition: background .15s, border-color .15s; }
+  .bo-icon-btn:hover { background: rgba(37,64,143,.08); border-color: rgba(37,64,143,.25); }
+  .bo-icon-btn:focus-visible { outline: 2px solid var(--azulao); outline-offset: 1px; }
+  .bo-list .bo-members-preview { margin-top: 4px; color: var(--ink); opacity: .8; line-height: 1.5; }
+  .bo-list li > div > a:hover { color: var(--azulao); text-decoration: underline; }
   .bo-docgroup { margin-top: 10px; }
   .bo-docgroup-title { font-weight: 700; color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 12px 0 8px; }
   .bo-members-head, .bo-members li { display: grid; grid-template-columns: 32px minmax(0, 2fr) 70px minmax(0, 1.4fr) minmax(0, 1.4fr) 36px; gap: 8px; align-items: center; }

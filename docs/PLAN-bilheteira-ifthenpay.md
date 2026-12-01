@@ -145,6 +145,7 @@ SCHOOL_VISITS_EMAIL=            # quem recebe os pedidos de visita escolar (por 
 - `qrcode` para gerar os QR dos bilhetes; leitor de QR no check-in (p.ex. `@zxing/browser`) ou só pesquisa manual na 1.ª versão.
 - O SDK do software de faturação, se existir (senão `fetch`).
 - `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (aprovados e instalados, 2026-12-01): arrastar para ordenar listas no backoffice (`components/backoffice/Sortable.tsx`).
+- `lucide-react` (aprovado e instalado, 2026-12-01): ícones do backoffice (ex.: lápis para editar).
 
 ## Segurança
 

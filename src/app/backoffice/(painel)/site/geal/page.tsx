@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { asc, desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -30,7 +31,7 @@ export default async function GealAdminPage() {
         <a href="/pt/geal#orgaos-sociais" rel="noreferrer" target="_blank">
           GEAL ↗
         </a>
-        . Os números do topo da secção (órgãos, documentos, anos) são calculados automaticamente.
+        . Para mudar um órgão ou os seus membros, carregue no lápis. Os números do topo da secção (órgãos, documentos, anos) são calculados automaticamente.
       </p>
 
       <div className="bo-section">
@@ -53,11 +54,18 @@ export default async function GealAdminPage() {
               <div>
                 <Link href={`/backoffice/site/geal/orgaos/${b.id}`}>{b.titlePt}</Link>
                 <small>
-                  {b.members.length} membro{b.members.length === 1 ? "" : "s"}
-                  {b.notePt ? ` · ${b.notePt}` : ""}
+                  {b.notePt ?? ""}
                   {!b.active && " · oculto"}
                 </small>
+                <small className="bo-members-preview">
+                  {b.members.length ? b.members.map((m) => `${m.name} (${m.rolePt})`).join(" · ") : "Sem membros"}
+                </small>
               </div>
+            ),
+            extra: (
+              <Link className="bo-icon-btn" href={`/backoffice/site/geal/orgaos/${b.id}`} aria-label={`Editar ${b.titlePt} e os seus membros`} title="Editar">
+                <Pencil aria-hidden="true" size={17} strokeWidth={2} />
+              </Link>
             ),
           }))}
         />
@@ -85,6 +93,11 @@ export default async function GealAdminPage() {
                     id: d.id,
                     label: d.labelPt,
                     className: d.active ? undefined : "off",
+                    extra: (
+                      <Link className="bo-icon-btn" href={`/backoffice/site/geal/documentos/${d.id}`} aria-label={`Editar ${d.labelPt}`} title="Editar">
+                        <Pencil aria-hidden="true" size={17} strokeWidth={2} />
+                      </Link>
+                    ),
                     content: (
                       <div>
                         <Link href={`/backoffice/site/geal/documentos/${d.id}`}>{d.labelPt}</Link>
