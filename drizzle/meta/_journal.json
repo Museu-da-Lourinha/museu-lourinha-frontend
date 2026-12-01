@@ -15,6 +15,13 @@
       "when": 1796127284240,
       "tag": "0001_email_invoice",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796128496694,
+      "tag": "0002_backoffice",
+      "breakpoints": true
     }
   ]
 }

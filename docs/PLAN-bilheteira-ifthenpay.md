@@ -87,16 +87,17 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [ ] Domínio de envio verificado no Resend (registos DNS de museulourinha.org) e `BILHETEIRA_EMAIL_FROM` (ex. `Museu da Lourinhã <bilheteira@museulourinha.org>`).
 - [ ] Museu: rever os textos do email (PT) e as traduções EN.
 
-### Fase 4 · Backoffice e operação (`/backoffice`, na app Next.js)
-Equivalente ao que o Museu hoje faz no Regiondo, mas no nosso site:
-- [ ] Acesso com login (contas do Museu, com papéis: administração / balcão).
-- [ ] Vendas: painel com vendas por dia, por produto e por método de pagamento; lista de encomendas (pesquisa, filtros, detalhe), exportação CSV.
-- [ ] Ocupação: sessões dos próximos dias com lugares vendidos/livres.
-- [ ] Catálogo: criar/editar produtos, tipos de bilhete, preços, horários, lotação; fechar datas ou sessões.
-- [ ] Check-in (telemóvel/tablet no balcão): ler QR ou procurar por código/email; marcar como usado.
-- [ ] Reembolsos e cancelamentos: reembolso na ifthenpay; reenvio de bilhetes.
-- [ ] Fatura: no check-in mostrar o NIF e registar o n.º da fatura emitida à mão.
-- [ ] Termos e condições, política de privacidade e informação RAL no site.
+### Fase 4 · Backoffice (`/backoffice`, na app Next.js) — primeira versão feita (01/12/2026)
+- [x] Login (Better Auth, email + password, sem registo público). Papéis: **Administração** (tudo) e **Receção** (check-in, encomendas, fatura, reenvio de email). Primeira conta: `npm run backoffice:admin -- <email> <nome> <password>`.
+- [x] Painel: receita, encomendas, visitantes e valor médio (7/30/90/365 dias), receita por dia, por visita e por método de pagamento, sessões de hoje, alertas (pago sem lugar, email por enviar).
+- [x] Sessões: vendidos, a aguardar pagamento, livres e entradas, por sessão.
+- [x] Encomendas: pesquisa (n.º, nome, email, NIF), filtros, exportação CSV (Excel PT); detalhe com bilhetes, histórico (pagamentos + ações no backoffice).
+- [x] Check-in: código escrito, leitor de QR USB/Bluetooth, ou câmara (Chrome/Android; no iPhone usar leitor ou teclado). Avisa bilhete já usado, de outro dia, anulado; anular entrada.
+- [x] Fatura manual: mostra o NIF e regista o n.º da fatura.
+- [x] Anular/reembolsar (Administração): anula bilhetes e liberta lugares; o dinheiro devolve-se no backoffice da ifthenpay ou por transferência. Com as chaves, passa a chamar a API Refund.
+- [x] Utilizadores (Administração): criar, mudar papel, bloquear, mudar password. Ações registadas em `audit_log`.
+- [ ] **Catálogo editável** (visitas, bilhetes, preços, horários, lotação, datas fechadas): hoje está em `src/data/bilheteira.ts`; passar para a base de dados com ecrãs no backoffice.
+- [ ] Reembolso automático pela API da ifthenpay (precisa da Backoffice Key).
 
 ### Fase 5 · Lançamento e remoção do Regiondo
 - [ ] Testes em ambiente de testes ifthenpay (MB WAY, Multibanco, cartão, expiração, callback repetido, falha de faturação).
@@ -118,14 +119,15 @@ SITE_URL=                       # ex. https://museulourinha.org
 DATABASE_URL=
 RESEND_API_KEY=
 BILHETEIRA_EMAIL_FROM=
-AUTH_SECRET=                    # sessões do backoffice
+BETTER_AUTH_SECRET=             # ≥ 32 caracteres aleatórios (sessões do backoffice)
+BETTER_AUTH_URL=                # URL do site
 NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 ```
 
 ## Dependências novas (a aprovar)
 
 - Cliente Postgres + ORM leve (p.ex. `drizzle-orm` + driver Neon) para catálogo, encomendas e bilhetes.
-- Autenticação do backoffice (p.ex. Auth.js / Better Auth com email+password ou link mágico).
+- Autenticação do backoffice: `better-auth` (aprovado e instalado). Email/QR: `resend`, `qrcode` (aprovados e instalados).
 - `zod` para validar pedidos e callbacks. (Aprovados e instalados: `drizzle-orm`, `postgres` (postgres.js, em vez do driver serverless do Neon: funciona com Neon e com Postgres local), `zod`, `drizzle-kit`.)
 - `resend` (ou SMTP do Museu) para emails.
 - `qrcode` para gerar os QR dos bilhetes; leitor de QR no check-in (p.ex. `@zxing/browser`) ou só pesquisa manual na 1.ª versão.

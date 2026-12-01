@@ -198,3 +198,112 @@
   .order-qr svg { display: block; width: 100%; height: auto; background: #fff; }
   .order-tickets code { display: block; padding: 10px 12px; background: var(--paper); border-left: 4px solid var(--lima); font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--azulao); }
 }
+
+/*
+ * Backoffice da bilheteira (/backoffice). Interface de trabalho: densa e legível,
+ * com os tokens do site (azulão, lima, Dosis/Barlow).
+ */
+@layer components {
+  .bo { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.45; }
+  .bo-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .bo-top { background: var(--azulao); color: #fff; position: sticky; top: 0; z-index: 10; }
+  .bo-top-in { display: flex; align-items: center; gap: 28px; min-height: 64px; flex-wrap: wrap; }
+  .bo-brand { display: flex; align-items: center; gap: 12px; }
+  .bo-brand span { font-family: var(--display); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--lima); }
+  .bo-nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .bo-nav a { font-family: var(--display); font-weight: 700; font-size: 15px; padding: 21px 12px 18px; border-bottom: 3px solid transparent; color: rgba(255,255,255,.8); white-space: nowrap; }
+  .bo-nav a:hover { color: #fff; }
+  .bo-nav a.on { color: #fff; border-color: var(--lima); }
+  .bo-user { display: flex; align-items: center; gap: 14px; margin-left: auto; font-size: 14px; }
+  .bo-user span { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+  .bo-user small { color: var(--lima); font-size: 12px; }
+  .bo-user button { border: 1.5px solid rgba(255,255,255,.5); padding: 6px 12px; font-family: var(--display); font-weight: 700; }
+  .bo-user button:hover { background: #fff; color: var(--azulao); }
+  .bo-main { padding-top: 30px; padding-bottom: 60px; }
+
+  .bo-h1 { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; color: var(--azulao); margin-bottom: 6px; }
+  .bo-sub { color: var(--muted); margin-bottom: 24px; }
+  .bo-h2 { font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--azulao); margin: 0 0 12px; }
+  .bo-section { background: #fff; padding: 22px 24px; margin-bottom: 20px; box-shadow: 0 1px 0 var(--line); }
+  .bo-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .bo-grid2 > .bo-section { margin-bottom: 0; }
+
+  .bo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .bo-kpi { background: #fff; padding: 18px 20px; border-top: 4px solid var(--azulao); }
+  .bo-kpi span { display: block; font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .bo-kpi strong { display: block; font-family: var(--display); font-weight: 800; font-size: 32px; color: var(--azulao); line-height: 1.1; margin-top: 6px; }
+
+  .bo-bars { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 8px; border-bottom: 2px solid var(--line); }
+  .bo-bars div { flex: 1; background: var(--azulao); min-height: 2px; position: relative; }
+  .bo-bars div:hover { background: var(--lima); }
+  .bo-bars-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .bo-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .bo-table th { text-align: left; font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  .bo-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .bo-table tr:hover td { background: rgba(37, 64, 143, .03); }
+  .bo-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bo-table a { color: var(--azulao); font-weight: 600; }
+  .bo-scroll { overflow-x: auto; }
+
+  .bo-badge { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .06em; padding: 2px 8px; white-space: nowrap; }
+  .bo-badge.ok { background: #e3f1e5; color: var(--floresta); }
+  .bo-badge.warn { background: #fbf6d0; color: #7a6a00; }
+  .bo-badge.bad { background: #f9e1d9; color: #9a3a1c; }
+  .bo-badge.mute { background: #ececec; color: var(--muted); }
+
+  .bo-meter { height: 8px; background: var(--paper); margin-top: 6px; position: relative; overflow: hidden; }
+  .bo-meter i { position: absolute; inset: 0 auto 0 0; background: var(--azulao); }
+  .bo-meter b { position: absolute; top: 0; bottom: 0; background: var(--lima); }
+
+  .bo-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+  .bo-filters label, .bo-form label, .bo-form-row label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 14px; }
+  .bo input, .bo select, .bo textarea { border: 1.5px solid var(--line); padding: 9px 11px; font-family: var(--text); font-size: 15px; background: #fff; color: var(--ink); }
+  .bo input:focus, .bo select:focus, .bo textarea:focus { outline: none; border-color: var(--azulao); }
+  .bo .btn { padding: 10px 16px; font-size: 14px; }
+  .bo-btn-sm { font-family: var(--display); font-weight: 700; font-size: 13px; padding: 6px 10px; border: 1.5px solid var(--azulao); color: var(--azulao); background: #fff; }
+  .bo-btn-sm:hover { background: var(--azulao); color: #fff; }
+  .bo-btn-sm.bad { border-color: #9a3a1c; color: #9a3a1c; }
+  .bo-btn-sm.bad:hover { background: #9a3a1c; color: #fff; }
+  .bo-form { display: grid; gap: 14px; }
+  .bo-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+  .bo-msg { padding: 10px 14px; font-size: 14px; border-left: 4px solid; }
+  .bo-msg.ok { background: #e3f1e5; border-color: var(--floresta); }
+  .bo-msg.bad { background: #f9e1d9; border-color: var(--laranja); }
+  .bo-msg.warn { background: #fbf6d0; border-color: #c4b200; }
+  .bo-dl { display: grid; grid-template-columns: 160px 1fr; gap: 6px 14px; }
+  .bo-dl dt { color: var(--muted); }
+  .bo-dl dd { font-weight: 600; }
+  .bo-muted { color: var(--muted); }
+  .bo-pager { display: flex; gap: 10px; margin-top: 14px; }
+  .bo-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .bo-codes li { list-style: none; padding: 10px 12px; background: var(--paper); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .bo-codes code { font-family: ui-monospace, monospace; font-weight: 700; letter-spacing: .06em; }
+
+  .bo-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--noite); }
+  .bo-login-box { width: 100%; max-width: 400px; background: #fff; }
+  .bo-login-head { background: var(--azulao); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .bo-login-head span { font-family: var(--display); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--lima); }
+  .bo-login .bo-form { padding: 26px 28px 30px; }
+
+  .bo-checkin { max-width: 760px; }
+  .bo-scan { display: flex; gap: 10px; }
+  .bo-scan input { flex: 1; font-family: ui-monospace, monospace; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; padding: 14px 16px; }
+  .bo-video { width: 100%; max-height: 340px; background: #000; margin-top: 12px; object-fit: cover; }
+  .bo-result { margin-top: 18px; padding: 22px 24px; border-left: 8px solid; background: #fff; }
+  .bo-result.ok { border-color: var(--floresta); }
+  .bo-result.ok .bo-result-title { color: var(--floresta); }
+  .bo-result.warn { border-color: #c4b200; }
+  .bo-result.warn .bo-result-title { color: #7a6a00; }
+  .bo-result.bad { border-color: #9a3a1c; }
+  .bo-result.bad .bo-result-title { color: #9a3a1c; }
+  .bo-result-title { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.1; margin-bottom: 12px; }
+
+  @media (max-width: 900px) {
+    .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bo-grid2 { grid-template-columns: 1fr; }
+    .bo-user span { display: none; }
+    .bo-dl { grid-template-columns: 1fr; gap: 0; }
+    .bo-dl dd { margin-bottom: 8px; }
+  }
+}

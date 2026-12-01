@@ -19,6 +19,7 @@ import {
  */
 
 export const orderStatus = pgEnum("order_status", ["pending", "paid", "expired", "cancelled", "refunded"]);
+/* "refunded" = encomenda paga e depois anulada/reembolsada no backoffice (bilhetes anulados). */
 export const ticketStatus = pgEnum("ticket_status", ["valid", "used", "void"]);
 
 export const orders = pgTable(
@@ -96,6 +97,8 @@ export const tickets = pgTable(
     code: text("code").notNull().unique(),
     status: ticketStatus("status").notNull().default("valid"),
     usedAt: timestamp("used_at", { withTimezone: true }),
+    /** Email de quem fez o check-in. */
+    usedBy: text("used_by"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("tickets_order_idx").on(t.orderId)],
@@ -114,6 +117,23 @@ export const paymentEvents = pgTable(
   },
   (t) => [index("payment_events_order_idx").on(t.orderId)],
 );
+
+/** Ações feitas no backoffice (quem, o quê, quando). */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id"),
+    userEmail: text("user_email"),
+    action: text("action").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    details: jsonb("details"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_order_idx").on(t.orderId)],
+);
+
+export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;
 export type OrderLine = typeof orderLines.$inferSelect;
