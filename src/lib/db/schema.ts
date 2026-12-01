@@ -201,6 +201,35 @@ export const auditLog = pgTable(
   (t) => [index("audit_order_idx").on(t.orderId)],
 );
 
+/* ---------- Conteúdos do site (editáveis no backoffice) ---------- */
+
+/**
+ * Destaques (pop-up da homepage). O site mostra o destaque ativo dentro das
+ * datas; havendo vários, o mais recente. PT obrigatório, EN opcional (cai no PT).
+ */
+export const siteHighlights = pgTable("site_highlights", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  enabled: boolean("enabled").notNull().default(false),
+  startsOn: date("starts_on"),
+  endsOn: date("ends_on"),
+  eyebrowPt: text("eyebrow_pt"),
+  eyebrowEn: text("eyebrow_en"),
+  titlePt: text("title_pt").notNull(),
+  titleEn: text("title_en"),
+  textPt: text("text_pt"),
+  textEn: text("text_en"),
+  image: text("image"),
+  ctaTextPt: text("cta_text_pt"),
+  ctaTextEn: text("cta_text_en"),
+  /** Caminho no site sem idioma (ex.: /visitar#horarios) ou endereço https://… */
+  ctaLink: text("cta_link"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
 export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;

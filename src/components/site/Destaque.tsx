@@ -2,50 +2,42 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
-
-type DestaqueData = {
-  enabled?: boolean;
-  eyebrow?: string;
-  title?: string;
-  text?: string;
-  image?: string;
-  cta_text?: string;
-  cta_link?: string;
-};
+import { useLocale, useTranslations } from "next-intl";
+import type { PublicHighlight } from "@/lib/site/highlights";
 
 const STORAGE_KEY = "destaqueFechado";
 
 /**
- * Pop-up de destaque. Conteúdo em public/destaques.json (provisório;
- * passa para o Strapi numa fase seguinte). Fechado uma vez, não volta
- * a aparecer na mesma sessão.
+ * Pop-up de destaque. Conteúdo editado no backoffice (Site → Destaques),
+ * servido por /api/site/destaque. Fechado uma vez, esse destaque não volta a
+ * aparecer na mesma sessão (um destaque novo aparece).
  */
 export function Destaque() {
   const t = useTranslations("Site.destaque");
-  const [data, setData] = useState<DestaqueData | null>(null);
+  const locale = useLocale();
+  const [data, setData] = useState<PublicHighlight | null>(null);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(STORAGE_KEY)) return;
-    } catch {}
     let timer: number | undefined;
-    fetch("/destaques.json")
+    fetch(`/api/site/destaque?locale=${locale}`)
       .then((r) => r.json())
-      .then((d: DestaqueData) => {
-        if (!d || !d.enabled || !d.title) return;
+      .then(({ highlight: d }: { highlight: PublicHighlight | null }) => {
+        if (!d || !d.title) return;
+        try {
+          if (sessionStorage.getItem(STORAGE_KEY) === d.id) return;
+        } catch {}
         setData(d);
         timer = window.setTimeout(() => setShown(true), 1500);
       })
       .catch(() => {});
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [locale]);
 
   const close = () => {
     setShown(false);
     try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
+      if (data) sessionStorage.setItem(STORAGE_KEY, data.id);
     } catch {}
   };
 
@@ -65,8 +57,8 @@ export function Destaque() {
         <div className="eyebrow">{data?.eyebrow || t("eyebrow")}</div>
         <h3>{data?.title}</h3>
         <p>{data?.text}</p>
-        <a className="btn btn-az" href={data?.cta_link || "#"}>
-          {data?.cta_text || t("cta")}
+        <a className="btn btn-az" href={data?.ctaLink || "#"}>
+          {data?.ctaText || t("cta")}
         </a>
       </div>
     </div>

@@ -22,6 +22,12 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     ],
   },
   {
+    key: "site",
+    label: "Site",
+    adminOnly: true,
+    items: [{ href: "/backoffice/site/destaques", label: "Destaques", adminOnly: true }],
+  },
+  {
     key: "administracao",
     label: "Administração",
     adminOnly: true,
