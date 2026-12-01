@@ -467,13 +467,11 @@
         "p1": "O pedido de marcação inclui o nome da escola, os dados de contacto do responsável, o número de alunos e o tipo de atividade pretendida.",
         "p2": "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham.",
         "p3": "O preçário destas visitas pode ser consultado <link>aqui</link>. A realização das visitas com a componente de campo está condicionada às condições climatéricas e às horas das marés. Para mais informações e conselhos sobre estas visitas, contacte-nos.",
-        "cta": "Marcar visita escolar →",
-        "ctaHref": "#form-visitas-escolares"
+        "cta": "Marcar visita escolar →"
       },
       "form": {
         "eyebrow": "Marcação",
         "title": "Formulário Pedido de Visitas Escolares",
-        "subject": "Pedido de Visita Escolar — Museu da Lourinhã",
         "groups": {
           "visit": "01 · Dados da visita",
           "school": "02 · Dados da escola",
@@ -513,7 +511,19 @@
           "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham, tanto nas visitas dentro do Museu como nas atividades de campo. O Museu reserva-se o direito de terminar uma visita guiada, sem direito a reembolso, em caso de falta de bom comportamento dos alunos ou desrespeito pelo trabalho do guia. O Museu poderá cobrar à escola um valor de caução por eventuais danos causados nas instalações."
         ],
         "accept": "Declaro que li e aceito as condições acima descritas.",
-        "submit": "Submeter pedido →"
+        "submit": "Submeter pedido →",
+        "sending": "A enviar…",
+        "done": {
+          "title": "Pedido enviado com sucesso!",
+          "text": "Obrigado pelo seu pedido de marcação. A nossa equipa vai confirmar a disponibilidade e entrar em contacto consigo brevemente através do email ou telefone indicados."
+        },
+        "errors": {
+          "invalid": "Verifique os campos assinalados (o NIF tem 9 algarismos).",
+          "pastDate": "A data da visita tem de ser a partir de amanhã.",
+          "endBeforeArrival": "A hora de fim tem de ser depois da hora de chegada.",
+          "tooMany": "Já recebemos vários pedidos seus hoje. Para outras marcações, contacte o Museu.",
+          "server": "Não foi possível enviar o pedido. Tente de novo dentro de momentos ou contacte o Museu."
+        }
       }
     },
     "where": {
@@ -573,13 +583,6 @@
       "small": "O que vai ver",
       "label": "Exposições"
     }
-  },
-  "ObrigadoPage": {
-    "meta": "Pedido enviado",
-    "eyebrow": "Museu da Lourinhã · Visitas Escolares",
-    "title": "Pedido enviado com sucesso!",
-    "text": "Obrigado pelo seu pedido de marcação. A nossa equipa vai confirmar a disponibilidade e entrar em contacto consigo brevemente através do email ou telefone indicados.",
-    "cta": "Voltar a Visitas Escolares →"
   },
   "MuseuPage": {
     "meta": "Museu",

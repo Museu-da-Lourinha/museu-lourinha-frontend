@@ -309,6 +309,46 @@ export const publications = pgTable("publications", {
     .$onUpdate(() => new Date()),
 });
 
+/* ---------- Visitas escolares (pedidos do formulário da página Visitar) ---------- */
+
+export const schoolVisitStatus = pgEnum("school_visit_status", ["pendente", "confirmada", "recusada", "cancelada"]);
+
+/** Pedido de marcação de visita escolar. Geridos no backoffice (Visitas escolares). */
+export const schoolVisits = pgTable(
+  "school_visits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    status: schoolVisitStatus("status").notNull().default("pendente"),
+    visitDate: date("visit_date").notNull(),
+    arrival: text("arrival").notNull(),
+    endTime: text("end_time").notNull(),
+    schoolName: text("school_name").notNull(),
+    address: text("address").notNull(),
+    schoolYear: text("school_year").notNull(),
+    students: integer("students").notNull(),
+    companions: integer("companions").notNull(),
+    schoolPhone: text("school_phone").notNull(),
+    nif: text("nif").notNull(),
+    /** Atividade escolhida (texto em PT, da lista do formulário). */
+    activity: text("activity").notNull(),
+    teacher: text("teacher").notNull(),
+    mobile: text("mobile").notNull(),
+    email: text("email").notNull(),
+    locale: text("locale").notNull().default("pt"),
+    /** Notas internas do Museu (não são enviadas à escola). */
+    notes: text("notes"),
+    clientIp: text("client_ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("school_visits_status_idx").on(t.status, t.visitDate), index("school_visits_date_idx").on(t.visitDate)],
+);
+
+export type SchoolVisit = typeof schoolVisits.$inferSelect;
+
 export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;

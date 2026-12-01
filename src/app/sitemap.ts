@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 type Page = { path: string; changeFrequency: "weekly" | "monthly"; priority: number };
 
-/** Páginas públicas (as mesmas nas duas línguas). /obrigado e /pesquisa ficam de fora (noindex). */
+/** Páginas públicas (as mesmas nas duas línguas). /pesquisa fica de fora (noindex). */
 const PAGES: Page[] = [
   { path: "", changeFrequency: "weekly", priority: 1 },
   { path: ROUTES.visitar, changeFrequency: "monthly", priority: 0.9 },

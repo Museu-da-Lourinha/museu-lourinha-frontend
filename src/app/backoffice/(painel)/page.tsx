@@ -4,6 +4,7 @@ import { navFor } from "@/lib/backoffice/nav";
 import { sessionOccupancy } from "@/lib/backoffice/queries";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { dateLong } from "@/lib/backoffice/format";
+import { pendingSchoolVisits } from "@/lib/school-visits";
 
 export const metadata = { title: "Início" };
 
@@ -11,7 +12,7 @@ export const metadata = { title: "Início" };
 export default async function InicioPage() {
   const staff = await requireStaff();
   const today = lisbonToday().date;
-  const sessions = await sessionOccupancy(today, today);
+  const [sessions, schoolPending] = await Promise.all([sessionOccupancy(today, today), pendingSchoolVisits()]);
   const visitors = sessions.reduce((n, s) => n + s.paidSeats, 0);
   const entered = sessions.reduce((n, s) => n + s.ticketsUsed, 0);
 
@@ -33,6 +34,10 @@ export default async function InicioPage() {
           <span>Sessões com reservas</span>
           <strong>{sessions.length}</strong>
         </div>
+        <Link className="bo-kpi" href="/backoffice/visitas-escolares">
+          <span>Visitas escolares por tratar</span>
+          <strong>{schoolPending}</strong>
+        </Link>
       </div>
 
       <div className="bo-home-groups">

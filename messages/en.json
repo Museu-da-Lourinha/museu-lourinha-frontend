@@ -464,8 +464,63 @@
         "p1": "The booking request includes the school's name, the contact details of the person in charge, the number of students and the type of activity requested.",
         "p2": "Responsibility for student behaviour and safety rests entirely with the accompanying teachers.",
         "p3": "Visits with a field component depend on weather conditions and tides.",
-        "cta": "Book a school visit →",
-        "ctaHref": "mailto:reservas@museulourinha.org?subject=Marca%C3%A7%C3%A3o%20de%20Visita%20Escolar"
+        "cta": "Book a school visit →"
+      },
+      "form": {
+        "eyebrow": "Booking",
+        "title": "School Visit Request Form",
+        "groups": {
+          "visit": "01 · Visit details",
+          "school": "02 · School details",
+          "activity": "03 · Activity",
+          "contact": "04 · Teacher in charge"
+        },
+        "fields": {
+          "date": "Visit date",
+          "arrival": "Arrival time in Lourinhã",
+          "end": "Expected end time",
+          "schoolName": "School name",
+          "address": "Address",
+          "year": "School year",
+          "students": "Number of students",
+          "companions": "Number of accompanying adults",
+          "schoolPhone": "School phone number",
+          "nif": "Tax number (NIF)",
+          "activity": "Activity",
+          "teacher": "Teacher in charge",
+          "mobile": "Mobile number",
+          "email": "Email"
+        },
+        "choose": "Choose an option",
+        "activities": [
+          "Self-guided visit to the Museum",
+          "Guided visit to the Museum",
+          "Guided field visit - Praia do Caniçal + Praia de Porto Batel",
+          "Guided field visit - Accessible option - Praia do Caniçal + Praia de Porto Dinheiro",
+          "Guided visit Museum + Field - Praia do Caniçal + Praia de Porto Batel",
+          "Guided visit Museum + Field - Accessible option - Praia do Caniçal + Praia de Porto Dinheiro",
+          "Programme \"The Museum goes to School!\"",
+          "Special Schools Programme - Guided visit Museum + Field [Praia do Caniçal] + Dino Parque Lourinhã"
+        ],
+        "declTitle": "Statement of Responsibility",
+        "decl": [
+          "By registering the school for the Museum's activities, the teacher in charge acknowledges and accepts that:",
+          "The behaviour and safety of the students are the sole responsibility of the accompanying teachers, both during visits inside the Museum and during field activities. The Museum reserves the right to end a guided visit, without refund, in case of poor behaviour by the students or disrespect for the guide's work. The Museum may charge the school a deposit for any damage caused to the premises."
+        ],
+        "accept": "I declare that I have read and accept the conditions above.",
+        "submit": "Submit request →",
+        "sending": "Sending…",
+        "done": {
+          "title": "Request sent successfully!",
+          "text": "Thank you for your booking request. Our team will check availability and contact you shortly by email or phone."
+        },
+        "errors": {
+          "invalid": "Please check the highlighted fields (the NIF has 9 digits).",
+          "pastDate": "The visit date must be tomorrow or later.",
+          "endBeforeArrival": "The end time must be after the arrival time.",
+          "tooMany": "We have already received several requests from you today. For other bookings, please contact the Museum.",
+          "server": "The request could not be sent. Please try again shortly or contact the Museum."
+        }
       }
     },
     "where": {

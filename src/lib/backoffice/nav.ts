@@ -22,6 +22,11 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     ],
   },
   {
+    key: "visitas-escolares",
+    label: "Visitas escolares",
+    items: [{ href: "/backoffice/visitas-escolares", label: "Pedidos de marcação" }],
+  },
+  {
     key: "site",
     label: "Site",
     adminOnly: true,

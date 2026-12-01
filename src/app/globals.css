@@ -465,3 +465,26 @@
   .switch .lbl { margin-right: 4px; }
   .sw-pause { margin-left: 2px; }
 }
+
+/* Pedido de visita escolar em modal (<dialog>), com o formulário .school-form do protótipo. */
+@layer components {
+  .sf-dialog { width: min(900px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; background: transparent; overflow: auto; overscroll-behavior: contain; }
+  .sf-dialog::backdrop { background: rgba(15,23,51,.72); }
+  .sf-dialog .school-form { margin-top: 0; max-width: none; }
+  .sf-dialog .sf-head { position: relative; padding-right: 80px; }
+  .sf-dialog .sf-x { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; display: grid; place-items: center; color: #fff; border: 1px solid rgba(255,255,255,.5); }
+  .sf-dialog .sf-x:hover, .sf-dialog .sf-x:focus-visible { background: rgba(255,255,255,.15); outline: none; border-color: #fff; }
+  .sf-dialog .sf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .sf-dialog .sf-error { margin-top: 24px; padding: 14px 16px; border-left: 4px solid #b3261e; background: #fbeceb; color: #8c1d18; font-weight: 600; }
+  .sf-dialog .sf-error:focus { outline: none; }
+  .sf-dialog input[aria-invalid="true"], .sf-dialog select[aria-invalid="true"] { border-color: #b3261e; }
+  .sf-dialog .sf-done { padding: 40px; }
+  .sf-dialog .sf-done p { font-size: 18px; color: var(--muted); max-width: 60ch; }
+  .sf-dialog .sf-done .btn { margin-top: 26px; }
+  @media (max-width: 860px) { .sf-dialog .sf-done { padding: 26px; } .sf-dialog .sf-head { padding-right: 70px; } .sf-dialog .sf-x { top: 14px; right: 14px; } }
+}
+
+@layer components {
+  .bo-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bo-dl a { color: var(--azulao); text-decoration: underline; text-underline-offset: 2px; }
+}

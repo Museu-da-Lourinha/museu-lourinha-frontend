@@ -132,6 +132,7 @@ BILHETEIRA_EMAIL_FROM=
 BETTER_AUTH_SECRET=             # ≥ 32 caracteres aleatórios (sessões do backoffice)
 BETTER_AUTH_URL=                # URL do site
 NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
+SCHOOL_VISITS_EMAIL=            # quem recebe os pedidos de visita escolar (por omissão visitasml@museulourinha.org)
 ```
 
 ## Dependências novas (a aprovar)
@@ -163,6 +164,7 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 | D6 | Check-in com leitor de QR ou só pesquisa | Museu |
 | D8 | Vender todos os dias em julho e agosto? (o Regiondo só tem terça a domingo; o Museu abre todos os dias no verão) | Museu |
 | D7 | Prazo de rescisão do contrato Regiondo | Museu |
+| D10 | Visitas escolares: enviar email automático à escola ao confirmar/recusar? (hoje o Museu responde por email/telefone) | Museu |
 | D9 | Jornalistas: reserva online livre (até 2, uma por dia) ou só por pedido/acreditação? | Museu |
 
 ## Referências

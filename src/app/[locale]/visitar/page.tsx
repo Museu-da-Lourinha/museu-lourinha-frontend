@@ -12,7 +12,7 @@ import { PageMotion } from "@/components/site/SiteMotion";
 import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
 import { LiveStatus, Season, WeekBar } from "@/components/site/MuseumStatus";
-import { SchoolForm } from "@/components/visitar/SchoolForm";
+import { SchoolVisitDialog } from "@/components/visitar/SchoolForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -162,16 +162,8 @@ export default async function VisitarPage({ params }: Props) {
               <p>{t("school.howto.p2")}</p>
               <p>{t.rich("school.howto.p3", { link: (chunks) => <Link href={ROUTES.bilheteira}>{chunks}</Link> })}</p>
             </div>
-            <a className="btn btn-lm" href={t("school.howto.ctaHref")}>
-              {t("school.howto.cta")}
-            </a>
+            <SchoolVisitDialog cta={t("school.howto.cta")} />
           </div>
-          {/* O formulário só existe em PT (ainda por traduzir pelo Museu). */}
-          {t.has("school.form.title") && (
-            <div id="form-visitas-escolares" style={{ scrollMarginTop: 190 }}>
-              <SchoolForm />
-            </div>
-          )}
         </div>
       </section>
 

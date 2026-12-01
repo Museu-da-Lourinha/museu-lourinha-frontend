@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { isIndexable, publicSiteUrl } from "@/lib/seo";
 
 /**
- * /obrigado e /pesquisa não se bloqueiam aqui: têm noindex, e o Google tem de as poder ler para o ver.
+ * /pesquisa não se bloqueia aqui: tem noindex, e o Google tem de a poder ler para o ver.
  * Gerado a cada pedido, para seguir o domínio e o ambiente (previews da Vercel não se indexam). */
 export const dynamic = "force-dynamic";
 
