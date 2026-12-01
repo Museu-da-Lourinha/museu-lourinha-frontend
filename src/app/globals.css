@@ -187,3 +187,11 @@
     .bk-tickets li .bk-qty { grid-column: 1 / -1; justify-self: start; }
   }
 }
+
+/* Página da encomenda */
+@layer components {
+  .order-page { max-width: 640px; }
+  .order-tickets { margin-top: 26px; }
+  .order-tickets ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .order-tickets code { display: block; padding: 10px 12px; background: var(--paper); border-left: 4px solid var(--lima); font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--azulao); }
+}

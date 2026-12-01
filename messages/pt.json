@@ -861,8 +861,6 @@
         "total": "Total",
         "payWith": "Pagamento com MB WAY, referência Multibanco ou cartão.",
         "submit": "Continuar para pagamento",
-        "soonTitle": "Pagamento online em breve",
-        "soonText": "A compra de bilhetes neste site está em preparação. Por agora, contacte reservas@museulourinha.org ou +351 261 414 003.",
         "errors": {
           "date": "Escolha a data da visita.",
           "session": "Escolha o horário.",
@@ -873,7 +871,43 @@
           "name": "Indique o seu nome.",
           "email": "Indique um email válido.",
           "nif": "O NIF tem 9 algarismos.",
-          "terms": "Tem de aceitar os termos e condições."
+          "terms": "Tem de aceitar os termos e condições.",
+          "payError": "Não foi possível iniciar o pagamento. Tente de novo dentro de momentos.",
+          "soldOut": "Já não há lugares suficientes nesta sessão (restam {n})."
+        },
+        "sending": "A preparar o pagamento…"
+      },
+      "order": {
+        "crumb": "Encomenda {n}",
+        "parent": "Bilheteira",
+        "eyebrow": "Encomenda n.º {n}",
+        "summary": "A sua encomenda",
+        "total": "Total",
+        "payNow": "Pagar agora",
+        "tickets": "Bilhetes",
+        "ticketsHint": "Mostre estes códigos na receção do Museu. Vai também recebê-los por email.",
+        "again": "Voltar à bilheteira",
+        "state": {
+          "paid": {
+            "title": "Pagamento confirmado",
+            "text": "Obrigado! A sua encomenda está paga. Enviámos os bilhetes para {email}."
+          },
+          "pending": {
+            "title": "A confirmar o pagamento",
+            "text": "Estamos à espera da confirmação do pagamento. Esta página atualiza-se sozinha. Se pagou por referência Multibanco, a confirmação pode demorar algum tempo."
+          },
+          "cancelado": {
+            "title": "Pagamento cancelado",
+            "text": "O pagamento foi cancelado. Os lugares ficam reservados por pouco tempo: pode voltar a tentar agora."
+          },
+          "erro": {
+            "title": "O pagamento não foi concluído",
+            "text": "Houve um problema com o pagamento. Pode voltar a tentar agora."
+          },
+          "closed": {
+            "title": "Encomenda expirada",
+            "text": "O prazo para pagar esta encomenda terminou e os lugares foram libertados."
+          }
         }
       }
     }

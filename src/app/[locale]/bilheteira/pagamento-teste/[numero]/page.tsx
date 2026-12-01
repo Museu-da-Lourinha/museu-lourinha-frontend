@@ -1,0 +1,68 @@
+import { notFound, redirect } from "next/navigation";
+import { markPaid } from "@/lib/bilheteira/orders.server";
+import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
+import { formatPrice } from "@/lib/bilheteira/catalog";
+
+type Props = {
+  params: Promise<{ locale: string; numero: string }>;
+  searchParams: Promise<{ ok?: string; cancel?: string; amount?: string }>;
+};
+
+export const dynamic = "force-dynamic";
+
+/** Só deixa voltar para o próprio site. */
+function sameSite(u: string): string {
+  return u.startsWith(process.env.SITE_URL ?? "http://localhost") ? u : "/";
+}
+export const metadata = { robots: { index: false } };
+
+/**
+ * Página de pagamento FALSA (PAYMENT_PROVIDER=mock, nunca em produção): faz de
+ * ifthenpay para se poder testar o circuito todo sem chaves. "Pagar" chama o
+ * mesmo código que o callback real.
+ */
+export default async function PagamentoTestePage({ params, searchParams }: Props) {
+  if (!mockPaymentsEnabled()) notFound();
+  const { locale, numero } = await params;
+  const { ok = "/", cancel = "/", amount = "0" } = await searchParams;
+  const okUrl = sameSite(ok);
+
+  async function pay(formData: FormData) {
+    "use server";
+    if (!mockPaymentsEnabled()) return;
+    await markPaid(
+      { orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null },
+      "mock",
+    );
+    redirect(okUrl);
+  }
+
+  return (
+    <section className="sec">
+      <div className="container" style={{ maxWidth: 560 }}>
+        <div className="bk">
+          <div className="bk-head">
+            <span className="eyebrow">Teste · não é a ifthenpay</span>
+            <h3>Pagamento simulado #{numero}</h3>
+          </div>
+          <div className="bk-body">
+            <div className="bk-total">
+              <span>Total</span>
+              <strong>{formatPrice(Number(amount), locale)}</strong>
+            </div>
+            <form action={pay}>
+              {["MBWAY", "MB", "CCARD"].map((m) => (
+                <button key={m} className="btn btn-az bk-submit" name="method" type="submit" value={m}>
+                  Pagar com {m}
+                </button>
+              ))}
+            </form>
+            <a className="btn btn-ol bk-submit" href={sameSite(cancel)}>
+              Cancelar
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

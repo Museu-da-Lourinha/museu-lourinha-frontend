@@ -798,8 +798,6 @@
         "total": "Total",
         "payWith": "Pay with MB WAY, Multibanco reference or card.",
         "submit": "Continue to payment",
-        "soonTitle": "Online payment coming soon",
-        "soonText": "Buying tickets on this website is being prepared. For now, contact reservas@museulourinha.org or +351 261 414 003.",
         "errors": {
           "date": "Choose the date of your visit.",
           "session": "Choose a time.",
@@ -810,7 +808,43 @@
           "name": "Enter your name.",
           "email": "Enter a valid email.",
           "nif": "The NIF has 9 digits.",
-          "terms": "You must accept the terms and conditions."
+          "terms": "You must accept the terms and conditions.",
+          "payError": "The payment could not be started. Please try again in a moment.",
+          "soldOut": "There are not enough places left in this session ({n} left)."
+        },
+        "sending": "Preparing payment…"
+      },
+      "order": {
+        "crumb": "Order {n}",
+        "parent": "Tickets",
+        "eyebrow": "Order no. {n}",
+        "summary": "Your order",
+        "total": "Total",
+        "payNow": "Pay now",
+        "tickets": "Tickets",
+        "ticketsHint": "Show these codes at the Museum reception. You will also receive them by email.",
+        "again": "Back to tickets",
+        "state": {
+          "paid": {
+            "title": "Payment confirmed",
+            "text": "Thank you! Your order is paid. We sent the tickets to {email}."
+          },
+          "pending": {
+            "title": "Confirming your payment",
+            "text": "We are waiting for the payment confirmation. This page refreshes by itself. If you paid by Multibanco reference, confirmation may take a while."
+          },
+          "cancelado": {
+            "title": "Payment cancelled",
+            "text": "The payment was cancelled. Your places are held for a short time: you can try again now."
+          },
+          "erro": {
+            "title": "The payment was not completed",
+            "text": "There was a problem with the payment. You can try again now."
+          },
+          "closed": {
+            "title": "Order expired",
+            "text": "The time to pay for this order has ended and the places were released."
+          }
         }
       }
     }

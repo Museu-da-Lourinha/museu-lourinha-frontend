@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { applyReconciliation, expireOrders } from "@/lib/bilheteira/orders.server";
+import { listPayments } from "@/lib/bilheteira/payments/ifthenpay";
+import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
+
+/**
+ * GET /api/bilheteira/cron — tarefa agendada (Vercel Cron, ver vercel.json):
+ * 1. reconciliação: pagamentos das últimas 48 h na ifthenpay que não chegaram por callback;
+ * 2. expira encomendas pendentes fora de prazo e desativa os links.
+ * Protegida com CRON_SECRET (o Vercel envia "Authorization: Bearer <CRON_SECRET>").
+ */
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)
+    return new NextResponse("unauthorized", { status: 401 });
+
+  let reconciled = 0;
+  let reconcileError: string | undefined;
+  if (process.env.IFTHENPAY_BACKOFFICE_KEY && !mockPaymentsEnabled()) {
+    try {
+      const to = new Date();
+      reconciled = await applyReconciliation(await listPayments(new Date(to.getTime() - 48 * 3600_000), to));
+    } catch (e) {
+      reconcileError = String(e);
+      console.error("[bilheteira] reconciliação falhou", e);
+    }
+  }
+  const expired = await expireOrders();
+  return NextResponse.json({ reconciled, expired, reconcileError });
+}

@@ -23,9 +23,9 @@ const noopSubscribe = () => () => {};
 /**
  * Escolha de data, sessão e bilhetes + dados do comprador.
  *
- * Fase 1: ainda não há pagamento. O botão final valida tudo e mostra o resumo
- * com o aviso de que o pagamento online está em preparação. Na fase 2 passa a
- * enviar o pedido para POST /api/bilheteira/orders e a abrir a página da ifthenpay.
+ * O botão final valida tudo, envia para POST /api/bilheteira/orders (que volta a
+ * validar e calcular no servidor, e reserva os lugares) e abre a página de
+ * pagamento da ifthenpay.
  *
  * Só desenha depois de montar: as datas dependem do dia de hoje, e a página é
  * gerada no build (o HTML estático teria o "hoje" do dia do build).
@@ -40,7 +40,8 @@ export function BookingPanel({ product }: { product: Product }) {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [buyer, setBuyer] = useState({ name: "", email: "", nif: "", terms: false });
   const [submitted, setSubmitted] = useState(false);
-  const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const sessions = useMemo(() => (date ? sessionsOn(product, date) : []), [product, date]);
   const q = useMemo(
@@ -67,7 +68,7 @@ export function BookingPanel({ product }: { product: Product }) {
     setDate(d);
     const s = sessionsOn(product, d);
     setSession(s.length === 1 ? s[0].start : null);
-    setDone(false);
+    setServerErrors([]);
   };
 
   const step = (id: string, dir: 1 | -1) => {
@@ -80,7 +81,7 @@ export function BookingPanel({ product }: { product: Product }) {
       next = Math.max(0, Math.min(tk.maxQty, next));
       return { ...prev, [id]: next };
     });
-    setDone(false);
+    setServerErrors([]);
   };
 
   const errMsg = (e: OrderError) => {
@@ -105,14 +106,41 @@ export function BookingPanel({ product }: { product: Product }) {
   if (buyer.nif.trim() && !NIF_RE.test(buyer.nif.replace(/\s/g, ""))) buyerErrors.push(t("errors.nif"));
   if (!buyer.terms) buyerErrors.push(t("errors.terms"));
   const orderErrors = date ? q.errors.map(errMsg) : [t("errors.date")];
-  const allErrors = [...orderErrors, ...buyerErrors];
+  const allErrors = [...orderErrors, ...buyerErrors, ...serverErrors];
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (allErrors.length) return;
-    // Fase 2: POST /api/bilheteira/orders → link de pagamento ifthenpay.
-    setDone(true);
+    if (orderErrors.length || buyerErrors.length || sending) return;
+    setSending(true);
+    setServerErrors([]);
+    try {
+      const res = await fetch("/api/bilheteira/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product: product.slug,
+          date,
+          session,
+          quantities: qty,
+          buyer: { name: buyer.name, email: buyer.email, nif: buyer.nif },
+          terms: buyer.terms,
+          locale,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.redirectUrl) {
+        window.location.assign(data.redirectUrl);
+        return;
+      }
+      const errs: string[] = (data.errors ?? []).map((x: OrderError | { code: "sold-out"; left: number }) =>
+        x.code === "sold-out" ? t("errors.soldOut", { n: x.left }) : errMsg(x as OrderError) ?? t("errors.payError"),
+      );
+      setServerErrors(errs.length ? errs : [t("errors.payError")]);
+    } catch {
+      setServerErrors([t("errors.payError")]);
+    }
+    setSending(false);
   };
 
   return (
@@ -155,7 +183,7 @@ export function BookingPanel({ product }: { product: Product }) {
                     className={`bk-time${session === s.start ? " sel" : ""}`}
                     onClick={() => {
                       setSession(s.start);
-                      setDone(false);
+                      setServerErrors([]);
                     }}
                     type="button"
                   >
@@ -285,16 +313,9 @@ export function BookingPanel({ product }: { product: Product }) {
           </ul>
         )}
 
-        {done ? (
-          <div className="soonbox bk-done" role="status">
-            <p>{t("soonTitle")}</p>
-            <span>{t("soonText")}</span>
-          </div>
-        ) : (
-          <button className="btn btn-az bk-submit" type="submit">
-            {t("submit")} <span aria-hidden>→</span>
-          </button>
-        )}
+        <button aria-busy={sending} className="btn btn-az bk-submit" disabled={sending} type="submit">
+          {sending ? t("sending") : t("submit")} <span aria-hidden>→</span>
+        </button>
       </div>
     </form>
   );

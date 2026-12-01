@@ -69,14 +69,16 @@ Os produtos e preços hoje no Regiondo (10 produtos, p.ex. Visita Simples com 7 
 - [x] PT e EN. Atrás da flag `NEXT_PUBLIC_BILHETEIRA=propria`; sem ela, fica o widget do Regiondo.
 - [ ] Museu: traduções EN dos textos dos produtos (o Regiondo só os tem em PT) e revisão da microcopy nova.
 
-### Fase 2 · Encomendas e pagamento
-- [ ] Base de dados Neon (plano gratuito, via Vercel Marketplace) e migrações.
+### Fase 2 · Encomendas e pagamento — código feito (01/12/2026), falta testar com a ifthenpay
+- [x] Base de dados: esquema Drizzle (`src/lib/db/schema.ts`: orders, order_lines, tickets, payment_events), migrações em `drizzle/`, `npm run db:migrate`. Em dev: Postgres local.
+- [x] `POST /api/bilheteira/orders`: valida (zod), recalcula com o catálogo, verifica lotação numa transação com lock por sessão (testado: 10 pedidos em simultâneo para 6 lugares → 6 vendidos), reserva os lugares (`BILHETEIRA_HOLD_MINUTES`, 60 por omissão) e devolve o link ifthenpay. Bilhetes gratuitos ficam pagos logo.
+- [x] `GET /api/bilheteira/ifthenpay/callback`: chave anti-phishing (tempo constante), valor exato, idempotente, tudo registado em `payment_events`. Pago depois de expirar sem lugar → fica pago com `needs_attention` (para reembolso no backoffice).
+- [x] Página da encomenda `/bilheteira/encomenda/[id]?t=…` (retorno da ifthenpay): a confirmar (atualiza sozinha) / paga com códigos dos bilhetes / cancelada / expirada.
+- [x] `GET /api/bilheteira/cron` (Vercel Cron, 15 em 15 min, `CRON_SECRET`): reconciliação com a List of Payments das últimas 48 h + expiração e desativação de links.
+- [x] Pagamento simulado para desenvolvimento (`PAYMENT_PROVIDER=mock`; nunca em produção).
+- [ ] Com a conta de testes ifthenpay: confirmar o valor de REQUEST_STATUS para desativar links, o formato do `amount` na List of Payments, e se o callback de Pay by Link só chega em pagamentos concluídos.
+- [ ] Ativar o callback na ifthenpay (backoffice ou API "Activate Callback") com o URL acima.
 - [ ] Cópia de segurança diária da base de dados (GitHub Actions + pg_dump).
-- [ ] `POST /api/bilheteira/orders`: valida no servidor (preços nunca vêm do browser), verifica lotação, cria encomenda pendente e devolve o link de pagamento ifthenpay.
-- [ ] `GET /api/bilheteira/ifthenpay/callback`: valida chave anti-phishing, valor e id; idempotente; marca paga.
-- [ ] Páginas de retorno: sucesso ("a confirmar"), cancelado, erro.
-- [ ] Expiração de encomendas pendentes e libertação de lugares (Multibanco: só oferecer se a visita for daqui a ≥ 3 dias, a validar).
-- [ ] Reconciliação diária (Vercel Cron).
 
 ### Fase 3 · Documento fiscal e email
 - [ ] `InvoiceProvider` + implementação do software escolhido; motivo de isenção configurável por tipo de bilhete.
@@ -104,7 +106,12 @@ Equivalente ao que o Museu hoje faz no Regiondo, mas no nosso site:
 ```
 IFTHENPAY_GATEWAY_KEY=          # Pay by Link
 IFTHENPAY_ANTI_PHISHING_KEY=    # validação do callback
+IFTHENPAY_BACKOFFICE_KEY=       # reconciliação, reembolsos, ativação do callback
 IFTHENPAY_MBWAY_KEY=            # fase 5 (opcional)
+PAYMENT_PROVIDER=ifthenpay      # mock só em desenvolvimento
+BILHETEIRA_HOLD_MINUTES=60
+CRON_SECRET=
+SITE_URL=                       # ex. https://museulourinha.org
 DATABASE_URL=
 INVOICE_PROVIDER=               # ex. invoicexpress | moloni
 INVOICE_API_KEY=
@@ -118,7 +125,7 @@ NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 
 - Cliente Postgres + ORM leve (p.ex. `drizzle-orm` + driver Neon) para catálogo, encomendas e bilhetes.
 - Autenticação do backoffice (p.ex. Auth.js / Better Auth com email+password ou link mágico).
-- `zod` para validar pedidos e callbacks.
+- `zod` para validar pedidos e callbacks. (Aprovados e instalados: `drizzle-orm`, `postgres` (postgres.js, em vez do driver serverless do Neon: funciona com Neon e com Postgres local), `zod`, `drizzle-kit`.)
 - `resend` (ou SMTP do Museu) para emails.
 - `qrcode` para gerar os QR dos bilhetes; leitor de QR no check-in (p.ex. `@zxing/browser`) ou só pesquisa manual na 1.ª versão.
 - O SDK do software de faturação, se existir (senão `fetch`).
