@@ -23,7 +23,7 @@ export default async function ColaboradoresPage() {
       </p>
       <p style={{ marginBottom: 16 }}>
         <Link className="btn btn-az" href="/backoffice/site/colaboradores/novo">
-          Adicionar pessoa
+          Adicionar
         </Link>
       </p>
       <div className="bo-section">

@@ -20,7 +20,7 @@ export default async function EquipaPage() {
       </p>
       <p style={{ marginBottom: 16 }}>
         <Link className="btn btn-az" href="/backoffice/site/equipa/novo">
-          Adicionar pessoa
+          Adicionar
         </Link>
       </p>
       <div className="bo-section">
