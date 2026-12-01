@@ -1,52 +1,55 @@
 import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
+import { ROUTES } from "@/data/navigation";
+import { OWN_SHOP } from "@/lib/bilheteira/catalog";
+import { loadCatalog } from "@/lib/bilheteira/catalog.server";
+import { absUrl } from "@/lib/seo";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://museu-lourinha.pt";
+/** Gerado a cada pedido: os produtos da bilheteira mudam no backoffice. */
+export const dynamic = "force-dynamic";
 
-const LOCALES = ["pt", "en"] as const;
+type Page = { path: string; changeFrequency: "weekly" | "monthly"; priority: number };
 
-const SECTIONS = [
-  "sobre-nos",
-  "geal",
-  "visitar",
-  "loja-online",
-  "guardioes",
-] as const;
+/** Páginas públicas (as mesmas nas duas línguas). /obrigado e /pesquisa ficam de fora (noindex). */
+const PAGES: Page[] = [
+  { path: "", changeFrequency: "weekly", priority: 1 },
+  { path: ROUTES.visitar, changeFrequency: "monthly", priority: 0.9 },
+  { path: ROUTES.bilheteira, changeFrequency: "weekly", priority: 0.9 },
+  { path: ROUTES.museu, changeFrequency: "monthly", priority: 0.8 },
+  { path: ROUTES.exposicoes, changeFrequency: "monthly", priority: 0.8 },
+  { path: ROUTES.investigacao, changeFrequency: "monthly", priority: 0.7 },
+  { path: ROUTES.geal, changeFrequency: "monthly", priority: 0.6 },
+  { path: ROUTES.guardioes, changeFrequency: "monthly", priority: 0.6 },
+  { path: ROUTES.apoiar, changeFrequency: "monthly", priority: 0.6 },
+  { path: ROUTES.loja, changeFrequency: "monthly", priority: 0.5 },
+];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = [];
-
-  // Home pages per locale
-  for (const locale of LOCALES) {
-    entries.push({
-      url: `${SITE_URL}/${locale}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-      alternates: {
-        languages: Object.fromEntries(
-          LOCALES.map((l) => [l, `${SITE_URL}/${l}`])
-        ),
-      },
-    });
+/** Produtos ativos da bilheteira própria. Se a base de dados falhar, o sitemap sai sem eles. */
+async function productPages(): Promise<Page[]> {
+  if (!OWN_SHOP) return [];
+  try {
+    const products = await loadCatalog();
+    return products
+      .filter((p) => p.active)
+      .map((p) => ({ path: `${ROUTES.bilheteira}/${p.slug}`, changeFrequency: "weekly", priority: 0.7 }));
+  } catch (err) {
+    console.error("[sitemap] catálogo da bilheteira indisponível:", err);
+    return [];
   }
+}
 
-  // Section pages per locale
-  for (const locale of LOCALES) {
-    for (const section of SECTIONS) {
-      entries.push({
-        url: `${SITE_URL}/${locale}/${section}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.8,
-        alternates: {
-          languages: Object.fromEntries(
-            LOCALES.map((l) => [l, `${SITE_URL}/${l}/${section}`])
-          ),
-        },
-      });
-    }
-  }
-
-  return entries;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages = [...PAGES, ...(await productPages())];
+  return pages.flatMap(({ path, changeFrequency, priority }) => {
+    const languages = {
+      ...Object.fromEntries(routing.locales.map((l) => [l, absUrl(l, path)])),
+      "x-default": absUrl(routing.defaultLocale, path),
+    };
+    return routing.locales.map((locale) => ({
+      url: absUrl(locale, path),
+      changeFrequency,
+      priority,
+      alternates: { languages },
+    }));
+  });
 }

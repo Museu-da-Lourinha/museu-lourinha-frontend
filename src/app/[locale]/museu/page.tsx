@@ -9,6 +9,8 @@ import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -40,7 +42,7 @@ const TEAM = [
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "MuseuPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/museu", title: t("meta"), description: excerpt(t("lead"), (t.raw("about.prose") as string[])[0]) });
 }
 
 export default async function MuseuPage({ params }: Props) {
@@ -198,6 +200,7 @@ export default async function MuseuPage({ params }: Props) {
       </section>
 
       <NextPage href={ROUTES.exposicoes} small={t("next.small")} label={t("next.label")} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/museu" }]} />
       <PageMotion />
     </>
   );

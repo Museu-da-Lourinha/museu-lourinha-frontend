@@ -7,6 +7,21 @@
  * - Encerra a 1 jan, 1 mai, 25 dez e no domingo de Páscoa.
  */
 
+/** Horário (horas decimais). Fonte única para o estado "Aberto agora" e para os dados estruturados (JSON-LD). */
+export const SCHEDULE = {
+  am: [10, 13],
+  /** Setembro a junho, terça a domingo. */
+  regular: { pm: [14, 18], closedWeekday: 1 },
+  /** Julho e agosto (meses 6 e 7), todos os dias. */
+  summer: { months: [6, 7], pm: [14.5, 18.5] },
+  /** Feriados fixos [mês 0-11, dia]; o domingo de Páscoa calcula-se com easterSunday(). */
+  holidays: [
+    [0, 1],
+    [4, 1],
+    [11, 25],
+  ],
+} as const;
+
 export type MuseumStatus = {
   open: boolean;
   title: string;
@@ -87,13 +102,11 @@ export function museumStatus(locale: string, now: Date = lisbonNow()): MuseumSta
     day = now.getDate(),
     y = now.getFullYear(),
     h = now.getHours() + now.getMinutes() / 60;
-  const summer = m === 6 || m === 7;
+  const summer = (SCHEDULE.summer.months as readonly number[]).includes(m);
   const [em, ed] = easterSunday(y);
-  const holiday =
-    (m === 0 && day === 1) || (m === 4 && day === 1) || (m === 11 && day === 25) || (m === em && day === ed);
-  const openDay = !holiday && (summer || d !== 1);
-  const pmStart = summer ? 14.5 : 14,
-    pmEnd = summer ? 18.5 : 18;
+  const holiday = SCHEDULE.holidays.some(([hm, hd]) => m === hm && day === hd) || (m === em && day === ed);
+  const openDay = !holiday && (summer || d !== SCHEDULE.regular.closedWeekday);
+  const [pmStart, pmEnd] = summer ? SCHEDULE.summer.pm : SCHEDULE.regular.pm;
   const f = (x: number) => formatHour(x, locale);
   const hours = `${f(10)} › ${f(13)} · ${f(pmStart)} › ${f(pmEnd)}`;
   const L = locale === "en" ? LABELS.en(f) : LABELS.pt();

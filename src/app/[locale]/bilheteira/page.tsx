@@ -8,6 +8,8 @@ import { ROUTES } from "@/data/navigation";
 import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 import { RegiondoWidget, type BookingTab } from "@/components/bilheteira/RegiondoWidget";
 import { ShopTabs, type ShopTab } from "@/components/bilheteira/ShopTabs";
 import { OWN_SHOP, formatDuration, formatPrice, fromPrice, tx } from "@/lib/bilheteira/catalog";
@@ -63,7 +65,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "BilheteiraPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/bilheteira", title: t("meta"), description: excerpt((await getTranslations({ locale, namespace: "HomePage" }))("visit.cards.bilheteira.text")) });
 }
 
 export default async function BilheteiraPage({ params }: Props) {
@@ -111,6 +113,7 @@ export default async function BilheteiraPage({ params }: Props) {
       </section>
 
       <NextPage href={ROUTES.visitar} small={t("next.small")} label={t("next.label")} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/bilheteira" }]} />
       <PageMotion />
     </>
   );

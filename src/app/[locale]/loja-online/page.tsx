@@ -7,6 +7,8 @@ import { ROUTES } from "@/data/navigation";
 import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -29,7 +31,7 @@ const CAT_ICONS = [
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "LojaPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/loja-online", title: t("meta"), description: excerpt(t("lead")) });
 }
 
 export default async function LojaPage({ params }: Props) {
@@ -60,6 +62,7 @@ export default async function LojaPage({ params }: Props) {
         </div>
       </section>
       <NextPage href={ROUTES.visitar} small={t("next.small")} label={t("next.label")} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/loja-online" }]} />
       <PageMotion />
     </>
   );

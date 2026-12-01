@@ -9,6 +9,8 @@ import type { LocalizedText } from "@/data/bilheteira";
 import { PageHero } from "@/components/site/PageHero";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 import { BookingPanel } from "@/components/bilheteira/BookingPanel";
 import { OWN_SHOP, formatDuration, formatPrice, tx } from "@/lib/bilheteira/catalog";
 import { getProduct } from "@/lib/bilheteira/catalog.server";
@@ -27,7 +29,13 @@ export async function generateMetadata({ params }: Props) {
   const p = await getProduct(produto);
   if (!p) return {};
   const t = await getTranslations({ locale, namespace: "BilheteiraPage" });
-  return { title: `${tx(p.name, locale)} · ${t("meta")}` };
+  return pageMetadata({
+    locale,
+    path: `${ROUTES.bilheteira}/${p.slug}`,
+    title: `${tx(p.name, locale)} · ${t("meta")}`,
+    description: excerpt(...p.description.map((x) => tx(x, locale))),
+    image: p.image ? { url: p.image, alt: tx(p.name, locale) } : undefined,
+  });
 }
 
 /** Dias da semana do produto, por extenso e por ordem (segunda primeiro). */
@@ -64,7 +72,7 @@ export default async function ProdutoPage({ params }: Props) {
       <section className="sec">
         <div className="container bk-layout">
           <div className="bk-info">
-            <img alt="" className="bk-img reveal" src={p.image} />
+            <img alt={name} className="bk-img reveal" src={p.image} />
             <div className="prose reveal">
               {list(p.description).map((x) => (
                 <p key={x}>{x}</p>
@@ -172,6 +180,13 @@ export default async function ProdutoPage({ params }: Props) {
       </section>
 
       <NextPage href={ROUTES.bilheteira} small={t("crumb")} label={t("shop.product.all")} />
+      <BreadcrumbJsonLd
+        locale={locale}
+        items={[
+          { name: t("crumb"), path: ROUTES.bilheteira },
+          { name, path: `${ROUTES.bilheteira}/${p.slug}` },
+        ]}
+      />
       <PageMotion />
     </>
   );

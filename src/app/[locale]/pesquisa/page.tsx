@@ -5,11 +5,18 @@ import { routing } from "@/i18n/routing";
 import { search } from "@/lib/algolia";
 import { SearchResults } from "@/components/SearchResults";
 import type { SearchLocale } from "@/types/search";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ q?: string }>;
 };
+
+export async function generateMetadata({ params }: Pick<Props, "params">) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Search" });
+  return pageMetadata({ locale, path: "/pesquisa", title: t("label"), noindex: true });
+}
 
 export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params;

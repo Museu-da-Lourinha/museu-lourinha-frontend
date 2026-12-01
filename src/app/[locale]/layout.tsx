@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -7,9 +8,8 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteMotion } from "@/components/site/SiteMotion";
 import { Lightbox } from "@/components/site/Lightbox";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://museu-lourinha.pt";
+import { JsonLd } from "@/components/site/JsonLd";
+import { DEFAULT_SHARE_IMAGE, SITE_NAME, excerpt, isIndexable, publicSiteUrl, siteJsonLd } from "@/lib/seo";
 
 type Props = {
   children: React.ReactNode;
@@ -20,33 +20,27 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: Props) {
+/**
+ * Metadados base de todas as páginas. Canonical e hreflang são definidos por cada
+ * página (pageMetadata em src/lib/seo.ts), para nunca herdarem os da homepage.
+ */
+export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Home" });
-  const title = t("title");
-  const description = t("welcome");
-
+  const t = await getTranslations({ locale, namespace: "HomePage" });
+  const description = excerpt(t("hero.title"), t("hero.p1"), t("hero.p2"));
   return {
-    title: {
-      default: title,
-      template: `%s | ${title}`,
-    },
+    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
     description,
-    metadataBase: new URL(SITE_URL),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, `/${l}`])
-      ),
-    },
+    metadataBase: new URL(publicSiteUrl()),
+    applicationName: SITE_NAME,
     openGraph: {
-      title,
-      description,
-      url: `${SITE_URL}/${locale}`,
-      siteName: title,
-      locale: locale === "pt" ? "pt_PT" : "en_GB",
       type: "website",
+      siteName: SITE_NAME,
+      locale: locale === "en" ? "en_GB" : "pt_PT",
+      images: [{ ...DEFAULT_SHARE_IMAGE, alt: SITE_NAME }],
     },
+    twitter: { card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE.url] },
+    ...(isIndexable() ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -60,24 +54,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const messages = await getMessages();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Museum",
-    name: "Museu da Lourinhã",
-    url: SITE_URL,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Lourinhã",
-      addressCountry: "PT",
-    },
-  };
-
   return (
     <NextIntlClientProvider messages={messages}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={siteJsonLd(locale)} />
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />

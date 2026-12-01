@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NOINDEX } from "@/lib/seo";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -17,7 +18,7 @@ type Props = {
 };
 
 export const dynamic = "force-dynamic";
-export const metadata = { robots: { index: false } };
+export const metadata = NOINDEX;
 
 /** Página da encomenda: retorno da ifthenpay e link que o comprador guarda. */
 export default async function EncomendaPage({ params, searchParams }: Props) {

@@ -6,6 +6,8 @@ import { routing } from "@/i18n/routing";
 import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -24,7 +26,7 @@ const PRICE_LINKS = [
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "GuardioesPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/guardioes", title: t("meta"), description: excerpt(t("lead")) });
 }
 
 export default async function GuardioesPage({ params }: Props) {
@@ -166,6 +168,7 @@ export default async function GuardioesPage({ params }: Props) {
           </a>
         </div>
       </section>
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/guardioes" }]} />
       <PageMotion />
     </>
   );

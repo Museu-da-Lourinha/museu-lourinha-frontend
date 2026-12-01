@@ -6,6 +6,8 @@ import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 import { BlockView } from "@/components/investigacao/Blocks";
 import type { AccItem, InvestigacaoContent } from "@/components/investigacao/types";
 import pt from "@/content/investigacao/pt.json";
@@ -35,7 +37,15 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  return { title: CONTENT[locale]?.hero.title };
+  const c = CONTENT[locale];
+  if (!c) return {};
+  return pageMetadata({ locale, path: "/investigacao-cientifica", title: c.hero.title, description: excerpt(firstProse(c)) });
+}
+
+/** Primeiro parágrafo de texto da página (para a meta description). */
+function firstProse(c: InvestigacaoContent): string | undefined {
+  const html = JSON.stringify(c.sections[0]?.blocks ?? []).match(/"html":"((?:[^"\\]|\\.)*)"/)?.[1];
+  return html ? (JSON.parse(`"${html}"`) as string).split("</p>")[0] : undefined;
 }
 
 /** Substitui um bloco de acordeões (o n-ésimo da secção) pelos itens da base de dados. */
@@ -106,6 +116,7 @@ export default async function InvestigacaoPage({ params }: Props) {
       ))}
 
       <NextPage href={stripLocale(c.next.href)} small={c.next.small} label={c.next.label} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: c.hero.crumb, path: "/investigacao-cientifica" }]} />
       <PageMotion />
     </>
   );

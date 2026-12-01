@@ -1,14 +1,26 @@
 import type { MetadataRoute } from "next";
+import { isIndexable, publicSiteUrl } from "@/lib/seo";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://museu-lourinha.pt";
+/**
+ * /obrigado e /pesquisa não se bloqueiam aqui: têm noindex, e o Google tem de as poder ler para o ver.
+ * Gerado a cada pedido, para seguir o domínio e o ambiente (previews da Vercel não se indexam). */
+export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
+  const base = publicSiteUrl();
+  if (!isIndexable()) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: ["/", "/api/media/"],
+      disallow: [
+        "/backoffice",
+        "/api/",
+        "/*/bilheteira/encomenda/",
+        "/*/bilheteira/pagamento-teste/",
+      ],
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${base}/sitemap.xml`,
+    host: base,
   };
 }

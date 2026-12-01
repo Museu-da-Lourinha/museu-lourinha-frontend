@@ -6,6 +6,8 @@ import { routing } from "@/i18n/routing";
 import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -19,7 +21,7 @@ type Role = { title: string; alt: string; items: string[] };
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "ApoiarPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/apoiar", title: t("meta"), description: excerpt(t("lead")) });
 }
 
 export default async function ApoiarPage({ params }: Props) {
@@ -127,6 +129,7 @@ export default async function ApoiarPage({ params }: Props) {
           </p>
         </div>
       </section>
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/apoiar" }]} />
       <PageMotion />
     </>
   );

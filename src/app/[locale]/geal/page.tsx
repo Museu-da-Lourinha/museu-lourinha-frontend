@@ -10,6 +10,8 @@ import { SubNav } from "@/components/site/SubNav";
 import { NextPage } from "@/components/site/NextPage";
 import { Accordion } from "@/components/site/Accordion";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -32,7 +34,7 @@ type Year = { year: string; groups: { title: string; docs: [string, string][] }[
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "GealPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/geal", title: t("meta"), description: excerpt(t("lead"), t("history.text")) });
 }
 
 export default async function GealPage({ params }: Props) {
@@ -111,6 +113,7 @@ export default async function GealPage({ params }: Props) {
       {t.has("docs.title") ? <DocsSection t={t} /> : <DocsSoonSection t={t} />}
 
       <NextPage href={ROUTES.museu} small={t("next.small")} label={t("next.label")} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/geal" }]} />
       <PageMotion />
     </>
   );

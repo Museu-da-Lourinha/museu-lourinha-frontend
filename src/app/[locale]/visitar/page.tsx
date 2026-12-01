@@ -9,6 +9,8 @@ import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { NextPage } from "@/components/site/NextPage";
 import { PageMotion } from "@/components/site/SiteMotion";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { excerpt, pageMetadata } from "@/lib/seo";
 import { LiveStatus, Season, WeekBar } from "@/components/site/MuseumStatus";
 import { SchoolForm } from "@/components/visitar/SchoolForm";
 
@@ -37,7 +39,7 @@ const MAP_IMG = "/img/assets/visitar/mapa-museu-lourinha.png";
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "VisitarPage" });
-  return { title: t("meta") };
+  return pageMetadata({ locale, path: "/visitar", title: t("meta"), description: excerpt(t("plan.title"), t("where.text"), t("hours.text")) });
 }
 
 export default async function VisitarPage({ params }: Props) {
@@ -289,6 +291,7 @@ export default async function VisitarPage({ params }: Props) {
       </section>
 
       <NextPage href={ROUTES.exposicoes} small={t("next.small")} label={t("next.label")} />
+      <BreadcrumbJsonLd locale={locale} items={[{ name: t("crumb"), path: "/visitar" }]} />
       <PageMotion />
     </>
   );
