@@ -8,6 +8,10 @@ const STRAPI_URL = new URL(
 );
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Fotografias carregadas no backoffice (são reduzidas no servidor antes de guardar).
+    serverActions: { bodySizeLimit: "12mb" },
+  },
   images: {
     remotePatterns: [
       {
@@ -30,6 +34,11 @@ const nextConfig: NextConfig = {
           value: "camera=(), microphone=(), geolocation=()",
         },
       ],
+    },
+    {
+      // Backoffice: a câmara é usada no check-in (leitura de QR).
+      source: "/backoffice/:path*",
+      headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
     },
   ],
 };

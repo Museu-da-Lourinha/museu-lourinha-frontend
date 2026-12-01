@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { siteHighlights } from "@/lib/db/schema";
 import { deleteHighlight } from "@/lib/backoffice/site-actions";
 import { HighlightForm } from "@/components/backoffice/HighlightForm";
+import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 
 export const metadata = { title: "Destaque" };
 
@@ -32,9 +33,7 @@ export default async function DestaquePage({ params }: { params: Promise<{ id: s
       </div>
       {h && (
         <form action={deleteHighlight.bind(null, h.id)}>
-          <button className="bo-btn-sm bad" type="submit">
-            Apagar destaque
-          </button>
+          <ConfirmButton message="Apagar este destaque? Esta ação não se pode desfazer.">Apagar destaque</ConfirmButton>
         </form>
       )}
     </>

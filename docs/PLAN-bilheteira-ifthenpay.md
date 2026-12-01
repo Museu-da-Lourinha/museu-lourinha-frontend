@@ -93,7 +93,8 @@ O backoffice é do Museu todo, não só da bilheteira: menu lateral por temas (`
 **Conteúdos do site no backoffice, sem Strapi** (decisão de 01/12/2026):
 - [x] Destaques (pop-up da homepage): tabela `site_highlights`, `/api/site/destaque`, backoffice → Site → Destaques (PT/EN, datas, imagem, botão). Substitui `public/destaques.json`.
 - [ ] Notícias / convocatórias, eventos, avisos: falta o desenho (não existe no protótipo) e a decisão de onde aparecem.
-- [ ] Carregar imagens (armazenamento, ex. Vercel Blob).
+- [x] Imagens: `src/lib/media/storage.ts` — Vercel Blob em produção (`BLOB_READ_WRITE_TOKEN`), pasta `.uploads/` em desenvolvimento; reduzidas e comprimidas com `sharp` ao carregar.
+- [x] Equipa de investigação (página Investigação Científica): tabela `team_members` (carga inicial `npm run team:seed`, igual ao protótipo), backoffice → Site → Equipa de investigação (adicionar, editar, fotografia, enquadramento, ordem, esconder, remover). A página atualiza ao gravar; se a base de dados falhar, mostra a equipa do ficheiro.
 - [x] Login (Better Auth, email + password, sem registo público). Papéis: **Administração** (tudo) e **Receção** (check-in, encomendas, fatura, reenvio de email). Primeira conta: `npm run backoffice:admin -- <email> <nome> <password>`.
 - [x] Painel: receita, encomendas, visitantes e valor médio (7/30/90/365 dias), receita por dia, por visita e por método de pagamento, sessões de hoje, alertas (pago sem lugar, email por enviar).
 - [x] Sessões: vendidos, a aguardar pagamento, livres e entradas, por sessão.

@@ -323,7 +323,21 @@
   .bo-edit-head img { width: 96px; height: 64px; object-fit: cover; }
   .bo-edit-head .bo-h2 { margin: 0; }
 
+  .bo-photo-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .bo-photo { aspect-ratio: 4 / 5; background: var(--paper); display: grid; place-items: center; overflow: hidden; color: var(--muted); font-size: 13px; }
+  .bo-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .bo-people { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .bo-people li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; background: var(--paper); }
+  .bo-people li.off { opacity: .55; }
+  .bo-people img { width: 56px; height: 56px; object-fit: cover; }
+  .bo-people a { font-weight: 700; color: var(--azulao); }
+  .bo-people small { display: block; color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .bo-order { display: flex; gap: 4px; }
+  .bo-order button:disabled { opacity: .3; cursor: default; }
+
   @media (max-width: 900px) {
+    .bo-photo-row { grid-template-columns: 1fr; }
+    .bo-photo { max-width: 200px; }
     .bo-pair { grid-template-columns: 1fr; }
     .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bo-grid2 { grid-template-columns: 1fr; }

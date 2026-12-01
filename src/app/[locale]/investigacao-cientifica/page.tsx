@@ -10,12 +10,19 @@ import { BlockView } from "@/components/investigacao/Blocks";
 import type { InvestigacaoContent } from "@/components/investigacao/types";
 import pt from "@/content/investigacao/pt.json";
 import en from "@/content/investigacao/en.json";
+import { teamCards } from "@/lib/site/team";
 
 /**
  * Investigação Científica. O conteúdo (equipa, projetos, publicações, coleções)
  * é extenso, por isso vive em src/content/investigacao/{pt,en}.json em vez de
- * messages/ — extraído 1:1 do protótipo. Candidato natural a passar para o Strapi.
+ * messages/ — extraído 1:1 do protótipo.
+ *
+ * A Equipa de Investigação vem da base de dados (backoffice → Site → Equipa de
+ * investigação). Se a base de dados falhar, mostra a equipa do ficheiro.
  */
+
+/** Atualizada ao gravar no backoffice (revalidatePath); de 5 em 5 min por segurança. */
+export const revalidate = 300;
 const CONTENT: Record<string, InvestigacaoContent> = {
   pt: pt as InvestigacaoContent,
   en: en as InvestigacaoContent,
@@ -30,6 +37,21 @@ export async function generateMetadata({ params }: Props) {
   return { title: CONTENT[locale]?.hero.title };
 }
 
+/** Substitui os cartões da equipa pelos da base de dados. */
+async function withDynamicTeam(c: InvestigacaoContent, locale: string): Promise<InvestigacaoContent> {
+  let cards;
+  try {
+    cards = await teamCards(locale);
+  } catch (e) {
+    console.error("[investigacao] equipa da base de dados indisponível; a usar o ficheiro", e);
+    return c;
+  }
+  return {
+    ...c,
+    sections: c.sections.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.t === "team" ? { ...b, cards } : b)) })),
+  };
+}
+
 /** O NextPage recebe hrefs sem prefixo de idioma (o Link acrescenta-o). */
 const stripLocale = (href: string) => href.replace(/^\/(pt|en)(?=\/|$)/, "") || "/";
 
@@ -37,7 +59,7 @@ export default async function InvestigacaoPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const c = CONTENT[locale];
+  const c = await withDynamicTeam(CONTENT[locale], locale);
 
   return (
     <>

@@ -230,6 +230,33 @@ export const siteHighlights = pgTable("site_highlights", {
     .$onUpdate(() => new Date()),
 });
 
+/**
+ * Equipa de investigação (página Investigação Científica). Textos simples:
+ * afiliação = uma linha por linha; bio = parágrafos separados por linha em branco
+ * (emails e endereços https viram ligações automaticamente).
+ */
+export const teamMembers = pgTable("team_members", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  namePt: text("name_pt").notNull(),
+  nameEn: text("name_en"),
+  rolePt: text("role_pt").notNull(),
+  roleEn: text("role_en"),
+  affPt: text("aff_pt"),
+  affEn: text("aff_en"),
+  bioPt: text("bio_pt"),
+  bioEn: text("bio_en"),
+  photo: text("photo"),
+  /** Enquadramento da foto (object-position), ex. "top" ou "center 25%". */
+  photoPosition: text("photo_position"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
 export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;
