@@ -9,7 +9,7 @@ import { linkify } from "./team";
  * para o HTML dos acordeões do protótipo.
  */
 
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const attr = (s: string) => esc(s).replace(/"/g, "&quot;");
 const paras = (s: string | null) =>
   (s ?? "")

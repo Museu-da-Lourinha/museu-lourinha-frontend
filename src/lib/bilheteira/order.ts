@@ -22,7 +22,9 @@ export type OrderError =
   | { code: "no-tickets" }
   | { code: "min-qty"; ticketId: string; min: number }
   | { code: "max-qty"; ticketId: string; max: number }
-  | { code: "capacity"; max: number };
+  | { code: "capacity"; max: number }
+  /** Bilhetes gratuitos só acompanhados de bilhetes pagos (e no máximo tantos quantos os pagos). */
+  | { code: "free-ratio"; max: number };
 
 export type Quote = { lines: OrderLine[]; totalCents: number; seats: number; errors: OrderError[] };
 
@@ -41,6 +43,13 @@ export function quote(product: Product, req: Omit<OrderRequest, "product">, now:
   }
 
   if (!lines.length) errors.push({ code: "no-tickets" });
+  // Sem esta regra, encomendas só com bilhetes gratuitos ficavam pagas sem pagamento:
+  // qualquer pessoa podia esgotar sessões e mandar emails para qualquer endereço.
+  const byId = new Map(product.tickets.map((t) => [t.id, t]));
+  const seatsOf = (free: boolean) =>
+    lines.filter((l) => (l.unitCents === 0) === free).reduce((n, l) => n + l.qty * (byId.get(l.ticketId)?.seats ?? 1), 0);
+  const freeSeats = seatsOf(true);
+  if (freeSeats > 0 && freeSeats > seatsOf(false)) errors.push({ code: "free-ratio", max: seatsOf(false) });
   if (!sessionsOn(product, req.date, now).some((s) => s.start === req.session)) errors.push({ code: "no-session" });
   // Lotação total da sessão; as vendas já feitas entram na fase 2 (base de dados).
   if (product.capacity !== null && seats > product.capacity) errors.push({ code: "capacity", max: product.capacity });

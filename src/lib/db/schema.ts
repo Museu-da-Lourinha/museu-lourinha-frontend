@@ -109,6 +109,8 @@ export const orders = pgTable(
     buyerEmail: text("buyer_email").notNull(),
     buyerNif: text("buyer_nif"),
     locale: text("locale").notNull().default("pt"),
+    /** IP de quem criou a encomenda (só para limitar abusos; apagar com os dados pessoais). */
+    clientIp: text("client_ip"),
     /** Lugares reservados até aqui enquanto o pagamento não chega. */
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     paymentUrl: text("payment_url"),

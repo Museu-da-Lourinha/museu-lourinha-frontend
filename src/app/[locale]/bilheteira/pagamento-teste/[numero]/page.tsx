@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { NOINDEX } from "@/lib/seo";
 import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { formatPrice } from "@/lib/bilheteira/catalog";
@@ -12,9 +13,14 @@ export const dynamic = "force-dynamic";
 
 /** Só deixa voltar para o próprio site. */
 function sameSite(u: string): string {
-  return u.startsWith(process.env.SITE_URL ?? "http://localhost") ? u : "/";
+  // Compara a origem exata (um simples startsWith aceitaria http://localhost.evil.com).
+  try {
+    return new URL(u).origin === new URL(process.env.SITE_URL ?? "http://localhost:3000").origin ? u : "/";
+  } catch {
+    return "/";
+  }
 }
-export const metadata = { robots: { index: false } };
+export const metadata = NOINDEX;
 
 /**
  * Página de pagamento FALSA (PAYMENT_PROVIDER=mock, nunca em produção): faz de

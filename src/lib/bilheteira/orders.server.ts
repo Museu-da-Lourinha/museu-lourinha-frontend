@@ -23,6 +23,12 @@ import { ticketEmail } from "./email/ticket-email";
 
 /** Minutos que os lugares ficam reservados à espera do pagamento. */
 const HOLD_MINUTES = Number(process.env.BILHETEIRA_HOLD_MINUTES ?? 60);
+/**
+ * Encomendas por pagar (ainda a reservar lugares) permitidas ao mesmo tempo por email
+ * e por IP: impede que alguém esgote sessões com encomendas que nunca paga.
+ */
+const MAX_PENDING_PER_EMAIL = 2;
+const MAX_PENDING_PER_IP = 4;
 
 export type CreateOrderInput = {
   product: string;
@@ -31,11 +37,12 @@ export type CreateOrderInput = {
   quantities: Record<string, number>;
   buyer: { name: string; email: string; nif?: string };
   locale: string;
+  clientIp?: string | null;
 };
 
 export class OrderRejected extends Error {
   constructor(
-    public errors: (OrderError | { code: "sold-out"; left: number } | { code: "unknown-product" })[],
+    public errors: (OrderError | { code: "sold-out"; left: number } | { code: "unknown-product" } | { code: "too-many-pending" })[],
   ) {
     super("order rejected");
   }
@@ -88,6 +95,19 @@ export async function createOrder(input: CreateOrderInput, site: string): Promis
   const now = new Date();
   const expiresAt = new Date(now.getTime() + HOLD_MINUTES * 60_000);
 
+  const email = input.buyer.email.trim().toLowerCase();
+  const ip = input.clientIp?.trim() || null;
+  const holding = and(eq(orders.status, "pending"), gt(orders.expiresAt, sql`now()`));
+  const [pend] = await db
+    .select({
+      byEmail: sql<number>`count(*) filter (where ${orders.buyerEmail} = ${email})::int`,
+      byIp: ip ? sql<number>`count(*) filter (where ${orders.clientIp} = ${ip})::int` : sql<number>`0`,
+    })
+    .from(orders)
+    .where(holding);
+  if ((pend?.byEmail ?? 0) >= MAX_PENDING_PER_EMAIL || (pend?.byIp ?? 0) >= MAX_PENDING_PER_IP)
+    throw new OrderRejected([{ code: "too-many-pending" }]);
+
   const order = await db.transaction(async (t) => {
     await lockSession(t, product.slug, input.date, input.session);
     if (product.capacity !== null) {
@@ -106,9 +126,10 @@ export async function createOrder(input: CreateOrderInput, site: string): Promis
         seats: q.seats,
         totalCents: q.totalCents,
         buyerName: input.buyer.name.trim(),
-        buyerEmail: input.buyer.email.trim().toLowerCase(),
+        buyerEmail: email,
         buyerNif: input.buyer.nif?.replace(/\s/g, "") || null,
         locale: input.locale,
+        clientIp: ip,
         expiresAt,
       })
       .returning();

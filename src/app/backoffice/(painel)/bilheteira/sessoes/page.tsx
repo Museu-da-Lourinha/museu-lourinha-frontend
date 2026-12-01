@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth/session";
 import Link from "next/link";
 import { sessionOccupancy } from "@/lib/backoffice/queries";
 import { dateLong } from "@/lib/backoffice/format";
@@ -9,6 +10,7 @@ type Props = { searchParams: Promise<{ de?: string; dias?: string }> };
 
 /** Ocupação das próximas sessões: vendidos, reservados (à espera de pagamento) e entradas. */
 export default async function SessoesPage({ searchParams }: Props) {
+  await requireStaff();
   const sp = await searchParams;
   const from = sp.de && /^\d{4}-\d{2}-\d{2}$/.test(sp.de) ? sp.de : lisbonToday().date;
   const days = [7, 14, 31].includes(Number(sp.dias)) ? Number(sp.dias) : 14;

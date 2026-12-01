@@ -14,7 +14,9 @@ export async function GET(req: Request) {
   const to = ok(sp.get("ate")) ?? today;
   const rows = await ordersForExport(from, to);
   const cell = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v);
+    let s = v === null || v === undefined ? "" : String(v);
+    // Texto vindo do público (ex. nome) que comece por = + - @ seria lido como fórmula pelo Excel.
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = ["Encomenda", "Estado", "Visita", "Data visita", "Hora", "Pessoas", "Total (€)", "Método", "Pago em", "Nome", "Email", "NIF", "Fatura"];

@@ -29,6 +29,11 @@ const Body = z.object({
   locale: z.enum(["pt", "en"]),
 });
 
+/** IP do cliente (na Vercel, o primeiro de x-forwarded-for é o do visitante). */
+function clientIp(req: Request): string | null {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;
+}
+
 export async function POST(req: Request) {
   if (!OWN_SHOP) return NextResponse.json({ error: "disabled" }, { status: 404 });
 
@@ -41,7 +46,7 @@ export async function POST(req: Request) {
 
   try {
     const { order, redirectUrl } = await createOrder(
-      { ...body, buyer: { ...body.buyer, nif: body.buyer.nif || undefined } },
+      { ...body, buyer: { ...body.buyer, nif: body.buyer.nif || undefined }, clientIp: clientIp(req) },
       siteUrl(req),
     );
     return NextResponse.json({ number: order.number, redirectUrl }, { status: 201 });

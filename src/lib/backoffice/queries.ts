@@ -1,10 +1,14 @@
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { requireStaff } from "@/lib/auth/session";
 import { auditLog, orderLines, orders, paymentEvents, tickets } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 
-/** Consultas do backoffice (só servidor; as páginas já verificaram a sessão). */
+/**
+ * Consultas do backoffice (só servidor). Cada uma exige sessão: não basta o layout,
+ * porque o Next pode renderizar só a página (pedidos RSC) sem passar pelo layout.
+ */
 
 export type Period = { from: string; to: string };
 
@@ -15,6 +19,7 @@ export function defaultPeriod(days = 30): Period {
 
 /** Vendas pagas (por data de pagamento, hora de Lisboa) num período. */
 export async function salesStats(p: Period) {
+  await requireStaff();
   const db = getDb();
   const paidDay = sql`(${orders.paidAt} at time zone 'Europe/Lisbon')::date`;
   const where = and(eq(orders.status, "paid"), gte(paidDay, p.from), lte(paidDay, p.to));
@@ -78,6 +83,7 @@ export async function salesStats(p: Period) {
 
 /** Ocupação das sessões entre duas datas (vendidos, pendentes, entradas feitas). */
 export async function sessionOccupancy(from: string, to: string) {
+  await requireStaff();
   const db = getDb();
   const rows = await db
     .select({
@@ -117,6 +123,7 @@ export async function sessionOccupancy(from: string, to: string) {
 export type OrderFilters = { q?: string; status?: string; visit?: string; page?: number };
 
 export async function listOrders(f: OrderFilters, pageSize = 50) {
+  await requireStaff();
   const db = getDb();
   const conds: SQL[] = [];
   const q = f.q?.trim();
@@ -141,6 +148,7 @@ export async function listOrders(f: OrderFilters, pageSize = 50) {
 }
 
 export async function orderDetail(id: string) {
+  await requireStaff();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = getDb();
   const [o] = await db.select().from(orders).where(eq(orders.id, id));
@@ -156,6 +164,7 @@ export async function orderDetail(id: string) {
 
 /** Todas as encomendas pagas/reembolsadas num período de visita (exportação CSV). */
 export async function ordersForExport(from: string, to: string) {
+  await requireStaff();
   const db = getDb();
   return db
     .select()

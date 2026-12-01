@@ -18,6 +18,8 @@ const ACTION: Record<string, string> = {
 
 export default async function EncomendaPage({ params }: { params: Promise<{ id: string }> }) {
   const staff = await requireStaff();
+  /** Entradas anteriores a isto só a administração pode anular (ver undoCheckIn). */
+  const undoLimit = new Date(new Date().getTime() - 15 * 60_000);
   const { id } = await params;
   const d = await orderDetail(id);
   if (!d) notFound();
@@ -115,7 +117,11 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
                     {t.status === "used" && ` · entrou ${dateTime(t.usedAt)}`}
                   </div>
                 </span>
-                {t.status === "used" ? (
+                {t.status === "used" && !staff.isAdmin && t.usedAt && t.usedAt < undoLimit ? (
+                  <span className="bo-badge mute" title="Passados 15 minutos, só a administração pode anular uma entrada">
+                    Entrou
+                  </span>
+                ) : t.status === "used" ? (
                   <form action={undoCheckIn.bind(null, t.code)}>
                     <button className="bo-btn-sm" title="Anular o check-in" type="submit">
                       Anular entrada

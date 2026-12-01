@@ -97,6 +97,8 @@ export function BookingPanel({ product }: { product: Product }) {
         return t("errors.max", { ticket: name(e.ticketId), n: e.max });
       case "capacity":
         return t("errors.capacity", { n: e.max });
+      case "free-ratio":
+        return t("errors.freeRatio");
     }
   };
 
@@ -133,8 +135,12 @@ export function BookingPanel({ product }: { product: Product }) {
         window.location.assign(data.redirectUrl);
         return;
       }
-      const errs: string[] = (data.errors ?? []).map((x: OrderError | { code: "sold-out"; left: number }) =>
-        x.code === "sold-out" ? t("errors.soldOut", { n: x.left }) : errMsg(x as OrderError) ?? t("errors.payError"),
+      const errs: string[] = (data.errors ?? []).map((x: OrderError | { code: "sold-out"; left: number } | { code: "too-many-pending" }) =>
+        x.code === "sold-out"
+          ? t("errors.soldOut", { n: x.left })
+          : x.code === "too-many-pending"
+            ? t("errors.tooManyPending")
+            : (errMsg(x as OrderError) ?? t("errors.payError")),
       );
       setServerErrors(errs.length ? errs : [t("errors.payError")]);
     } catch {

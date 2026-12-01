@@ -810,7 +810,9 @@
           "nif": "The NIF has 9 digits.",
           "terms": "You must accept the terms and conditions.",
           "payError": "The payment could not be started. Please try again in a moment.",
-          "soldOut": "There are not enough places left in this session ({n} left)."
+          "soldOut": "There are not enough places left in this session ({n} left).",
+          "freeRatio": "Free tickets must be booked together with paid tickets (at most one free ticket per paying visitor).",
+          "tooManyPending": "You already have orders waiting for payment. Complete their payment or wait for them to expire (up to one hour)."
         },
         "sending": "Preparing payment…"
       },

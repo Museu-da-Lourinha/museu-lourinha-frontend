@@ -873,7 +873,9 @@
           "nif": "O NIF tem 9 algarismos.",
           "terms": "Tem de aceitar os termos e condições.",
           "payError": "Não foi possível iniciar o pagamento. Tente de novo dentro de momentos.",
-          "soldOut": "Já não há lugares suficientes nesta sessão (restam {n})."
+          "soldOut": "Já não há lugares suficientes nesta sessão (restam {n}).",
+          "freeRatio": "Os bilhetes gratuitos têm de ser acompanhados de bilhetes pagos (no máximo um gratuito por cada pessoa com bilhete pago).",
+          "tooManyPending": "Já tem encomendas à espera de pagamento. Conclua o pagamento dessas encomendas ou aguarde que expirem (até uma hora)."
         },
         "sending": "A preparar o pagamento…"
       },

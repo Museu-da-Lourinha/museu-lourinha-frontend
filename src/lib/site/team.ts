@@ -5,13 +5,13 @@ import type { TeamCardData } from "@/components/investigacao/types";
 
 /** Equipa de investigação: conversão entre o texto simples do backoffice e o HTML do cartão. */
 
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const ONLY_LINK = /^(\S+@\S+\.\S+|https:\/\/\S+)$/;
 
 /** Escapa e transforma emails e endereços https em ligações. */
 export function linkify(text: string): string {
   return esc(text)
-    .replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+    .replace(/\bhttps:\/\/[^\s<"']+[^\s<"'.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
     .replace(/(?<![\w/.@-])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, '<a href="mailto:$1">$1</a>');
 }
 

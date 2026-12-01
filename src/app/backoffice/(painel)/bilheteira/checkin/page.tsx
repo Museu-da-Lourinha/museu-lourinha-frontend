@@ -1,8 +1,10 @@
+import { requireStaff } from "@/lib/auth/session";
 import { CheckInPanel } from "@/components/backoffice/CheckInPanel";
 
 export const metadata = { title: "Check-in" };
 
-export default function CheckInPage() {
+export default async function CheckInPage() {
+  await requireStaff();
   return (
     <>
       <h1 className="bo-h1">Check-in</h1>

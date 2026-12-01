@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -19,13 +19,29 @@ async function audit(staff: Staff, action: string, orderId: string | null, detai
 
 /* ---------- Sessão ---------- */
 
+/** Tentativas falhadas permitidas em 15 minutos (por email e por IP) antes de bloquear. */
+const LOGIN_WINDOW_MIN = 15;
+const LOGIN_MAX_PER_EMAIL = 5;
+const LOGIN_MAX_PER_IP = 20;
+
 export async function signIn(_: unknown, form: FormData): Promise<{ error?: string }> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "?";
+  const db = getDb();
+  const [f] = await db
+    .select({
+      byEmail: sql<number>`count(*) filter (where ${auditLog.userEmail} = ${email})::int`,
+      byIp: sql<number>`count(*) filter (where ${auditLog.details}->>'ip' = ${ip})::int`,
+    })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, "login-failed"), gt(auditLog.createdAt, sql`now() - make_interval(mins => ${LOGIN_WINDOW_MIN})`)));
+  if ((f?.byEmail ?? 0) >= LOGIN_MAX_PER_EMAIL || (f?.byIp ?? 0) >= LOGIN_MAX_PER_IP)
+    return { error: `Demasiadas tentativas falhadas. Tente de novo dentro de ${LOGIN_WINDOW_MIN} minutos.` };
   try {
-    await getAuth().api.signInEmail({
-      body: { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") },
-      headers: await headers(),
-    });
+    await getAuth().api.signInEmail({ body: { email, password: String(form.get("password") ?? "") }, headers: h });
   } catch {
+    await db.insert(auditLog).values({ action: "login-failed", userEmail: email, details: { ip } });
     return { error: "Email ou password errados." };
   }
   redirect("/backoffice");
@@ -81,13 +97,22 @@ export async function checkIn(rawCode: string, opts: { force?: boolean } = {}): 
   return { status: "ok", ...withName, usedAt: now.toISOString(), usedBy: staff.email, orderTickets: { ...counts, used: counts.used + 1 } };
 }
 
+/** Minutos em que a receção ainda pode anular uma entrada (enganos); depois, só a administração. */
+const UNDO_CHECKIN_MIN = 15;
+
 export async function undoCheckIn(code: string) {
   const staff = await requireStaff();
   const db = getDb();
   const [t] = await db
     .update(tickets)
     .set({ status: "valid", usedAt: null, usedBy: null })
-    .where(and(eq(tickets.code, code), eq(tickets.status, "used")))
+    .where(
+      and(
+        eq(tickets.code, code),
+        eq(tickets.status, "used"),
+        staff.isAdmin ? undefined : gt(tickets.usedAt, sql`now() - make_interval(mins => ${UNDO_CHECKIN_MIN})`),
+      ),
+    )
     .returning();
   if (t) await audit(staff, "checkin-undo", t.orderId, { code });
   revalidatePath("/backoffice", "layout");
@@ -106,6 +131,12 @@ export async function markInvoiced(orderId: string, form: FormData) {
 
 export async function resendTicketEmail(orderId: string) {
   const staff = await requireStaff();
+  // No máximo um reenvio por encomenda a cada 5 minutos (evita encher a caixa do cliente).
+  const [recent] = await getDb()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, "email-resend"), eq(auditLog.orderId, orderId), gt(auditLog.createdAt, sql`now() - interval '5 minutes'`)));
+  if ((recent?.n ?? 0) > 0) return;
   const ok = await sendTicketsEmail(orderId, { force: true });
   await audit(staff, "email-resend", orderId, { ok });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
