@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { auditLog, publications, researchProjects } from "@/lib/db/schema";
 import { UploadError, uploadImage } from "@/lib/media/storage";
 import type { FormState } from "./catalog-actions";
+import { saveOrder } from "./order";
 
 /** Projetos de investigação e produção científica (Administração). */
 
@@ -84,19 +85,13 @@ export async function setProjectStatus(id: string, status: "ongoing" | "past") {
   refreshSite("/backoffice/site/projetos");
 }
 
-/** Sobe/desce um projeto dentro do seu grupo (a decorrer / passados). */
-export async function moveProject(id: string, dir: -1 | 1) {
+/** Nova ordem de um grupo (a decorrer / passados), ao arrastar no backoffice. */
+export async function reorderProjects(status: "ongoing" | "past", ids: string[]) {
   await requireAdmin();
-  const db = getDb();
-  const [p] = await db.select({ status: researchProjects.status }).from(researchProjects).where(eq(researchProjects.id, id));
-  if (!p) return;
-  const list = await db
-    .select({ id: researchProjects.id })
-    .from(researchProjects)
-    .where(eq(researchProjects.status, p.status))
-    .orderBy(asc(researchProjects.sort), asc(researchProjects.titlePt));
-  await reorder(list, id, dir, (t, rid, sort) => t.update(researchProjects).set({ sort }).where(eq(researchProjects.id, rid)));
-  refreshSite("/backoffice/site/projetos");
+  const group = await getDb().select({ id: researchProjects.id }).from(researchProjects).where(eq(researchProjects.status, status));
+  const r = await saveOrder(ids, group.map((x) => x.id), (t, id, sort) => t.update(researchProjects).set({ sort }).where(eq(researchProjects.id, id)));
+  if (!r.error) refreshSite("/backoffice/site/projetos");
+  return r;
 }
 
 /* ---------------- Publicações ---------------- */
@@ -148,31 +143,15 @@ export async function deletePublication(id: string) {
   redirect(`/backoffice/site/producao${p?.kind === "book" ? "?tipo=livros" : ""}`);
 }
 
-/** Sobe/desce uma publicação dentro do seu ano. */
-export async function movePublication(id: string, dir: -1 | 1) {
+/** Nova ordem dentro de um ano (artigos ou livros), ao arrastar no backoffice. */
+export async function reorderPublications(kind: "article" | "book", year: number, ids: string[]) {
   await requireAdmin();
-  const db = getDb();
-  const [p] = await db.select({ kind: publications.kind, year: publications.year }).from(publications).where(eq(publications.id, id));
-  if (!p) return;
-  const list = await db
+  const group = await getDb()
     .select({ id: publications.id })
     .from(publications)
-    .where(and(eq(publications.kind, p.kind), eq(publications.year, p.year)))
-    .orderBy(asc(publications.sort));
-  await reorder(list, id, dir, (t, rid, sort) => t.update(publications).set({ sort }).where(eq(publications.id, rid)));
-  refreshSite("/backoffice/site/producao");
+    .where(and(eq(publications.kind, kind), eq(publications.year, year)));
+  const r = await saveOrder(ids, group.map((x) => x.id), (t, id, sort) => t.update(publications).set({ sort }).where(eq(publications.id, id)));
+  if (!r.error) refreshSite("/backoffice/site/producao");
+  return r;
 }
 
-/* ---------------- Comum ---------------- */
-
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
-
-async function reorder(list: { id: string }[], id: string, dir: -1 | 1, set: (t: Tx, id: string, sort: number) => Promise<unknown>) {
-  const i = list.findIndex((x) => x.id === id);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
-  await getDb().transaction(async (t) => {
-    for (const [k, x] of list.entries()) await set(t, x.id, k * 10);
-  });
-}

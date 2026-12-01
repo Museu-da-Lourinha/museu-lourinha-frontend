@@ -1,6 +1,6 @@
 "use server";
 
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { auditLog, teamMembers } from "@/lib/db/schema";
 import { UploadError, uploadImage } from "@/lib/media/storage";
 import type { FormState } from "./catalog-actions";
+import { saveOrder } from "./order";
 
 /** Equipa de investigação (Administração). */
 
@@ -75,17 +76,11 @@ export async function deleteTeamMember(id: string) {
   redirect("/backoffice/site/equipa");
 }
 
-/** Sobe/desce uma pessoa na ordem do site. */
-export async function moveTeamMember(id: string, dir: -1 | 1) {
+/** Nova ordem (arrastar no backoffice). */
+export async function reorderTeam(ids: string[]) {
   await requireAdmin();
-  const db = getDb();
-  const list = await db.select({ id: teamMembers.id }).from(teamMembers).orderBy(asc(teamMembers.sort), asc(teamMembers.namePt));
-  const i = list.findIndex((x) => x.id === id);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
-  await db.transaction(async (t) => {
-    for (const [k, x] of list.entries()) await t.update(teamMembers).set({ sort: k * 10 }).where(eq(teamMembers.id, x.id));
-  });
-  refreshSite();
+  const all = await getDb().select({ id: teamMembers.id }).from(teamMembers);
+  const r = await saveOrder(ids, all.map((x) => x.id), (t, id, sort) => t.update(teamMembers).set({ sort }).where(eq(teamMembers.id, id)));
+  if (!r.error) refreshSite();
+  return r;
 }

@@ -1,12 +1,13 @@
 "use server";
 
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, museumStaff } from "@/lib/db/schema";
 import type { FormState } from "./catalog-actions";
+import { saveOrder } from "./order";
 
 /** Colaboradores do GEAL – Museu da Lourinhã (página Museu → Equipa). Só a Administração. */
 
@@ -50,17 +51,11 @@ export async function deleteStaff(id: string) {
   redirect(LIST);
 }
 
-/** Sobe/desce uma pessoa na ordem do site. */
-export async function moveStaff(id: string, dir: -1 | 1) {
+/** Nova ordem (arrastar no backoffice). */
+export async function reorderStaff(ids: string[]) {
   await requireAdmin();
-  const db = getDb();
-  const list = await db.select({ id: museumStaff.id }).from(museumStaff).orderBy(asc(museumStaff.sort), asc(museumStaff.name));
-  const i = list.findIndex((x) => x.id === id);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
-  await db.transaction(async (t) => {
-    for (const [k, x] of list.entries()) await t.update(museumStaff).set({ sort: k * 10 }).where(eq(museumStaff.id, x.id));
-  });
-  refreshSite();
+  const all = await getDb().select({ id: museumStaff.id }).from(museumStaff);
+  const r = await saveOrder(ids, all.map((x) => x.id), (t, id, sort) => t.update(museumStaff).set({ sort }).where(eq(museumStaff.id, id)));
+  if (!r.error) refreshSite();
+  return r;
 }

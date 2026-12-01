@@ -4,7 +4,8 @@ import { desc, asc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { publications } from "@/lib/db/schema";
-import { movePublication } from "@/lib/backoffice/research-actions";
+import { reorderPublications } from "@/lib/backoffice/research-actions";
+import { Sortable } from "@/components/backoffice/Sortable";
 
 export const metadata = { title: "Produção científica" };
 
@@ -24,11 +25,6 @@ export default async function ProducaoPage({ searchParams }: { searchParams: SP 
   const list = terms.length ? ofKind.filter((p) => terms.every((t) => norm(`${p.year} ${p.citation} ${p.url ?? ""}`).includes(t))) : ofKind;
   const byYear = new Map<number, typeof list>();
   for (const p of list) byYear.set(p.year, [...(byYear.get(p.year) ?? []), p]);
-  // Ordem dentro do ano conta-se no grupo completo (não no filtrado).
-  const posInYear = (p: (typeof all)[number]) => {
-    const g = ofKind.filter((x) => x.year === p.year);
-    return [g.indexOf(p), g.length] as const;
-  };
   const base = `/backoffice/site/producao${kind === "book" ? "?tipo=livros" : ""}`;
 
   return (
@@ -74,7 +70,7 @@ export default async function ProducaoPage({ searchParams }: { searchParams: SP 
       </div>
       {q && (
         <p className="bo-muted" style={{ marginBottom: 12 }}>
-          {list.length} resultado{list.length === 1 ? "" : "s"} para “{q}”.
+          {list.length} resultado{list.length === 1 ? "" : "s"} para “{q}”. Para mudar a ordem, limpe a pesquisa.
         </p>
       )}
       {[...byYear.entries()].map(([year, items]) => (
@@ -82,37 +78,38 @@ export default async function ProducaoPage({ searchParams }: { searchParams: SP 
           <h2 className="bo-h2">
             {year} <small className="bo-muted">({items.length})</small>
           </h2>
-          <ul className="bo-list">
-            {items.map((p) => {
-              const [i, n] = posInYear(p);
-              return (
-                <li key={p.id} className={p.active ? undefined : "off"}>
-                  {p.cover && <img alt="" className="bo-cover" src={p.cover} />}
-                  <div>
-                    <Link className="bo-cite" href={`/backoffice/site/producao/${p.id}`}>
-                      {p.citation}
-                    </Link>
-                    <small>
-                      {p.url ? "com ligação" : "sem ligação"}
-                      {!p.active && " · oculta"}
-                    </small>
-                  </div>
-                  <div className="bo-order">
-                    <form action={movePublication.bind(null, p.id, -1)}>
-                      <button aria-label="Subir" className="bo-btn-sm" disabled={i === 0} type="submit">
-                        ↑
-                      </button>
-                    </form>
-                    <form action={movePublication.bind(null, p.id, 1)}>
-                      <button aria-label="Descer" className="bo-btn-sm" disabled={i === n - 1} type="submit">
-                        ↓
-                      </button>
-                    </form>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {(() => {
+            const content = (p: (typeof items)[number]) => (
+              <>
+                {p.cover && <img alt="" className="bo-cover" src={p.cover} />}
+                <div>
+                  <Link className="bo-cite" href={`/backoffice/site/producao/${p.id}`}>
+                    {p.citation}
+                  </Link>
+                  <small>
+                    {p.url ? "com ligação" : "sem ligação"}
+                    {!p.active && " · oculta"}
+                  </small>
+                </div>
+              </>
+            );
+            // Com pesquisa, a lista está filtrada: a ordem só se muda com a lista completa.
+            return q ? (
+              <ul className="bo-list">
+                {items.map((p) => (
+                  <li key={p.id} className={p.active ? undefined : "off"}>
+                    {content(p)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Sortable
+                className="bo-list"
+                onReorder={reorderPublications.bind(null, kind, year)}
+                items={items.map((p) => ({ id: p.id, label: p.citation.slice(0, 60), className: p.active ? undefined : "off", content: content(p) }))}
+              />
+            );
+          })()}
         </div>
       ))}
       {!list.length && <p className="bo-muted">Nada encontrado.</p>}

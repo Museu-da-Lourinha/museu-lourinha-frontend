@@ -490,3 +490,19 @@
   .bo-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .bo-dl a { color: var(--azulao); text-decoration: underline; text-underline-offset: 2px; }
 }
+
+@layer components {
+  /* Listas ordenáveis do backoffice (dnd-kit; arrastar pela pega ⋮⋮). */
+  .bo-grip { width: 32px; height: 40px; display: grid; place-items: center; color: var(--muted); cursor: grab; touch-action: none; fill: currentColor; border-radius: 3px; transition: color .15s, background .15s; }
+  .bo-grip:hover { color: var(--azulao); background: rgba(37,64,143,.08); }
+  .bo-grip:focus-visible { outline: 2px solid var(--azulao); outline-offset: 1px; color: var(--azulao); }
+  .bo-sortable li { position: relative; }
+  /* Lugar de onde o cartão saiu: fica como uma "sombra" tracejada. */
+  .bo-sortable li.dragging { opacity: .35; outline: 2px dashed rgba(37,64,143,.45); outline-offset: -2px; }
+  /* Cartão que acompanha o rato: levantado. */
+  .bo-overlay { display: block; margin: 0; }
+  .bo-overlay li { background: #fff; box-shadow: 0 18px 40px -14px rgba(15,23,51,.45), 0 0 0 1px rgba(37,64,143,.25); transform: scale(1.02); cursor: grabbing; }
+  .bo-overlay .bo-grip { color: var(--azulao); cursor: grabbing; }
+  .bo-sort-msg { min-height: 1.2em; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .bo-sort-msg:empty { display: none; }
+}
