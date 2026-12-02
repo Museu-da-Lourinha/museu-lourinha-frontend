@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/data/navigation";
 import type { LocalizedText } from "@/data/bilheteira";
 import { PageHero } from "@/components/site/PageHero";
@@ -12,9 +11,19 @@ import { PageMotion } from "@/components/site/SiteMotion";
 import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
 import { BookingPanel } from "@/components/bilheteira/BookingPanel";
+import { SchoolVisitDialog } from "@/components/visitar/SchoolForm";
 import { OWN_SHOP, formatDuration, formatPrice, tx } from "@/lib/bilheteira/catalog";
 import { getProduct } from "@/lib/bilheteira/catalog.server";
 import { sessionLabel } from "@/lib/bilheteira/availability";
+
+/** Produto escolar → índice da atividade no formulário (VisitarPage.school.form.activities). */
+const SCHOOL_ACTIVITY: Record<string, number> = {
+  "visita-simples-escolas": 0,
+  "visita-guiada-escolas": 1,
+  "visita-guiada-campo-escolas": 2,
+  "visita-guiada-museu-campo-escolas": 4,
+  "programa-especial-escolas": 7,
+};
 
 type Props = {
   params: Promise<{ locale: string; produto: string }>;
@@ -167,9 +176,15 @@ export default async function ProdutoPage({ params }: Props) {
                     ))}
                   </ul>
                   <p className="bk-hint">{t("shop.product.schoolText")}</p>
-                  <Link className="btn btn-az bk-submit" href={`${ROUTES.visitar}#visitas-escolares`}>
-                    {t("shop.product.schoolCta")} <span aria-hidden>→</span>
-                  </Link>
+                  <SchoolVisitDialog
+                    className="btn btn-az bk-submit"
+                    activity={SCHOOL_ACTIVITY[p.slug]}
+                    cta={
+                      <>
+                        {t("shop.product.schoolCta")} <span aria-hidden>→</span>
+                      </>
+                    }
+                  />
                 </div>
               </div>
             ) : (

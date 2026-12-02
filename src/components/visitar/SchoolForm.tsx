@@ -40,7 +40,16 @@ const ERROR_KEY: Record<ErrorCode, string> = {
   server: "server",
 };
 
-export function SchoolVisitDialog({ cta }: { cta: string }) {
+export function SchoolVisitDialog({
+  cta,
+  className = "btn btn-lm",
+  activity,
+}: {
+  cta: React.ReactNode;
+  className?: string;
+  /** Índice da atividade pré-escolhida (lista `activities`), p. ex. vindo da página do produto. */
+  activity?: number;
+}) {
   const t = useTranslations("VisitarPage.school.form");
   const tSite = useTranslations("Site");
   const locale = useLocale();
@@ -116,7 +125,7 @@ export function SchoolVisitDialog({ cta }: { cta: string }) {
 
   return (
     <>
-      <button ref={trigger} className="btn btn-lm" type="button" onClick={open} aria-haspopup="dialog">
+      <button ref={trigger} className={className} type="button" onClick={open} aria-haspopup="dialog">
         {cta}
       </button>
       <dialog ref={ref} className="sf-dialog" data-lenis-prevent aria-labelledby={`${uid}-title`}
@@ -154,7 +163,7 @@ export function SchoolVisitDialog({ cta }: { cta: string }) {
                     <span>
                       {t("fields.activity")} <span aria-hidden="true">*</span>
                     </span>
-                    <select name="activity" required defaultValue="" {...bad("activity")}>
+                    <select name="activity" required defaultValue={activity ?? ""} {...bad("activity")}>
                       <option value="">{t("choose")}</option>
                       {(t.raw("activities") as string[]).map((a, i) => (
                         <option key={a} value={i}>
