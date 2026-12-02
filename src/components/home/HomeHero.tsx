@@ -58,8 +58,10 @@ export function HomeHero() {
   }, []);
 
   // Rotação automática: parada pelo botão Pausar, com "reduzir movimento"
-  // (começa em pausa; o botão permite retomar) e enquanto o rato ou o foco do
-  // teclado estão no hero.
+  // (começa em pausa; o botão permite retomar) e enquanto o foco do teclado
+  // está no hero. O rato não a para: o hero ocupa o ecrã inteiro, por isso o
+  // cursor está quase sempre por cima e o carrossel nunca rodava. Escolher um
+  // slide recomeça a contagem dos 6 s.
   const reduce = useSyncExternalStore(onReduceChange, () => window.matchMedia(REDUCE).matches, () => false);
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const paused = userPaused ?? reduce;
@@ -67,9 +69,9 @@ export function HomeHero() {
 
   useEffect(() => {
     if (paused || held) return;
-    const id = window.setInterval(() => go((curRef.current + 1) % SLIDES.length), INTERVAL);
-    return () => window.clearInterval(id);
-  }, [paused, held, go]);
+    const id = window.setTimeout(() => go((curRef.current + 1) % SLIDES.length), INTERVAL);
+    return () => window.clearTimeout(id);
+  }, [cur, paused, held, go]);
 
   useEffect(() => {
     // Pré-descodifica as imagens para a transição não "piscar".
@@ -85,9 +87,10 @@ export function HomeHero() {
       aria-label={t("aria")}
       aria-roledescription="carousel"
       className="hero"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
+      onFocus={(e) => {
+        // Só o foco do teclado (não o clique num botão do seletor).
+        if ((e.target as Element).matches(":focus-visible")) setHeld(true);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
       }}
