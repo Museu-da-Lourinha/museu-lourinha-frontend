@@ -200,7 +200,7 @@
 }
 
 /*
- * Backoffice da bilheteira (/backoffice). Interface de trabalho: densa e legível,
+ * Backoffice (/backoffice). Interface de trabalho: densa e legível,
  * com os tokens do site (azulão, lima, Dosis/Barlow).
  */
 @layer components {

@@ -13,7 +13,7 @@ export default async function LoginPage() {
       <div className="bo-login-box">
         <div className="bo-login-head">
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={150} />
-          <h1>Backoffice da bilheteira</h1>
+          <h1>Backoffice</h1>
         </div>
         <LoginForm />
       </div>
