@@ -92,6 +92,7 @@
  */
 @layer components {
   .shop-intro { font-size: 17px; color: var(--muted); max-width: 70ch; margin: -6px 0 30px; }
+  .shop-cards .card:hover { transform: none; box-shadow: 0 18px 40px -18px rgba(22,26,36,.45); }
   .shop-cards .card .bd p { flex: none; margin-bottom: 18px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .shop-meta { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   .shop-meta li { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .04em; padding: 5px 10px; background: var(--paper); color: var(--azulao); }
@@ -378,7 +379,7 @@
   .srch-box input::-webkit-search-cancel-button { display: none; }
   .srch-x { display: grid; place-items: center; width: 36px; height: 100%; flex: none; opacity: .85; }
   .srch-x:hover, .srch-x:focus-visible { opacity: 1; background: rgba(255,255,255,.14); }
-  .srch-pop { position: absolute; top: calc(100% + 8px); right: -1px; width: min(420px, 90vw); z-index: 60; background: rgba(15,23,51,.97); backdrop-filter: blur(12px) saturate(1.5); -webkit-backdrop-filter: blur(12px) saturate(1.5); color: #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1); }
+  .srch-pop { position: absolute; top: calc(100% + 8px); right: -1px; width: min(420px, 90vw); z-index: 60; background: rgba(15,23,51,.97); backdrop-filter: blur(12px) saturate(1.5); color: #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1); }
   .srch-pop[hidden] { display: none; }
   .srch-pop li { list-style: none; border-bottom: 1px solid rgba(255,255,255,.15); }
   .srch-pop li a { display: block; padding: 12px 18px; }

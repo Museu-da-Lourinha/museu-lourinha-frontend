@@ -25,6 +25,7 @@ export function PageHero({ crumb, parent, eyebrow, title, lead, art, artAlt = ""
   return (
     <section className={`phero${area ? ` ${area}` : ""}`}>
       <div className="container">
+        <div className="phero-tx">
         <div className="crumbs">
           <Link href="/">{t("home")}</Link>
           <span>/</span>
@@ -39,8 +40,9 @@ export function PageHero({ crumb, parent, eyebrow, title, lead, art, artAlt = ""
         <div className="eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
         {lead && <p className="lead">{lead}</p>}
+        </div>
+        {art && <img alt={artAlt} className="art" src={art} />}
       </div>
-      {art && <img alt={artAlt} className="art" src={art} />}
     </section>
   );
 }

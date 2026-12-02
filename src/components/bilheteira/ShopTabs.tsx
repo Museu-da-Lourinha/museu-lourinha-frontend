@@ -63,10 +63,8 @@ export function ShopTabs({ tabs }: { tabs: ShopTab[] }) {
           {tab.cards.map((c) => (
             <Link key={c.slug} className="card a-pal" href={c.href}>
               <div className="ph">
+                {/* Como os cartões do Regiondo no protótipo: ao passar o rato a foto aproxima-se e o cartão ganha sombra (sem trocar de imagem). */}
                 <img alt="" src={c.image} />
-                <div className="ov">
-                  <img alt="" className="mask" src="/img/ic-sauropode-azulao.png" />
-                </div>
               </div>
               <div className="bd">
                 <h3>{c.name}</h3>

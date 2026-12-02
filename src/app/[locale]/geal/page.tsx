@@ -83,8 +83,8 @@ export default async function GealPage({ params }: Props) {
               ))}
             </div>
             <div className="sticky-media reveal">
-              <h3 className="h3" style={{ textAlign: "right" }}>{t("history.foundersTitle")}</h3>
-              <ul className="names" style={{ columns: 1, textAlign: "right" }}>
+              <h3 className="h3">{t("history.foundersTitle")}</h3>
+              <ul className="names plain" style={{ columns: 1 }}>
                 {(t.raw("history.founders") as string[]).map((n) => (
                   <li key={n}>{n}</li>
                 ))}

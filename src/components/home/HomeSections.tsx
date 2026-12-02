@@ -127,10 +127,9 @@ export function Visit() {
           </Link>
         </div>
         <div className="vgrid">
-          {VISIT_CARDS.map((c, k) => (
+          {VISIT_CARDS.map((c) => (
             <Link key={c.key} className="vcard reveal" href={c.href}>
               <div className="ph curtain">
-                <span className="n">{String(k + 1).padStart(2, "0")}</span>
                 <img alt={t(`cards.${c.key}.alt`)} src={c.img} />
               </div>
               <h3>
@@ -273,38 +272,6 @@ export function Guardian() {
         </div>
         <div className="art" id="gArt">
           <img alt={t("logoAlt")} className="glogo" src="/img/logo-azulao.png" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const GEAL_LINKS = [
-  { key: "historiaFundadores", anchor: "historia-fundadores" },
-  { key: "areasAtuacao", anchor: "areas-de-atuacao" },
-  { key: "estatutos", anchor: "estatutos" },
-  { key: "orgaosSociais", anchor: "orgaos-sociais" },
-];
-
-/** 7 · GEAL (a Loja Online está escondida a pedido do Museu, 2026-11-02) */
-export function Geal() {
-  const t = useTranslations("HomePage.geal");
-  return (
-    <section className="duo">
-      <div className="container" style={{ gridTemplateColumns: "1fr" }}>
-        <div className="dcard reveal">
-          <span className="eyebrow">{t("eyebrow")}</span>
-          <h3>{t("title")}</h3>
-          <ul>
-            {GEAL_LINKS.map((l) => (
-              <li key={l.key}>
-                <Link href={`${ROUTES.geal}#${l.anchor}`}>{t(`links.${l.key}`)}</Link>
-              </li>
-            ))}
-          </ul>
-          <Link className="link-arrow" href={ROUTES.geal}>
-            {t("cta")} <Arrow />
-          </Link>
         </div>
       </div>
     </section>
