@@ -31,9 +31,18 @@ export function anchorOffset(): number {
 export function scrollToHash(hash: string, immediate = false) {
   const el = hash.length > 1 ? document.querySelector<HTMLElement>(hash) : null;
   if (!el) return;
+  // Posição final do elemento: sem o deslocamento da animação de entrada
+  // (.reveal começa mais abaixo e sobe), senão o scroll fica curto.
+  const tf = getComputedStyle(el).transform;
+  const ty = tf && tf !== "none" ? new DOMMatrixReadOnly(tf).m42 : 0;
+  const top = el.getBoundingClientRect().top - ty + window.scrollY + anchorOffset();
   const l = getLenis();
-  if (l) l.scrollTo(el, { offset: anchorOffset(), immediate });
-  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + anchorOffset(), behavior: immediate || !motionEnabled() ? "auto" : "smooth" });
+  if (l) {
+    // O Lenis guarda a altura da página; depois de mudar de página (ou de o
+    // conteúdo crescer) ainda tem a antiga e cortaria o scroll antes da secção.
+    l.resize();
+    l.scrollTo(top, { immediate, force: true });
+  } else window.scrollTo({ top, behavior: immediate || !motionEnabled() ? "auto" : "smooth" });
   // Acessibilidade: o foco acompanha o scroll (o Tab seguinte continua na secção).
   if (!el.matches("a[href], button, input, select, textarea, [tabindex]")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });

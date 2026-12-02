@@ -158,7 +158,7 @@ export function Visit() {
               <a href="tel:+351261414003">+351 261 414 003</a>
             </div>
             <div className="s">
-              <a href="tel:+351261423887">+351 261 423 887</a> · <a href="mailto:geral@museulourinha.org">geral@museulourinha.org</a>
+              <a href="tel:+351261423887">+351 261 423 887</a><br /><a href="mailto:geral@museulourinha.org">geral@museulourinha.org</a>
             </div>
           </div>
         </div>

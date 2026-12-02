@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger, motionEnabled, getLenis, setLenis, scrollToHash } from "@/lib/motion";
+import { gsap, ScrollTrigger, motionEnabled, setLenis, scrollToHash } from "@/lib/motion";
 
 const BATCH_SEL = ".cards .card,.vgrid .vcard,.rgrid .ritem,.stagger > *";
 
@@ -27,18 +27,25 @@ export function SiteMotion() {
     };
   }, []);
 
-  // Âncoras da própria página (href="#…"): scroll suave com o offset da nav
-  // quando o Lenis está ativo; sem Lenis fica o salto nativo (scroll-margin-top).
+  // Âncoras da própria página ("#…" ou "/pt/museu#…" estando já em /pt/museu):
+  // scroll (suave com Lenis) com o offset da nav + subnav. Sem isto o Next salta
+  // sem offset e os títulos dentro de uma secção ficam escondidos por baixo da nav.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
-      const hash = a?.getAttribute("href");
-      if (!hash || hash.length < 2 || !getLenis() || !document.querySelector(hash)) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href*='#']");
+      if (!a || (a.target && a.target !== "_self")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search) return;
+      const hash = decodeURIComponent(url.hash);
+      if (hash.length < 2 || !document.getElementById(hash.slice(1))) return;
       e.preventDefault();
-      scrollToHash(hash);
+      if (location.hash !== url.hash) history.pushState(history.state, "", url.hash);
+      scrollToHash(`#${CSS.escape(hash.slice(1))}`);
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // Captura: corre antes do <Link> do Next, que faria o salto nativo.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   return null;
@@ -66,6 +73,24 @@ export function PageMotion() {
     const hashTimer = window.setTimeout(() => {
       if (location.hash) scrollToHash(location.hash, true);
     }, 60);
+
+    // Ao chegar a uma âncora vinda de outra página, imagens e conteúdos que
+    // carregam depois empurram a secção para baixo: volta a acertar enquanto a
+    // página assenta (até 3 s), a não ser que a pessoa já tenha feito scroll.
+    const arrived = Date.now();
+    let userMoved = false;
+    let settleTimer = 0;
+    const moved = () => (userMoved = true);
+    const settle = () => {
+      if (!location.hash || userMoved || Date.now() - arrived > 3000) return;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => !userMoved && scrollToHash(location.hash, true), 80);
+    };
+    const inputs = ["wheel", "touchstart", "keydown", "mousedown"] as const;
+    inputs.forEach((ev) => window.addEventListener(ev, moved, { passive: true }));
+    document.addEventListener("load", settle, true);
+    const ro = new ResizeObserver(settle);
+    ro.observe(document.body);
 
     const ctx = gsap.context(() => {
       gsap.utils
@@ -120,6 +145,10 @@ export function PageMotion() {
 
     return () => {
       window.clearTimeout(hashTimer);
+      window.clearTimeout(settleTimer);
+      inputs.forEach((ev) => window.removeEventListener(ev, moved));
+      document.removeEventListener("load", settle, true);
+      ro.disconnect();
       window.removeEventListener("load", refresh);
       ctx.revert();
     };

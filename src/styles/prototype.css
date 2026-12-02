@@ -126,7 +126,7 @@ body.menu-open .nav{background:var(--azulao)}
 .btn-ol{border:1.5px solid var(--azulao);color:var(--azulao)}.btn-ol:hover{background:var(--azulao);color:#fff}
 
 /* 2 · Exposições */
-.expo{padding:120px 0 110px;background:var(--paper)}
+.expo{padding:60px 0 110px;background:var(--paper)}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:48px}
 .sec-head .eyebrow{color:var(--azulao);margin-bottom:12px;display:flex;align-items:center;gap:12px}
 .sec-head .eyebrow::before{content:"";width:28px;height:3px;background:var(--lima)}
@@ -162,7 +162,7 @@ body.menu-open .nav{background:var(--azulao)}
 .a-jar{--c1:var(--floresta);--c2:var(--lilas)}
 
 /* 3 · Visitar */
-.visit{padding:120px 0}
+.visit{padding:60px 0 120px}
 .vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .vcard{display:block;position:relative}
 .vcard .ph{aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--azulao)}
@@ -188,7 +188,7 @@ body.menu-open .nav{background:var(--azulao)}
 /* 4 · Educação */
 .edu{background:var(--azulao);color:#fff;position:relative;overflow:hidden}
 .edu .container{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:760px}
-.edu .tx{padding:110px 60px 150px 0;position:relative;z-index:2}
+.edu .tx{padding:55px 60px 150px 0;position:relative;z-index:2}
 .edu .eyebrow{color:var(--lima)}
 .edu h2{font-family:var(--display);font-weight:700;font-size:clamp(48px,5.4vw,78px);line-height:1;margin:14px 0 10px}
 .edu .sub{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px}
@@ -203,7 +203,7 @@ body.menu-open .nav{background:var(--azulao)}
 .walker .mask{width:100%;height:100%}
 
 /* 5 · Investigação */
-.research{background:var(--noite);color:#fff;padding:120px 0;position:relative;overflow:hidden}
+.research{background:var(--noite);color:#fff;padding:60px 0 120px;position:relative;overflow:hidden}
 .research .sec-head .eyebrow{color:var(--lima)}
 .research .sec-head .h2{color:#fff}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.18)}
@@ -221,7 +221,7 @@ body.menu-open .nav{background:var(--azulao)}
 
 /* 6 · Ser Guardião */
 .guard{background:var(--lima);color:var(--azulao);position:relative;overflow:hidden}
-.guard .container{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;padding-top:110px;padding-bottom:110px}
+.guard .container{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;padding-top:55px;padding-bottom:110px}
 .guard .eyebrow{color:var(--azulao)}
 .guard h2{font-family:var(--display);font-weight:800;font-size:clamp(48px,6vw,88px);line-height:.95;margin:14px 0 18px;text-transform:uppercase}
 .guard .sig{font-family:var(--display);font-weight:700;font-size:26px;margin-bottom:34px}
@@ -237,7 +237,7 @@ body.menu-open .nav{background:var(--azulao)}
 .guard .art .glogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:64%;width:auto}
 
 /* 7 · GEAL + Loja */
-.duo{padding:110px 0}
+.duo{padding:55px 0 110px}
 .duo .container{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .dcard{border:1.5px solid var(--line);padding:44px 44px 40px;display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:340px;transition:border-color .3s}
 .dcard:hover{border-color:var(--azulao)}
@@ -254,29 +254,34 @@ body.menu-open .nav{background:var(--azulao)}
 .dcard.shop .deco{position:absolute;right:-20px;bottom:-30px;width:260px;height:260px;opacity:.12}
 
 /* 8 · Rodapé */
-footer{background:var(--azulao-escuro);color:#fff;padding:90px 0 36px;position:relative;overflow:hidden}
-.f-top{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:40px;padding-bottom:60px;border-bottom:1px solid rgba(255,255,255,.18)}
-.f-logo img{width:190px}
-.f-logo .sig{font-family:var(--display);font-weight:600;font-size:18px;color:var(--lima);margin-top:16px}
-.f-logo .cert{width:auto;height:150px;margin-top:16px;display:block}
-footer h4{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--lima);margin-bottom:16px}
-footer p,footer li{font-size:16px;color:rgba(255,255,255,.85);line-height:1.7}
+footer{background:var(--azulao-escuro);color:#fff;padding:56px 0 28px;position:relative;overflow:hidden}
+.f-top{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:40px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.18)}
+.f-logo img{width:160px}
+.f-logo{display:grid;justify-items:center;align-content:start}
+.f-logo .sig{font-family:var(--display);font-weight:600;font-size:18px;color:var(--lima);margin-top:14px}
+/* Logótipo, slogan e ícones centrados no mesmo eixo vertical (justify-items). */
+/* Selo Geoguia: coluna própria (a meio entre o logótipo e o texto, pelo
+   space-between), com o centro na linha do slogan. O SVG tem margem à volta do círculo. */
+.f-cert img{width:auto;height:150px;margin-top:47px;display:block}
+footer h4{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--lima);margin-bottom:14px}
+footer p,footer li{font-size:14px;color:rgba(255,255,255,.85);line-height:1.75}
 footer ul{list-style:none}
 footer a:hover{color:var(--lima)}
-.soc{display:flex;gap:10px;margin-top:18px}
+.soc{display:flex;gap:10px;margin-top:16px}
 .soc a{width:40px;height:40px;border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center;transition:all .3s}
 .soc a:hover{background:var(--lima);border-color:var(--lima);color:var(--azulao)}
 .soc svg{width:18px;height:18px}
-.partners{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.18);flex-wrap:wrap}
-.partners .k{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.partners .logos{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.f-logos{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:24px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.partners .k{display:block;margin-bottom:12px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.partners .logos{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .partners img{height:56px;width:auto;opacity:.9}
-.partners .chip{background:#fff;border-radius:6px;padding:8px 14px;display:flex;align-items:center;justify-content:center}
-.partners .chip img{height:32px;width:auto;opacity:1}
-.legal{display:flex;align-items:center;gap:24px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.18);flex-wrap:wrap}
+.partners .chip{background:#fff;border-radius:6px;padding:7px 12px;display:flex;align-items:center;justify-content:center}
+.partners .chip img{height:30px;width:auto;opacity:1}
+.partners.patrons{flex:none}
+.f-bot{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;padding-top:20px;font-size:14px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.legal{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .legal a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.75);font-size:14px}
-.legal img{height:30px;width:auto}
-.f-bot{display:flex;justify-content:space-between;gap:20px;padding-top:26px;font-size:14px;color:rgba(255,255,255,.6)}
+.legal img{height:28px;width:auto}
 .f-strip{display:flex;height:10px;margin-top:40px}
 .f-strip i{flex:1}
 
@@ -323,18 +328,17 @@ footer a:hover{color:var(--lima)}
   .feature .tx{padding:36px 28px}
   .cards{grid-template-columns:1fr}
   .edu .container{grid-template-columns:1fr}
-  .edu .tx{padding:90px 0 60px}
+  .edu .tx{padding:45px 0 60px}
   .edu .ph{margin:0 calc(-1*var(--gut));height:60vw}
   .walker{display:none}
   .guard .container{grid-template-columns:1fr}
   .guard .art{height:260px;order:-1}
   .duo .container{grid-template-columns:1fr}
-  .f-top{grid-template-columns:1fr 1fr}
+  .f-top{grid-template-columns:1fr 1fr;gap:32px 28px}
   .hours{grid-template-columns:1fr}
   .hours > div + div{border-left:0;border-top:1.5px solid var(--azulao)}
   .sec-head{flex-direction:column;align-items:flex-start}
-  .partners{flex-direction:column;align-items:flex-start}
-  .legal{flex-direction:column;align-items:flex-start;gap:14px}
+  .f-logos{flex-direction:column;gap:22px}
 }
 @media (max-width:640px){
   :root{--gut:20px}
@@ -357,9 +361,10 @@ footer a:hover{color:var(--lima)}
   .glinks{grid-template-columns:1fr}
   .glinks a:nth-child(even){padding-left:0;border-left:0}
   .dcard{padding:32px 26px}
-  .f-top{grid-template-columns:1fr}
-  .f-bot{flex-direction:column}
-  .expo,.visit,.research,.duo{padding:80px 0}
+  .f-top > .f-museum{grid-column:1 / -1}
+  .f-bot{flex-direction:column;align-items:flex-start}
+  .legal{gap:12px 20px}
+  .expo,.visit,.research,.duo{padding:40px 0 80px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -383,7 +388,9 @@ footer a:hover{color:var(--lima)}
 .phero .eyebrow::before{content:"";width:28px;height:3px;background:var(--lima)}
 .phero h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,7.4vw,112px);line-height:.95;letter-spacing:-.01em;margin:16px 0 22px;max-width:14ch}
 .phero .lead{font-size:clamp(18px,1.5vw,21px);max-width:58ch;color:rgba(255,255,255,.88)}
-.phero .art{position:absolute;right:max(24px,calc((100vw - var(--max))/2 + 24px));bottom:40px;height:72%;max-height:420px;width:34%;object-fit:contain;object-position:right bottom;z-index:1;opacity:.95}
+/* Imagem entre a nav (124px + folga) e o fundo do hero, centrada na vertical
+   com o texto; nunca maior do que o hero, por isso nunca fica cortada. */
+.phero .art{position:absolute;right:max(24px,calc((100vw - var(--max))/2 + 24px));top:150px;height:calc(100% - 190px);max-height:420px;width:34%;object-fit:contain;object-position:right center;z-index:1;opacity:.95}
 .phero.a-arq{background:var(--grena)}.phero.a-etn{background:var(--laranja)}.phero.a-jar{background:var(--floresta)}
 
 /* sub-navegação (como o "On this page" do British Museum) */
@@ -396,7 +403,8 @@ footer a:hover{color:var(--lima)}
 .subnav .k{flex:none;align-self:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--azulao);padding-right:14px;margin-right:6px;border-right:1px solid var(--line)}
 
 /* secções */
-.sec{padding:110px 0;scroll-margin-top:190px}
+.sec{padding:55px 0 110px;scroll-margin-top:190px}
+.sec [id]{scroll-margin-top:190px}
 .sec.alt{background:var(--paper)}
 .sec.dark{background:var(--noite);color:#fff}
 .sec.az{background:var(--azulao);color:#fff}
@@ -418,6 +426,7 @@ footer a:hover{color:var(--lima)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
 .split.c{align-items:center}
 .split.w{grid-template-columns:1.15fr .85fr}
+.split.gap-xl{gap:140px}
 .frame{position:relative;overflow:hidden;background:var(--paper)}
 .frame img{width:100%;height:100%;object-fit:cover}
 .frame.r43{aspect-ratio:4/3}.frame.r34{aspect-ratio:3/4}.frame.r169{aspect-ratio:16/9}.frame.r11{aspect-ratio:1/1}
@@ -630,6 +639,7 @@ footer a:hover{color:var(--lima)}
 .role.team.open .more .t1{display:none}
 .role.team.open .more .t2{display:inline}
 .acc-grp{margin-top:8px}
+.prose + .acc-grp{margin-top:40px}
 .meta{list-style:none;display:grid;gap:6px;margin:0 0 20px;padding:0;font-size:14px;color:var(--muted)}
 .meta b{color:var(--azulao);font-weight:700;margin-right:4px}
 .meta a{color:var(--azulao);font-weight:600;text-decoration:underline;text-underline-offset:2px}
@@ -678,14 +688,14 @@ footer a:hover{color:var(--lima)}
 @media (max-width:1024px){
   .subnav{top:96px}
   .phero{padding-top:150px}
-  .sec,.expo-block,.rcard{scroll-margin-top:160px}
+  .sec,.sec [id],.expo-block,.rcard{scroll-margin-top:160px}
   .phero .art{width:40%;height:50%;opacity:.35}
   .aims{grid-template-columns:1fr 1fr}
   .exps{grid-template-columns:1fr 1fr}
   .prices.p4{grid-template-columns:1fr 1fr}
 }
 @media (max-width:860px){
-  .split,.split.w{grid-template-columns:1fr;gap:40px}
+  .split,.split.w,.split.gap-xl{grid-template-columns:1fr;gap:40px}
   .sticky-media{position:static}
   .ncards,.nucleos,.prices,.prices.p4,.roles,.rcards,.mission-grid{grid-template-columns:1fr}
   .keys{grid-template-columns:1fr}
@@ -704,7 +714,7 @@ footer a:hover{color:var(--lima)}
   .mission li{grid-template-columns:50px 1fr}
 }
 @media (max-width:640px){
-  .sec{padding:76px 0}
+  .sec{padding:38px 0 76px}
   .aims,.exps,.verbs-list{grid-template-columns:1fr}
   .phero{padding:140px 0 60px}
   .phero .art{display:none}

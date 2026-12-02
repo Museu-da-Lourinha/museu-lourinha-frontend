@@ -60,7 +60,7 @@ export default async function GealPage({ params }: Props) {
             <h2>{t("history.title")}</h2>
             <p>{t("history.text")}</p>
           </div>
-          <div className="split w">
+          <div className="split w gap-xl">
             <div className="tl">
               <div className="tl-line">
                 <i />
@@ -83,8 +83,8 @@ export default async function GealPage({ params }: Props) {
               ))}
             </div>
             <div className="sticky-media reveal">
-              <h3 className="h3">{t("history.foundersTitle")}</h3>
-              <ul className="names" style={{ columns: 1 }}>
+              <h3 className="h3" style={{ textAlign: "right" }}>{t("history.foundersTitle")}</h3>
+              <ul className="names" style={{ columns: 1, textAlign: "right" }}>
                 {(t.raw("history.founders") as string[]).map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -211,7 +211,7 @@ function DocsSection({ t, data }: { t: T; data: DocsData }) {
         <p className="reveal" style={{ color: "var(--muted)", marginBottom: 20, maxWidth: "64ch" }}>
           {t("docs.assemblyText")}
         </p>
-        <div className="acc-grp reveal">
+        <div className="acc-grp reveal indent">
           {data.years.map((y) => (
             <Accordion key={y.year} title={y.year}>
               {y.groups.map((g) => (
