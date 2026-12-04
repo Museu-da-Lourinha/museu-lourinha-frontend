@@ -58,7 +58,6 @@ export default async function MuseuPage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("MuseuPage");
-  const n = (k: number) => String(k + 1).padStart(2, "0");
   const roles = t.raw("team.roles") as string[];
   let team: StaffCard[];
   try {
@@ -111,7 +110,6 @@ export default async function MuseuPage({ params }: Props) {
           <div className="nucleos stagger">
             {(t.raw("about.nucleos") as string[]).map((p, k) => (
               <div key={k} className="nucleo reveal">
-                <span className="n">{n(k)}</span>
                 <p>{p}</p>
               </div>
             ))}
@@ -137,7 +135,6 @@ export default async function MuseuPage({ params }: Props) {
                   <img alt={alt} src={MISSION_IMGS[k]} />
                 </div>
                 <div className="bd">
-                  <span className="n">{n(k)}</span>
                   <p>{text}</p>
                 </div>
               </div>
@@ -149,7 +146,6 @@ export default async function MuseuPage({ params }: Props) {
           <div className="ncards stagger">
             {(t.raw("mission.values") as [string, string][]).map(([title, text], k) => (
               <div key={k} className="ncard reveal">
-                <div className="n">{n(k)}</div>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>

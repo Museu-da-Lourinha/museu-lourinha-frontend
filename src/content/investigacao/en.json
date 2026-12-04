@@ -49,7 +49,7 @@
        "parts": [
         {
          "t": "shead",
-         "eyebrow": "01 · Research",
+         "eyebrow": "Research",
          "title": "Research"
         },
         {
@@ -107,7 +107,7 @@
    "id": "equipa-de-investigacao",
    "cls": "sec alt",
    "shead": {
-    "eyebrow": "02 · Research Team",
+    "eyebrow": "Research Team",
     "title": "Research Team"
    },
    "blocks": [
@@ -520,7 +520,7 @@
    "id": "projectos-de-investigacao",
    "cls": "sec",
    "shead": {
-    "eyebrow": "03 · Research Projects",
+    "eyebrow": "Research Projects",
     "title": "Research Projects"
    },
    "blocks": [
@@ -659,7 +659,7 @@
    "id": "artigos-cientificos",
    "cls": "sec alt",
    "shead": {
-    "eyebrow": "04 · Scientific Output",
+    "eyebrow": "Scientific Output",
     "title": "Scientific Output"
    },
    "blocks": [
@@ -886,7 +886,7 @@
        "parts": [
         {
          "t": "shead",
-         "eyebrow": "05 · Laboratory",
+         "eyebrow": "Laboratory",
          "title": "Laboratory"
         },
         {
@@ -933,7 +933,7 @@
    "id": "coleccoes",
    "cls": "sec alt",
    "shead": {
-    "eyebrow": "06 · Collections",
+    "eyebrow": "Collections",
     "title": "Collections"
    },
    "blocks": [

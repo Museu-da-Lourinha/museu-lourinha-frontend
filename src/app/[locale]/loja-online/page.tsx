@@ -42,7 +42,7 @@ export default async function LojaPage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumb={t("crumb")} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} art="/img/ic-anfora-lima.png" />
+      <PageHero crumb={t("crumb")} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} art="/img/ic-concha-grena.png" />
       <section className="sec" id="introducao">
         <div className="container">
           <div className="shopnote reveal">{t("note")}</div>

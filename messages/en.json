@@ -271,7 +271,7 @@
       ],
       "p3": "A visit that turns content into learning experiences.",
       "p4": "Choose the experience best suited to your class.",
-      "cta": "School Programme →",
+      "cta": "School Programme",
       "alt": "Guided tour in the Palaeontology room at Museu da Lourinhã"
     },
     "research": {
@@ -324,14 +324,14 @@
       "horario": "Hours"
     },
     "plan": {
-      "eyebrow": "01 · Plan Your Visit",
+      "eyebrow": "Plan Your Visit",
       "title": "A journey through time for the whole family.",
       "types": {
         "livre": {
           "tag": "Self-Guided Visit",
           "title": "Self-Guided Visit",
           "alt": "Family visiting Museu da Lourinhã",
-          "cta": "Buy ticket →",
+          "cta": "Buy ticket",
           "facts": [
             "Ideal for families, curious minds and visitors who prefer to explore freely",
             "Average duration: 1h",
@@ -345,7 +345,7 @@
           "tag": "Guided Visit",
           "title": "Guided Museum Tour",
           "alt": "Guided tour of Museu da Lourinhã, next to a dinosaur skeleton",
-          "cta": "Book your visit →",
+          "cta": "Book your visit",
           "facts": [
             "Ideal for those who want to deepen the experience and learn more",
             "Average duration: 1h30",
@@ -361,7 +361,7 @@
           "tag": "Museum + Field",
           "title": "Guided Tour – Museum + Field",
           "alt": "Group on a field visit by the Lourinhã cliffs",
-          "cta": "Book your visit →",
+          "cta": "Book your visit",
           "facts": [
             "Ideal for curious minds, families and nature and science lovers",
             "Format: guided tour + field experience",
@@ -375,7 +375,7 @@
           "tag": "Workshop",
           "title": "Guided Tour + Palaeontology Workshop",
           "alt": "Fossil preparator explaining laboratory work to visitors",
-          "cta": "Book your visit →",
+          "cta": "Book your visit",
           "facts": [
             "Ideal for curious minds, families and science lovers",
             "By prior booking, max. 8 participants",
@@ -390,10 +390,10 @@
     "band": {
       "title": "Tickets",
       "text": "Buy your ticket online or check our rates.",
-      "cta": "Go to Tickets →"
+      "cta": "Go to Tickets"
     },
     "school": {
-      "eyebrow": "03 · School Visits",
+      "eyebrow": "School Visits",
       "title": "What can a museum visit add to your lessons?",
       "h3": "One visit, many experiences.",
       "p1": "Learning gains another dimension when it can be observed, experienced and lived. The core curriculum for Social Studies, Natural Sciences, Biology, Geography and Geology places particular value on building scientific explanations from evidence and from hands-on, laboratory and field activities.",
@@ -452,7 +452,7 @@
         "p1": "The booking request includes the school's name, the contact details of the person in charge, the number of students and the type of activity requested.",
         "p2": "Responsibility for student behaviour and safety rests entirely with the accompanying teachers.",
         "p3": "Visits with a field component depend on weather conditions and tides.",
-        "cta": "Book a school visit →"
+        "cta": "Book a school visit"
       },
       "form": {
         "eyebrow": "Booking",
@@ -496,7 +496,7 @@
           "The behaviour and safety of the students are the sole responsibility of the accompanying teachers, both during visits inside the Museum and during field activities. The Museum reserves the right to end a guided visit, without refund, in case of poor behaviour by the students or disrespect for the guide's work. The Museum may charge the school a deposit for any damage caused to the premises."
         ],
         "accept": "I declare that I have read and accept the conditions above.",
-        "submit": "Submit request →",
+        "submit": "Submit request",
         "sending": "Sending…",
         "done": {
           "title": "Request sent successfully!",
@@ -512,29 +512,29 @@
       }
     },
     "where": {
-      "eyebrow": "04 · Where We Are",
+      "eyebrow": "Where We Are",
       "title": "Where We Are",
       "text": "You can find us in the heart of Lourinhã, close to the historic centre with easy access.",
-      "cta": "Get directions →",
+      "cta": "Get directions",
       "mapTitle": "Map of Museu da Lourinhã"
     },
     "map": {
       "zoomAria": "Enlarge the museum floor plan",
       "alt": "Floor plan of Museu da Lourinhã",
       "zoom": "Enlarge",
-      "eyebrow": "05 · Museum Map",
+      "eyebrow": "Museum Map",
       "title": "Museum Map",
       "text": "Use the floor plan to navigate the museum levels and rooms.",
       "prose": "Discover Museu da Lourinhã and embark on a journey through the history of Earth and human presence in the region. Explore exhibitions of Palaeontology, Archaeology and Ethnology; learn about dinosaur fossils unique in the world, traces of ancient civilizations, and objects that help tell the story of local communities over time. Between the laboratory, dinosaur footprints, interactive experiences and reference scientific collections, each space invites discovery, curiosity and a connection between science, heritage and community."
     },
     "access": {
-      "eyebrow": "06 · Accessibility",
+      "eyebrow": "Accessibility",
       "title": "Accessibility",
       "alt": "Accessible outdoor route at Museu da Lourinhã",
       "prose": "One of Museu da Lourinhã's investments is improving accessibility for visitors. Information is provided in multiple formats, and the full visitor route is accessible for people with reduced mobility. A Guided Field Visit option was also created to provide greater accessibility for visitors and is suitable for people with reduced mobility."
     },
     "hours": {
-      "eyebrow": "07 · Hours",
+      "eyebrow": "Hours",
       "title": "Hours",
       "text": "Plan your visit with the museum's seasonal opening hours.",
       "openToday": "Open today",
@@ -583,7 +583,7 @@
       "equipa": "Team"
     },
     "about": {
-      "eyebrow": "01 · About Us",
+      "eyebrow": "About Us",
       "title": "About Us",
       "h3": "A history built on passion, discovery and sharing.",
       "prose": [
@@ -616,7 +616,7 @@
       "dinoAlt": "Exhibition at Dino Parque Lourinhã"
     },
     "mission": {
-      "eyebrow": "02 · Mission",
+      "eyebrow": "Mission",
       "title": "Mission",
       "items": [
         [
@@ -649,7 +649,7 @@
       ]
     },
     "expo": {
-      "eyebrow": "03 · Exhibitions",
+      "eyebrow": "Exhibitions",
       "title": "Exhibitions",
       "text": "Discover our Palaeontology, Archaeology, Ethnography collections and the Jurassic Garden.",
       "view": "View",
@@ -677,7 +677,7 @@
       }
     },
     "team": {
-      "eyebrow": "04 · Team",
+      "eyebrow": "Team",
       "title": "Team",
       "prose": [
         "The work carried out by GEAL and Museu da Lourinhã is the result of the contribution of a multidisciplinary team, united by a shared interest in science, heritage and the sharing of knowledge.",
@@ -934,7 +934,7 @@
       "junte-se-aos-guardioes": "Join the Guardians"
     },
     "be": {
-      "eyebrow": "01 · Be a Guardian",
+      "eyebrow": "Be a Guardian",
       "title": "Being a Guardian means being part of it",
       "prose": [
         "Being a Guardian is more than supporting. It is protecting who we are.",
@@ -953,7 +953,7 @@
       ]
     },
     "ways": {
-      "eyebrow": "02 · Ways to be a Guardian",
+      "eyebrow": "Ways to be a Guardian",
       "title": "Find your way to be a Guardian",
       "text": "Learn about the different Guardian levels and membership fees.",
       "prices": [
@@ -962,34 +962,34 @@
           "12€",
           "per year",
           "Become a Guardian of the Museum and contribute to protecting and valuing Lourinhã's natural and material heritage.",
-          "Select →"
+          "Select"
         ],
         [
           "Youth / Student",
           "10€",
           "per year, up to age 18",
           "Lets younger people support the Museum and start being part of the community that protects our heritage.",
-          "Select →"
+          "Select"
         ],
         [
           "Family",
           "34€",
           "per year, 3 to 6 people",
           "For a group of 3 to 6 people, including up to 3 adults and up to 3 children or young people under 18.",
-          "Select →"
+          "Select"
         ],
         [
           "Patron / Companies",
           "Open",
           "defined in conversation with the Museum",
           "Support is open-ended and can take different forms, according to the possibilities and goals of whoever wants to contribute.",
-          "Talk to us →"
+          "Talk to us"
         ]
       ],
       "payment": "Membership fees can be paid at the Museum's front desk, by bank transfer or through MB WAY."
     },
     "join": {
-      "eyebrow": "03 · Join the Guardians",
+      "eyebrow": "Join the Guardians",
       "title": "Join the Guardians",
       "text": "Being a Guardian has its advantages. And a greater meaning.",
       "perks": [
@@ -1021,7 +1021,7 @@
     },
     "band": {
       "title": "Every contribution counts.<br></br>Share this idea and join us!",
-      "cta": "Share by email →",
+      "cta": "Share by email",
       "href": "mailto:?subject=You%20can%20be%20a%20Guardian%20of%20Museu%20da%20Lourinh%C3%A3%20too!&body=Do%20you%20know%20Museu%20da%20Lourinh%C3%A3%20and%20the%20importance%20of%20the%20work%20we%20do%20here%3F%0A%0ADiscover%20how%20you%20can%20become%20a%20Guardian%20of%20the%20Museum%20and%20help%20preserve%20our%20heritage%2C%20support%20science%20and%20keep%20this%20mission%20alive."
     }
   },
@@ -1037,7 +1037,7 @@
       "ser-voluntario": "Volunteer"
     },
     "way": {
-      "eyebrow": "01 · Support the Museum Your Way",
+      "eyebrow": "Support the Museum Your Way",
       "title": "Support the Museum Your Way",
       "prose": [
         "There are many ways to help preserve what belongs to everyone.",
@@ -1061,10 +1061,10 @@
     },
     "band": {
       "title": "Talk to us about the form of support that best suits you",
-      "cta": "Talk to us →"
+      "cta": "Talk to us"
     },
     "vol": {
-      "eyebrow": "02 · Give Your Time. Make a Difference.",
+      "eyebrow": "Give Your Time. Make a Difference.",
       "title": "Give Your Time.<br></br>Make a Difference.",
       "prose": [
         "The Museum is also built with the hands, ideas and time of those who join us.",
@@ -1225,7 +1225,7 @@
       ]
     },
     "history": {
-      "eyebrow": "01 · History / Founders",
+      "eyebrow": "History / Founders",
       "title": "A history of initiative and community",
       "text": "GEAL was born from the will of a group of friends united by a curiosity for the history, ethnology and archaeology of the Lourinhã region.",
       "items": [
@@ -1288,7 +1288,7 @@
       ]
     },
     "areas": {
-      "eyebrow": "02 · Areas of Activity",
+      "eyebrow": "Areas of Activity",
       "title": "Areas of Activity",
       "text": "GEAL is a non-profit cultural association that brings together science, history and community.",
       "aims": [
@@ -1299,7 +1299,7 @@
       ]
     },
     "docsSoon": {
-      "eyebrow": "03 · Documents and bodies",
+      "eyebrow": "Documents and bodies",
       "title": "Statutes and Governing Bodies",
       "soon": "Coming soon",
       "soonText": "Content coming soon.",

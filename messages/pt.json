@@ -271,7 +271,7 @@
       ],
       "p3": "Uma visita que transforma conteúdos em experiências de aprendizagem.",
       "p4": "Escolha a experiência mais adequada à sua turma.",
-      "cta": "Programa Escolar →",
+      "cta": "Programa Escolar",
       "alt": "Visita guiada na sala de Paleontologia do Museu da Lourinhã"
     },
     "research": {
@@ -324,14 +324,14 @@
       "horario": "Horário"
     },
     "plan": {
-      "eyebrow": "01 · Planear Visita",
+      "eyebrow": "Planear Visita",
       "title": "Uma viagem no tempo para toda a família.",
       "types": {
         "livre": {
           "tag": "Visita Livre",
           "title": "Visita Livre",
           "alt": "Família a visitar o Museu da Lourinhã",
-          "cta": "Comprar bilhete →",
+          "cta": "Comprar bilhete",
           "facts": [
             "Ideal para famílias, curiosos e visitantes que preferem explorar livremente",
             "Duração média: 1h",
@@ -345,7 +345,7 @@
           "tag": "Visita Guiada",
           "title": "Visita Guiada Museu",
           "alt": "Visita guiada ao Museu da Lourinhã, junto a um esqueleto de dinossauro",
-          "cta": "Marcar visita →",
+          "cta": "Marcar visita",
           "facts": [
             "Ideal para quem quer aprofundar a experiência e aprender mais",
             "Duração média: 1h30",
@@ -361,7 +361,7 @@
           "tag": "Museu + Campo",
           "title": "Visita Guiada – Museu + Campo",
           "alt": "Grupo em visita de campo junto às arribas da Lourinhã",
-          "cta": "Marcar visita →",
+          "cta": "Marcar visita",
           "facts": [
             "Ideal para curiosos, famílias e amantes de natureza e ciência",
             "Formato: visita guiada + experiência no terreno",
@@ -376,7 +376,7 @@
           "tag": "Workshop",
           "title": "Visita Guiada + Workshop de Paleontologia",
           "alt": "Preparador de fósseis a explicar o trabalho de laboratório a visitantes",
-          "cta": "Marcar visita →",
+          "cta": "Marcar visita",
           "facts": [
             "Ideal para curiosos, famílias e amantes de ciência",
             "Participação mediante marcação prévia, máx. 8 participantes",
@@ -392,10 +392,10 @@
     "band": {
       "title": "Bilheteira",
       "text": "Compre o seu bilhete online ou conheça as nossas tarifas.",
-      "cta": "Ir para a Bilheteira →"
+      "cta": "Ir para a Bilheteira"
     },
     "school": {
-      "eyebrow": "03 · Visitas Escolares",
+      "eyebrow": "Visitas Escolares",
       "title": "O que uma visita ao museu acrescenta às suas aulas?",
       "h3": "Uma visita, várias experiências.",
       "p1": "A aprendizagem ganha outra dimensão quando pode ser observada, experimentada e vivida. As Aprendizagens Essenciais das disciplinas de Estudos Sociais, Ciências Naturais, Biologia, Geografia e Geologia valorizam precisamente a construção de explicações científicas a partir de evidências e de atividades práticas, laboratoriais e de campo.",
@@ -455,7 +455,7 @@
         "p1": "O pedido de marcação inclui o nome da escola, os dados de contacto do responsável, o número de alunos e o tipo de atividade pretendida.",
         "p2": "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham.",
         "p3": "O preçário destas visitas pode ser consultado <link>aqui</link>. A realização das visitas com a componente de campo está condicionada às condições climatéricas e às horas das marés. Para mais informações e conselhos sobre estas visitas, contacte-nos.",
-        "cta": "Marcar visita escolar →"
+        "cta": "Marcar visita escolar"
       },
       "form": {
         "eyebrow": "Marcação",
@@ -499,7 +499,7 @@
           "A responsabilidade pelo comportamento e segurança dos alunos é da inteira responsabilidade dos professores que os acompanham, tanto nas visitas dentro do Museu como nas atividades de campo. O Museu reserva-se o direito de terminar uma visita guiada, sem direito a reembolso, em caso de falta de bom comportamento dos alunos ou desrespeito pelo trabalho do guia. O Museu poderá cobrar à escola um valor de caução por eventuais danos causados nas instalações."
         ],
         "accept": "Declaro que li e aceito as condições acima descritas.",
-        "submit": "Submeter pedido →",
+        "submit": "Submeter pedido",
         "sending": "A enviar…",
         "done": {
           "title": "Pedido enviado com sucesso!",
@@ -515,29 +515,29 @@
       }
     },
     "where": {
-      "eyebrow": "04 · Onde Estamos",
+      "eyebrow": "Onde Estamos",
       "title": "Onde Estamos",
       "text": "Estamos no coração da Lourinhã, perto do centro histórico e com fácil acesso.",
-      "cta": "Como chegar →",
+      "cta": "Como chegar",
       "mapTitle": "Mapa do Museu da Lourinhã"
     },
     "map": {
       "zoomAria": "Ampliar a planta do museu",
       "alt": "Planta do Museu da Lourinhã",
       "zoom": "Ampliar",
-      "eyebrow": "05 · Mapa do Museu",
+      "eyebrow": "Mapa do Museu",
       "title": "Mapa do Museu",
       "text": "Consulte a planta para orientar a sua visita pelos pisos e salas.",
       "prose": "Descubra o Museu da Lourinhã e embarque numa viagem pela história da Terra e da presença humana na região. Explore exposições de Paleontologia, Arqueologia e Etnologia, conheça fósseis de dinossauros únicos no mundo, vestígios de antigas civilizações e objetos que ajudam a contar a história das comunidades locais ao longo do tempo. Entre o laboratório, pegadas de dinossauros, experiências interativas e coleções científicas de referência, cada espaço convida à descoberta, à curiosidade e à ligação entre ciência, património e comunidade."
     },
     "access": {
-      "eyebrow": "06 · Acessibilidade",
+      "eyebrow": "Acessibilidade",
       "title": "Acessibilidade",
       "alt": "Percurso acessível no exterior do Museu da Lourinhã",
       "prose": "Um dos investimentos do Museu da Lourinhã é o aumento da acessibilidade para os visitantes. Assim, a informação é facultada em vários suportes e todo o percurso feito pelo visitante é acessível a pessoas com mobilidade reduzida. Foi também criada uma opção de Visita Guiada ao Campo que confere maior acessibilidade ao visitante, sendo adequada para pessoas com mobilidade reduzida."
     },
     "hours": {
-      "eyebrow": "07 · Horário",
+      "eyebrow": "Horário",
       "title": "Horário",
       "text": "Planeie a sua visita com os horários sazonais do museu.",
       "openToday": "Aberto hoje",
@@ -586,7 +586,7 @@
       "equipa": "Equipa"
     },
     "about": {
-      "eyebrow": "01 · Sobre Nós",
+      "eyebrow": "Sobre Nós",
       "title": "Sobre Nós",
       "h3": "Uma história feita de paixão, descoberta e partilha.",
       "prose": [
@@ -619,7 +619,7 @@
       "dinoAlt": "Exposição no Dino Parque Lourinhã"
     },
     "mission": {
-      "eyebrow": "02 · Missão",
+      "eyebrow": "Missão",
       "title": "Missão",
       "lead": "Guardar a história é proteger quem somos.<br></br>É isso que fazemos todos os dias: salvaguardar, estudar e dar a conhecer o património natural e cultural da Lourinhã, com paixão, rigor e respeito pela História.",
       "items": [
@@ -653,7 +653,7 @@
       ]
     },
     "expo": {
-      "eyebrow": "03 · Exposições",
+      "eyebrow": "Exposições",
       "title": "Exposições",
       "text": "Descubra as nossas coleções de Paleontologia, Arqueologia, Etnografia e o Jardim Jurássico.",
       "view": "Ver",
@@ -681,7 +681,7 @@
       }
     },
     "team": {
-      "eyebrow": "04 · Equipa",
+      "eyebrow": "Equipa",
       "title": "Equipa",
       "prose": [
         "O trabalho desenvolvido pelo GEAL e pelo Museu da Lourinhã é resultado do contributo de uma equipa multidisciplinar, unida pelo interesse pela ciência, património e divulgação do conhecimento.",
@@ -938,7 +938,7 @@
       "junte-se-aos-guardioes": "Junte-se aos Guardiões"
     },
     "be": {
-      "eyebrow": "01 · Ser Guardião",
+      "eyebrow": "Ser Guardião",
       "title": "Ser Guardião é fazer parte",
       "prose": [
         "Ser Guardião é mais do que apoiar. É proteger o que somos.",
@@ -957,7 +957,7 @@
       ]
     },
     "ways": {
-      "eyebrow": "02 · Formas de ser Guardião",
+      "eyebrow": "Formas de ser Guardião",
       "title": "Encontre a sua forma de ser Guardião",
       "text": "Conheça os diferentes níveis de Guardião e os valores das quotas.",
       "prices": [
@@ -966,34 +966,34 @@
           "12€",
           "por ano",
           "Torne-se Guardião do Museu e contribua para a proteção e valorização do património natural e material da Lourinhã.",
-          "Selecionar →"
+          "Selecionar"
         ],
         [
           "Jovem / Estudante",
           "10€",
           "por ano, até aos 18 anos",
           "Permite aos mais jovens apoiar o Museu e começar a fazer parte da comunidade que protege o património.",
-          "Selecionar →"
+          "Selecionar"
         ],
         [
           "Família",
           "34€",
           "por ano, de 3 a 6 pessoas",
           "Para um grupo de 3 a 6 pessoas, incluindo até 3 adultos e até 3 crianças ou jovens menores de 18 anos.",
-          "Selecionar →"
+          "Selecionar"
         ],
         [
           "Mecenas / Empresas",
           "Livre",
           "definido em diálogo com o Museu",
           "O apoio é livre e pode assumir diferentes formas, de acordo com as possibilidades e os objetivos de quem quer contribuir.",
-          "Falar connosco →"
+          "Falar connosco"
         ]
       ],
       "payment": "As quotas podem ser pagas na receção do Museu, por transferência bancária ou através de MB WAY."
     },
     "join": {
-      "eyebrow": "03 · Junte-se aos Guardiões",
+      "eyebrow": "Junte-se aos Guardiões",
       "title": "Junte-se aos Guardiões",
       "text": "Ser Guardião tem as suas vantagens. E um significado maior.",
       "perks": [
@@ -1025,7 +1025,7 @@
     },
     "band": {
       "title": "Cada apoio conta.<br></br>Partilhe esta ideia e junte-se a nós!",
-      "cta": "Partilhar por e-mail →",
+      "cta": "Partilhar por e-mail",
       "href": "mailto:?subject=Tamb%C3%A9m%20podes%20ser%20um%20Guardi%C3%A3o%20do%20Museu%20da%20Lourinh%C3%A3!&body=Conheces%20o%20Museu%20da%20Lourinh%C3%A3%20e%20a%20import%C3%A2ncia%20do%20trabalho%20que%20aqui%20desenvolvemos%3F%0A%0ADescobre%20como%20podes%20ser%20um%20Guardi%C3%A3o%20do%20Museu%20e%20ajudar%20a%20preservar%20o%20nosso%20patrim%C3%B3nio%2C%20apoiar%20a%20ci%C3%AAncia%20e%20manter%20viva%20esta%20miss%C3%A3o."
     }
   },
@@ -1041,7 +1041,7 @@
       "ser-voluntario": "Ser Voluntário"
     },
     "way": {
-      "eyebrow": "01 · Apoie o Museu à sua maneira",
+      "eyebrow": "Apoie o Museu à sua maneira",
       "title": "Apoie o Museu à sua maneira",
       "prose": [
         "Há muitas formas de ajudar a preservar o que é de todos.",
@@ -1065,10 +1065,10 @@
     },
     "band": {
       "title": "Fale connosco sobre a forma de apoio que melhor se adapta a si",
-      "cta": "Falar connosco →"
+      "cta": "Falar connosco"
     },
     "vol": {
-      "eyebrow": "02 · Dê o seu tempo. Faça a diferença.",
+      "eyebrow": "Dê o seu tempo. Faça a diferença.",
       "title": "Dê o seu tempo.<br></br>Faça a diferença.",
       "prose": [
         "O Museu também se constrói com as mãos, as ideias e o tempo de quem se junta a nós.",
@@ -1233,7 +1233,7 @@
       ]
     },
     "history": {
-      "eyebrow": "01 · História / Fundadores",
+      "eyebrow": "História / Fundadores",
       "title": "Uma história de iniciativa e comunidade",
       "text": "O GEAL nasceu da vontade de um grupo de amigos unidos pela curiosidade pela história, etnologia e arqueologia da região da Lourinhã.",
       "items": [
@@ -1307,7 +1307,7 @@
       ]
     },
     "areas": {
-      "eyebrow": "02 · Áreas de Atuação",
+      "eyebrow": "Áreas de Atuação",
       "title": "Áreas de Atuação",
       "text": "O GEAL é uma associação cultural sem fins lucrativos que cruza ciência, história e comunidade.",
       "aims": [
@@ -1318,7 +1318,7 @@
       ]
     },
     "docs": {
-      "eyebrow": "03 · Documentos e órgãos",
+      "eyebrow": "Documentos e órgãos",
       "title": "Estatutos e Órgãos Sociais",
       "keys": [
         [

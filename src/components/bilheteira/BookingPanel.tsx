@@ -339,7 +339,7 @@ export function BookingPanel({ product }: { product: Product }) {
         )}
 
         <button aria-busy={sending} className="btn btn-az bk-submit" disabled={sending} type="submit">
-          {sending ? t("sending") : t("submit")} <span aria-hidden="true">→</span>
+          {sending ? t("sending") : t("submit")}
         </button>
       </div>
     </form>

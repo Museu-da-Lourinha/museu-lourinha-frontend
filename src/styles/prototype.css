@@ -156,6 +156,18 @@ body.menu-open .nav{background:var(--azulao)}
 .card p{font-size:16px;color:var(--muted);flex:1}
 .card .link-arrow{margin-top:22px;color:var(--c1)}
 .card:hover .link-arrow .ar{background:var(--c1);color:#fff}
+/* Cartões da Bilheteira: títulos em letra normal (como o resto do site) e grelha de
+   6 colunas, 3 cartões por linha; quando a última linha tem 2, ficam mais largos
+   e ocupam a linha toda (5 cartões não deixam buraco). */
+.shop-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+.shop-cards .card{grid-column:span 2}
+.shop-cards .card:nth-child(3n+1):nth-last-child(2),.shop-cards .card:nth-child(3n+2):last-child{grid-column:span 3}
+.shop-cards .card h3{text-transform:none;font-size:24px;line-height:1.15}
+@media (max-width:1024px){
+  .shop-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-cards .card,.shop-cards .card:nth-child(3n+1):nth-last-child(2),.shop-cards .card:nth-child(3n+2):last-child{grid-column:auto}
+}
+@media (max-width:640px){.shop-cards{grid-template-columns:1fr}}
 .a-pal{--c1:var(--azulao);--c2:var(--lima)}
 .a-arq{--c1:var(--grena);--c2:var(--agua)}
 .a-etn{--c1:var(--laranja);--c2:var(--azul-claro)}
@@ -289,18 +301,25 @@ footer a:hover{color:var(--lima)}
 .proto.show{opacity:1;transform:none}
 .proto i{width:8px;height:8px;background:var(--lima)}
 
-.destaque{position:fixed;right:16px;bottom:16px;z-index:80;width:320px;max-width:calc(100vw - 32px);background:var(--paper);border-top:4px solid var(--azulao);box-shadow:0 24px 48px -20px rgba(15,23,51,.4);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+/* Destaque: cartão compacto no canto (foto pequena ao lado do texto). Só aparece
+   depois de passar o hero, por isso nunca tapa a primeira imagem do site. */
+.destaque{position:fixed;right:20px;bottom:20px;z-index:80;width:420px;max-width:calc(100vw - 32px);display:grid;grid-template-columns:112px minmax(0,1fr);background:var(--paper);border-left:4px solid var(--azulao);box-shadow:0 18px 40px -18px rgba(15,23,51,.45);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .destaque.show{opacity:1;transform:none;pointer-events:auto}
-.destaque .x{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;background:rgba(255,255,255,.85);color:var(--ink);z-index:1}
-.destaque .x:hover{background:#fff}
-.destaque .ph{aspect-ratio:16/9;overflow:hidden}
+.destaque .x{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;color:var(--muted);z-index:1}
+.destaque .x:hover{color:var(--ink)}
+.destaque .ph{overflow:hidden}
 .destaque .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.destaque .bd{padding:22px 24px 26px}
-.destaque .eyebrow{color:var(--azulao);margin-bottom:8px}
-.destaque h3{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2;color:var(--ink);margin-bottom:10px}
-.destaque p{font-size:15px;color:var(--muted);line-height:1.5;margin-bottom:18px}
-.destaque .btn{width:100%;justify-content:center;display:flex}
-@media (max-width:640px){.destaque{right:16px;left:16px;width:auto}}
+.destaque .bd{grid-column:2;padding:16px 36px 16px 18px}
+.destaque.no-ph{grid-template-columns:minmax(0,1fr)}.destaque.no-ph .bd{grid-column:1}
+.destaque .eyebrow{color:var(--azulao);margin-bottom:4px;font-size:12px}
+.destaque h3{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25;color:var(--ink);margin-bottom:4px}
+.destaque p{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:10px}
+.destaque .link-arrow{font-size:13px;color:var(--azulao)}
+.destaque .link-arrow .ar{width:24px;height:24px}
+@media (max-width:640px){
+  .destaque{left:12px;right:12px;bottom:12px;width:auto;grid-template-columns:84px minmax(0,1fr)}
+  .destaque p{display:none}
+}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1100px){
@@ -390,9 +409,9 @@ footer a:hover{color:var(--lima)}
 .phero .eyebrow::before{content:"";width:28px;height:3px;background:var(--lima)}
 .phero h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,7.4vw,112px);line-height:.95;letter-spacing:-.01em;margin:16px 0 22px;max-width:14ch}
 .phero .lead{font-size:clamp(18px,1.5vw,21px);max-width:58ch;color:rgba(255,255,255,.88)}
-/* Ilustração como fundo semitransparente, à direita: grande, mas não define a
+/* Ilustração como fundo semitransparente numa só cor (branco), à direita: grande, mas não define a
    altura do hero (é o texto que a define). Fica entre a nav e o fundo, inteira. */
-.phero .art{position:absolute;z-index:1;top:132px;bottom:20px;right:max(var(--gut),(100vw - var(--max))/2 + var(--gut));width:clamp(260px,36vw,620px);height:auto;max-height:none;object-fit:contain;object-position:right center;opacity:.3;pointer-events:none}
+.phero .art{position:absolute;z-index:1;top:132px;bottom:20px;right:max(var(--gut),(100vw - var(--max))/2 + var(--gut));width:clamp(260px,36vw,620px);height:auto;max-height:none;object-fit:contain;object-position:right center;filter:brightness(0) invert(1);opacity:.13;pointer-events:none}
 .phero.a-arq{background:var(--grena)}.phero.a-etn{background:var(--laranja)}.phero.a-jar{background:var(--floresta)}
 
 /* sub-navegação (como o "On this page" do British Museum) */
@@ -463,11 +482,9 @@ footer a:hover{color:var(--lima)}
 
 /* núcleos */
 .nucleos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px}
-.nucleo{background:var(--azulao);color:#fff;padding:30px 28px;position:relative;overflow:hidden;min-height:250px}
-.nucleo .n{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.2em;color:var(--lima)}
-.nucleo p{margin-top:14px;font-size:16px;color:rgba(255,255,255,.9)}
-.nucleo:nth-child(2){background:var(--azulao-escuro)}
-.nucleo:nth-child(3){background:var(--noite)}
+/* Núcleos: o mesmo cartão branco com linha azul do resto do site. */
+.nucleo{background:var(--paper);color:var(--ink);border-top:4px solid var(--azulao);padding:28px 28px 30px;box-shadow:0 1px 0 var(--line)}
+.nucleo p{font-size:16px;color:var(--ink)}
 
 /* equipa */
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:30px}

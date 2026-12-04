@@ -181,7 +181,7 @@ export function Education() {
           <Verbs words={t.raw("verbs") as string[]} />
           <p>{t("p3")}</p>
           <p style={{ fontWeight: 600, color: "#fff" }}>{t("p4")}</p>
-          <Link className="btn btn-w" href={`${ROUTES.visitar}#visitas-escolares`} style={{ marginTop: 18 }}>
+          <Link className="btn btn-lm" href={`${ROUTES.visitar}#visitas-escolares`} style={{ marginTop: 18 }}>
             {t("cta")}
           </Link>
         </div>
@@ -224,7 +224,6 @@ export function Research() {
           {items.map((label, k) => (
             <Link key={RESEARCH_ANCHORS[k]} className="ritem reveal" href={`${ROUTES.investigacao}#${RESEARCH_ANCHORS[k]}`}>
               <span>
-                <span className="num">{String(k + 1).padStart(2, "0")}</span>
                 {label}
               </span>
               <Arrow />

@@ -83,7 +83,7 @@ export default async function EncomendaPage({ params, searchParams }: Props) {
 
               {pending && order.paymentUrl && (
                 <a className="btn btn-az bk-submit" href={order.paymentUrl}>
-                  {t("payNow")} <span aria-hidden>→</span>
+                  {t("payNow")}
                 </a>
               )}
               {state === "paid" && tickets.length > 0 && (
@@ -105,7 +105,7 @@ export default async function EncomendaPage({ params, searchParams }: Props) {
               )}
               {state === "closed" && (
                 <Link className="btn btn-az bk-submit" href={ROUTES.bilheteira}>
-                  {t("again")} <span aria-hidden>→</span>
+                  {t("again")}
                 </Link>
               )}
             </div>

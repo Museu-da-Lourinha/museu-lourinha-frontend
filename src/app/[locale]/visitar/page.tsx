@@ -142,13 +142,12 @@ export default async function VisitarPage({ params }: Props) {
             {t("school.choose")}
           </h3>
           <div className="exps stagger">
-            {SCHOOL_EXPS.map(({ key, img }, k) => (
+            {SCHOOL_EXPS.map(({ key, img }) => (
               <div key={key} className="exp reveal">
                 <div className="frame curtain">
                   <img alt={t(`school.exps.${key}.alt`)} src={img} />
                 </div>
                 <div className="bd">
-                  <span className="n">{String(k + 1).padStart(2, "0")}</span>
                   <h4>{t(`school.exps.${key}.title`)}</h4>
                   <p>{t(`school.exps.${key}.text`)}</p>
                 </div>

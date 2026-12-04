@@ -51,12 +51,20 @@ async function shopTabs(locale: string, t: Awaited<ReturnType<typeof getTranslat
         href: `${ROUTES.bilheteira}/${p.slug}`,
         name: tx(p.name, locale),
         image: p.image,
-        text: tx(p.description[0], locale),
+        text: shortText(tx(p.description[0], locale)),
         meta,
         cta: group === "escolas" ? t("shop.ctaSchool") : t("shop.cta"),
       };
     }),
   }));
+}
+
+/** Resumo do cartão: até ~150 caracteres, cortado numa palavra inteira (nunca a meio). */
+function shortText(text: string, max = 150): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.\-–]+$/, "") + "…";
 }
 
 /** Com a bilheteira própria, os produtos vêm da base de dados (editados no backoffice). */
@@ -95,7 +103,6 @@ export default async function BilheteiraPage({ params }: Props) {
             {(t.raw("types.cards") as [string, string, string][]).map(([title, text, alt], k) => (
               <Link key={title} className="vcard reveal" href={`${ROUTES.visitar}#planear-visita`}>
                 <div className="ph curtain">
-                  <span className="n">{String(k + 1).padStart(2, "0")}</span>
                   <img alt={alt} src={CARD_IMGS[k]} />
                 </div>
                 <h3>

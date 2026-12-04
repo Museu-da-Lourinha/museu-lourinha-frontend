@@ -179,11 +179,7 @@ export default async function ProdutoPage({ params }: Props) {
                   <SchoolVisitDialog
                     className="btn btn-az bk-submit"
                     activity={SCHOOL_ACTIVITY[p.slug]}
-                    cta={
-                      <>
-                        {t("shop.product.schoolCta")} <span aria-hidden>→</span>
-                      </>
-                    }
+                    cta={t("shop.product.schoolCta")}
                   />
                 </div>
               </div>
