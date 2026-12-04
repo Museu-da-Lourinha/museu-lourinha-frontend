@@ -6,11 +6,11 @@ W, H = 1000, 640
 CLAT, CLON = 39.222, -9.29  # centro da vista regional
 K = 0.0158  # px por metro
 
-PAPER = "#f7f5f0"
+PAPER = "#ffffff"
 AZ = "#25408F"
 LIMA = "#DFDA57"
 MAR = "#ADCDEC"
-CASING = "#dcd6c8"
+CASING = "#c8c34a"
 
 d = json.load(open(sys.argv[1]))
 COS = math.cos(math.radians(CLAT))
@@ -104,10 +104,10 @@ for e in d["elements"]:
     hw = e.get("tags", {}).get("highway")
     if hw in roads:
         roads[hw].append([proj(g["lat"], g["lon"]) for g in e["geometry"]])
-for hw, wd in (("trunk", 2.5), ("motorway", 4)):
+for hw, wd in (("motorway", 4),):
     for ps in roads[hw]:
         o(f'<path d="{path(ps)}" fill="none" stroke="{CASING}" stroke-width="{wd + 2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>')
-for hw, wd, col in (("trunk", 2.5, "#fff"), ("motorway", 4, LIMA)):
+for hw, wd, col in (("trunk", 2.5, "#b9c4e4"), ("motorway", 4, LIMA)):
     for ps in roads[hw]:
         o(f'<path d="{path(ps)}" fill="none" stroke="{col}" stroke-width="{wd}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>')
 

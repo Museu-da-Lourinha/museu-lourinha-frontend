@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, motionEnabled } from "@/lib/motion";
 import { LOCATION_MAP_SVG } from "./location-map-svg";
 
@@ -11,8 +11,23 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * (Peniche, Torres Vedras, A8) e faz zoom até à vila, onde fica o mapa de pormenor.
  * Sem movimento (prefers-reduced-motion ou sem JS) mostra logo o mapa da vila.
  */
-export function LocationMap({ label, cta, href }: { label: string; cta: string; href: string }) {
-  const ref = useRef<HTMLAnchorElement>(null);
+export function LocationMap({
+  label,
+  cta,
+  href,
+  replay,
+  replayAria,
+}: {
+  label: string;
+  cta: string;
+  href: string;
+  replay: string;
+  replayAria: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  // O botão "Repetir" só aparece depois de a animação ter corrido uma vez.
+  const [played, setPlayed] = useState(false);
 
   useEffect(() => {
     const svg = ref.current?.querySelector("svg");
@@ -51,13 +66,21 @@ export function LocationMap({ label, cta, href }: { label: string; cta: string; 
 
     const st = { q: 0 };
     apply(0);
-    const tl = gsap.timeline({ paused: true, delay: 0.5 });
-    tl.to(st, { q: 1, duration: 3.4, ease: "power2.inOut", onUpdate: () => apply(st.q) });
+    // Volta logo à vista da região, fica ~2 s e depois faz zoom até à vila.
+    // (O "Repetir" usa o mesmo timeline: a vista da região aparece de imediato.)
+    const tl = gsap.timeline({ paused: true, onComplete: () => setPlayed(true) });
+    tl.add(() => {
+      st.q = 0;
+      apply(0);
+    });
+    tl.to(st, { q: 1, duration: 4.5, ease: "power2.inOut", onUpdate: () => apply(st.q) }, "+=2");
+    tlRef.current = tl;
     const trig = ScrollTrigger.create({ trigger: svg, start: "top 70%", once: true, onEnter: () => tl.play() });
 
     return () => {
       trig.kill();
       tl.kill();
+      tlRef.current = null;
       for (const el of [reg, town, ...items.map((i) => i.g)]) el.removeAttribute("transform");
       reg.setAttribute("opacity", "0");
       labs.setAttribute("opacity", "0");
@@ -66,12 +89,19 @@ export function LocationMap({ label, cta, href }: { label: string; cta: string; 
   }, []);
 
   return (
-    <a className="map locmap reveal" href={href} rel="noopener" target="_blank" aria-label={`${label}. ${cta}`} ref={ref}>
-      <span className="locmap-svg" dangerouslySetInnerHTML={{ __html: LOCATION_MAP_SVG }} />
-      <span className="locmap-go">
-        {cta} <span aria-hidden="true">↗</span>
-      </span>
+    <div className="map locmap reveal" ref={ref}>
+      <a className="locmap-link" href={href} rel="noopener" target="_blank" aria-label={`${label}. ${cta}`}>
+        <span className="locmap-svg" dangerouslySetInnerHTML={{ __html: LOCATION_MAP_SVG }} />
+        <span className="locmap-go">
+          {cta} <span aria-hidden="true">↗</span>
+        </span>
+      </a>
+      {played && (
+        <button type="button" className="locmap-replay" aria-label={replayAria} onClick={() => tlRef.current?.restart()}>
+          <span aria-hidden="true">↻</span> <span className="locmap-replay-tx">{replay}</span>
+        </button>
+      )}
       <span className="locmap-osm">© OpenStreetMap contributors</span>
-    </a>
+    </div>
   );
 }

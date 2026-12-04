@@ -6,8 +6,8 @@ W, H = 1000, 640
 # Conteúdo interior da vila, sem <svg>, <title> nem o fundo (o fundo vem da camada regional).
 inner = re.sub(r'^<svg[^>]*>\s*', '', town).replace('</svg>', '')
 inner = re.sub(r'<title[^>]*>.*?</title>\s*', '', inner)
-inner = re.sub(r'<rect width="1000" height="640" fill="#f7f5f0"/>\s*', '', inner, count=1)
-AZ, INK, MUTED, PAPER, LIMA = "#25408F", "#161a24", "#5d6475", "#f7f5f0", "#DFDA57"
+inner = re.sub(r'<rect width="1000" height="640" fill="#[0-9a-fA-F]+"/>\s*', '', inner, count=1)
+AZ, INK, MUTED, PAPER, LIMA = "#25408F", "#161a24", "#5d6475", "#ffffff", "#DFDA57"
 labs = []
 for l in reg["labels"]:
     x, y, n, m = l["x"], l["y"], l["name"], l["major"]

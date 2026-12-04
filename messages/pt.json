@@ -520,7 +520,9 @@
       "text": "Estamos no coração da Lourinhã, perto do centro histórico e com fácil acesso.",
       "cta": "Como chegar",
       "mapTitle": "Mapa esquemático da localização do Museu da Lourinhã",
-      "openMap": "Abrir no Google Maps"
+      "openMap": "Abrir no Google Maps",
+      "replay": "Repetir",
+      "replayAria": "Repetir a animação do mapa"
     },
     "map": {
       "zoomAria": "Ampliar a planta do museu",

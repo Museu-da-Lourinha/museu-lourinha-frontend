@@ -517,7 +517,9 @@
       "text": "You can find us in the heart of Lourinhã, close to the historic centre with easy access.",
       "cta": "Get directions",
       "mapTitle": "Schematic map of the location of Museu da Lourinhã",
-      "openMap": "Open in Google Maps"
+      "openMap": "Open in Google Maps",
+      "replay": "Replay",
+      "replayAria": "Replay the map animation"
     },
     "map": {
       "zoomAria": "Enlarge the museum floor plan",

@@ -7,14 +7,17 @@ W, H = 1000, 640
 CX, CY = W * 0.50, H * 0.74
 SCALE = 0.9  # px por metro
 
-PAPER = "#f7f5f0"
+PAPER = "#ffffff"
 AZ = "#25408F"
 LIMA = "#DFDA57"
 VERDE = "#DEEDCB"
 AZUL_CLARO = "#ADCDEC"
 INK = "#161a24"
 MUTED = "#5d6475"
-CASING = "#dcd6c8"
+CASING = "#d6ddef"
+STREET = "#c9d2ec"  # azulão claro
+MINOR = "#d9dff0"
+LIMA_CASE = "#c8c34a"
 
 d = json.load(open(sys.argv[1]))
 
@@ -49,7 +52,7 @@ for e in d["elements"]:
         STREET_LEN[t["name"]] = STREET_LEN.get(t["name"], 0) + sum(
             math.dist(proj(g[i]["lat"], g[i]["lon"]), proj(g[i + 1]["lat"], g[i + 1]["lon"])) for i in range(len(g) - 1)) / SCALE
 
-parks, water, roads, buildings, landmarks, parking = [], [], {}, [], [], []
+parks, water, roads, buildings, landmarks, parking, museum_fp = [], [], {}, [], [], [], []
 for e in d["elements"]:
     t = e.get("tags", {})
     if e["type"] != "way":
@@ -63,26 +66,28 @@ for e in d["elements"]:
         water.append(ps)
     elif t.get("amenity") in ("townhall", "place_of_worship", "courthouse") and t.get("name"):
         landmarks.append((t["name"], ps))
+    elif t.get("tourism") == "museum":
+        museum_fp.append(ps)
     elif t.get("amenity") == "parking" and t.get("name"):
         parking.append((t["name"], ps))
     elif "highway" in t:
         hw = t["highway"]
         if hw in ("primary", "secondary"):
             cls = "main"
-        elif hw == "tertiary":
+        elif hw in ("tertiary", "residential", "unclassified", "living_street", "pedestrian"):
             cls = "street"
-        elif hw in ("residential", "unclassified", "living_street", "pedestrian"):
-            # Só as ruas que estruturam a vila: as compridas e as que levam ao museu.
-            ln = STREET_LEN.get(t.get("name"), 0)
-            near = min(math.dist(p, (CX, CY)) for p in ps) / SCALE
-            if t.get("name") == "Rua João Luis de Moura" or near < 35 or ln > 170:
-                cls = "minor"
-            else:
-                continue
+        elif hw == "service":
+            cls = "minor"
         else:
             continue
         roads.setdefault(cls, []).append((t.get("name"), ps))
+    elif "building" in t:
+        buildings.append(ps)
 
+
+# Igreja do Convento de Santo António (matriz), relação OSM 14878403 (lon, lat).
+SANTO_ANTONIO = [[-9.313012, 39.2425423], [-9.3126841, 39.2423485], [-9.3126556, 39.2423774], [-9.312574, 39.2423292], [-9.3125285, 39.2423754], [-9.3125967, 39.2424157], [-9.3125188, 39.2424948], [-9.3124459, 39.2424517], [-9.3123628, 39.2425361], [-9.312705, 39.2427384], [-9.3128175, 39.2426242], [-9.3128894, 39.2426667], [-9.313012, 39.2425423]]
+landmarks.append(("Igreja de Santo António", [proj(lat, lon) for lon, lat in SANTO_ANTONIO]))
 
 out = []
 o = out.append
@@ -92,19 +97,18 @@ o(f'<rect width="{W}" height="{H}" fill="{PAPER}"/>')
 for ps in parks:
     o(f'<path d="{path(ps, True)}" fill="{VERDE}"/>')
 for ps in water:
-    o(f'<path d="{path(ps)}" fill="none" stroke="{AZUL_CLARO}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
+    o(f'<path d="{path(ps)}" fill="none" stroke="#7fb0e3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
 for ps in buildings:
-    o(f'<path d="{path(ps, True)}" fill="#ece8df"/>')
+    o(f'<path d="{path(ps, True)}" fill="#eef1f8"/>')
 for _, ps in parking:
-    o(f'<path d="{path(ps, True)}" fill="#e9e5db"/>')
+    o(f'<path d="{path(ps, True)}" fill="#e4e8f3"/>')
 
-widths = {"minor": 6, "street": 9, "main": 14}
-# Contornos primeiro, depois o preenchimento (ruas ligam-se sem costuras).
+widths = {"minor": 3.5, "street": 6.5, "main": 13}
+# Só as estradas principais levam contorno; as ruas são linhas de cor, sem contorno.
+for _, ps in roads.get("main", []):
+    o(f'<path d="{path(ps)}" fill="none" stroke="{LIMA_CASE}" stroke-width="{widths["main"] + 3}" stroke-linecap="round" stroke-linejoin="round"/>')
 for cls in ("minor", "street", "main"):
-    for _, ps in roads.get(cls, []):
-        o(f'<path d="{path(ps)}" fill="none" stroke="{CASING}" stroke-width="{widths[cls] + 3}" stroke-linecap="round" stroke-linejoin="round"/>')
-for cls in ("minor", "street", "main"):
-    col = LIMA if cls == "main" else "#ffffff"
+    col = {"main": LIMA, "street": STREET, "minor": MINOR}[cls]
     for _, ps in roads.get(cls, []):
         o(f'<path d="{path(ps)}" fill="none" stroke="{col}" stroke-width="{widths[cls]}" stroke-linecap="round" stroke-linejoin="round"/>')
 
@@ -169,25 +173,33 @@ FLORESTA = "#226432"
 # Pontos de referência (nome no OSM → rótulo, cor, lado do rótulo).
 REF = {
     "Igreja de Santa Maria do Castelo": ("Igreja de Santa Maria do Castelo", GRENA, "above"),
-    "Capela de Nossa Senhora dos Anjos": ("Capela de N.ª Sr.ª dos Anjos", GRENA, "right"),
+    "Igreja de Santo António": ("Igreja de Santo António", GRENA, "right"),
     "Câmara Municipal da Lourinhã": ("Câmara Municipal", INK, "right"),
     "Tribunal Judicial da Lourinhã": ("Tribunal", INK, "left"),
 }
-PARKS = {"Parque da Várzea": "Parque da Várzea", "Jardim Nossa Senhora dos Anjos": "Jardim N.ª Sr.ª dos Anjos"}
+PARKS = {"Parque da Várzea": "Parque da Várzea"}
 for e in d["elements"]:
     t = e.get("tags", {})
     n = t.get("name")
     if n in PARKS and "geometry" in e:
         x, y = centroid(pts(e))
         o(f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-family="Barlow, Arial, sans-serif" font-size="17" font-style="italic" font-weight="600" fill="{FLORESTA}">{PARKS[n]}</text>')
+for ps in museum_fp:
+    o(f'<path d="{path(ps, True)}" fill="{AZ}" stroke="#fff" stroke-width="1.5"/>')
+# Edifícios de referência: planta a azulão e rótulo ao lado (sem marcador por cima).
 for name, ps in landmarks:
     if name not in REF:
         continue
-    lab, col, side = REF[name]
+    lab, _, side = REF[name]
+    o(f'<path d="{path(ps, True)}" fill="{AZ}" stroke="#fff" stroke-width="1.5"/>')
+    xs, ys = [p[0] for p in ps], [p[1] for p in ps]
     x, y = centroid(ps)
-    o(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10" fill="#fff" stroke="{col}" stroke-width="3"/><circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{col}"/>')
-    tx, ty, anc = {"right": (x + 17, y + 6, "start"), "left": (x - 17, y + 6, "end"), "above": (x, y - 18, "middle")}[side]
-    o(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anc}" font-family="Barlow, Arial, sans-serif" font-size="18" font-weight="700" fill="{col}" stroke="{PAPER}" stroke-width="4" paint-order="stroke">{lab}</text>')
+    tx, ty, anc = {
+        "right": (max(xs) + 8, y + 6, "start"),
+        "left": (min(xs) - 8, y + 6, "end"),
+        "above": (x, min(ys) - 9, "middle"),
+    }[side]
+    o(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anc}" font-family="Barlow, Arial, sans-serif" font-size="18" font-weight="700" fill="{AZ}" stroke="{PAPER}" stroke-width="4" paint-order="stroke">{lab}</text>')
 for name, ps in parking:
     x, y = centroid(ps)
     o(f'<rect x="{x - 13:.1f}" y="{y - 13:.1f}" width="26" height="26" fill="{AZ}"/>')
@@ -198,13 +210,25 @@ mx, my = proj(LAT0, LON0)
 o(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="26" fill="{AZ}" opacity=".15"/>')
 o(f'<path d="M{mx:.1f},{my:.1f} l-14,-22 a17,17 0 1,1 28,0 z" fill="{AZ}"/>')
 o(f'<circle cx="{mx:.1f}" cy="{my - 31:.1f}" r="6" fill="{LIMA}"/>')
-bx, by = mx + 26, my - 64
+bx, by = mx - 26 - 268, my - 6
 o(f'<rect x="{bx:.1f}" y="{by:.1f}" width="268" height="76" fill="{AZ}"/>')
 o(f'<text x="{bx + 14:.1f}" y="{by + 33:.1f}" font-family="Dosis, Arial, sans-serif" font-size="24" font-weight="800" fill="#fff" letter-spacing=".5">Museu da Lourinhã</text>')
 o(f'<text x="{bx + 14:.1f}" y="{by + 59:.1f}" font-family="Barlow, Arial, sans-serif" font-size="17" fill="{LIMA}">Rua João Luís de Moura, 95</text>')
 
+# Placas de direção onde as estradas principais saem do mapa.
+def sign(x, y, text, anchor):
+    w = len(text) * 8.6 + 22
+    x0 = x if anchor == "start" else x - w
+    o(f'<g><rect x="{x0:.1f}" y="{y - 15:.1f}" width="{w:.1f}" height="30" fill="#fff" stroke="{LIMA_CASE}" stroke-width="2"/>'
+      f'<text x="{x0 + 11:.1f}" y="{y + 5.5:.1f}" font-family="Barlow, Arial, sans-serif" font-size="15.5" font-weight="700" fill="{AZ}">{text}</text></g>')
+
+
+sign(512, 112, "↑ Peniche · Praia da Areia Branca", "end")
+sign(818, 530, "↓ Torres Vedras", "end")
+sign(990, 392, "Bombarral →", "end")
+
 # Norte.
-o(f'<g transform="translate({W - 50},{50})"><circle r="26" fill="#fff" stroke="{CASING}"/><path d="M0,-16 L8,8 L0,3 L-8,8 Z" fill="{AZ}"/><text y="22" text-anchor="middle" font-family="Dosis, Arial, sans-serif" font-size="11" font-weight="800" fill="{AZ}" dy="-1">N</text></g>')
+o(f'<g transform="translate({W - 50},{118})"><circle r="26" fill="#fff" stroke="{CASING}"/><path d="M0,-16 L8,8 L0,3 L-8,8 Z" fill="{AZ}"/><text y="22" text-anchor="middle" font-family="Dosis, Arial, sans-serif" font-size="11" font-weight="800" fill="{AZ}" dy="-1">N</text></g>')
 # Escala (100 m).
 sx = 100 * SCALE  # 100 m
 o(f'<g transform="translate(24,{H - 26})"><rect width="{sx:.1f}" height="4" fill="{INK}"/><text y="-6" font-family="Barlow, Arial, sans-serif" font-size="15" fill="{INK}">100 m</text></g>')

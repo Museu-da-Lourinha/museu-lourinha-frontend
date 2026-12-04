@@ -195,6 +195,8 @@ export default async function VisitarPage({ params }: Props) {
               href="https://www.google.com/maps/search/?api=1&query=Museu+da+Lourinh%C3%A3"
               label={t("where.mapTitle")}
               cta={t("where.openMap")}
+              replay={t("where.replay")}
+              replayAria={t("where.replayAria")}
             />
           </div>
         </div>
