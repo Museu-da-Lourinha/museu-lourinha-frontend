@@ -379,9 +379,10 @@ footer a:hover{color:var(--lima)}
 .nav.scrolled{background:rgba(37,64,143,.97)}
 
 /* cabeçalho de página */
-.phero{position:relative;background:var(--azulao);color:#fff;padding:190px 0 90px;overflow:hidden}
+.phero{position:relative;background:var(--azulao);color:#fff;padding:164px 0 56px;overflow:hidden}
 .phero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 30%,rgba(223,218,87,.14),transparent 70%);pointer-events:none}
-.phero .container{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:center}
+.phero .container{position:static}
+.phero .phero-tx{position:relative;z-index:2}
 .crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:rgba(255,255,255,.7);margin-bottom:34px}
 .crumbs a{text-decoration:underline;text-underline-offset:3px}
 .crumbs a:hover{color:var(--lima)}
@@ -389,11 +390,9 @@ footer a:hover{color:var(--lima)}
 .phero .eyebrow::before{content:"";width:28px;height:3px;background:var(--lima)}
 .phero h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,7.4vw,112px);line-height:.95;letter-spacing:-.01em;margin:16px 0 22px;max-width:14ch}
 .phero .lead{font-size:clamp(18px,1.5vw,21px);max-width:58ch;color:rgba(255,255,255,.88)}
-/* Imagem entre a nav (124px + folga) e o fundo do hero, centrada na vertical
-   com o texto; nunca maior do que o hero, por isso nunca fica cortada. */
-/* Ilustração numa coluna própria, ao lado do texto: escala com a largura do ecrã
-   (o hero cresce com ela) e nunca se sobrepõe ao texto nem fica cortada. */
-.phero .art{width:clamp(220px,30vw,560px);height:clamp(200px,24vw,440px);object-fit:contain;object-position:right center;opacity:.95}
+/* Ilustração como fundo semitransparente, à direita: grande, mas não define a
+   altura do hero (é o texto que a define). Fica entre a nav e o fundo, inteira. */
+.phero .art{position:absolute;z-index:1;top:132px;bottom:20px;right:max(var(--gut),(100vw - var(--max))/2 + var(--gut));width:clamp(260px,36vw,620px);height:auto;max-height:none;object-fit:contain;object-position:right center;opacity:.3;pointer-events:none}
 .phero.a-arq{background:var(--grena)}.phero.a-etn{background:var(--laranja)}.phero.a-jar{background:var(--floresta)}
 
 /* sub-navegação (como o "On this page" do British Museum) */
@@ -691,10 +690,10 @@ footer a:hover{color:var(--lima)}
 
 @media (max-width:1024px){
   .subnav{top:96px}
-  .phero{padding-top:150px}
+  .phero{padding-top:140px}
   .sec,.sec [id],.expo-block,.rcard{scroll-margin-top:160px}
   .phero .container{display:block}
-  .phero .art{position:absolute;right:var(--gut);bottom:-20px;width:40%;height:auto;max-height:90%;opacity:.35;z-index:-1}
+  .phero .art{top:120px;width:46%}
   .aims{grid-template-columns:1fr 1fr}
   .exps{grid-template-columns:1fr 1fr}
   .prices.p4{grid-template-columns:1fr 1fr}
@@ -721,7 +720,7 @@ footer a:hover{color:var(--lima)}
 @media (max-width:640px){
   .sec{padding:38px 0 76px}
   .aims,.exps,.verbs-list{grid-template-columns:1fr}
-  .phero{padding:140px 0 60px}
+  .phero{padding:124px 0 44px}
   .phero .art{display:none}
   .price .v{font-size:60px}
   .subnav a{padding:15px 12px;font-size:14px}
