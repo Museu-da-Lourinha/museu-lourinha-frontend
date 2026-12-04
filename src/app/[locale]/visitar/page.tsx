@@ -13,6 +13,7 @@ import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
 import { LiveStatus, Season, WeekBar } from "@/components/site/MuseumStatus";
 import { SchoolVisitDialog } from "@/components/visitar/SchoolForm";
+import { LocationMap } from "@/components/visitar/LocationMap";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -169,7 +170,7 @@ export default async function VisitarPage({ params }: Props) {
       {/* 04 · Onde Estamos */}
       <section className="sec" id="onde-estamos">
         <div className="container">
-          <div className="split c">
+          <div className="split c locsplit">
             <div className="reveal">
               <div className="shead" style={{ marginBottom: 0 }}>
                 <div className="eyebrow">{t("where.eyebrow")}</div>
@@ -190,13 +191,11 @@ export default async function VisitarPage({ params }: Props) {
                 {t("where.cta")}
               </a>
             </div>
-            <div className="map reveal">
-              <iframe
-                loading="lazy"
-                src="https://www.google.com/maps?q=Museu+da+Lourinh%C3%A3,+Rua+Jo%C3%A3o+Lu%C3%ADs+de+Moura+95,+Lourinh%C3%A3&output=embed"
-                title={t("where.mapTitle")}
-              />
-            </div>
+            <LocationMap
+              href="https://www.google.com/maps/search/?api=1&query=Museu+da+Lourinh%C3%A3"
+              label={t("where.mapTitle")}
+              cta={t("where.openMap")}
+            />
           </div>
         </div>
       </section>
