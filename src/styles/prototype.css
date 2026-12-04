@@ -663,7 +663,7 @@ footer a:hover{color:var(--lima)}
 .role.noimg .frame img{width:45%;height:60%;object-fit:contain}
 .checks{list-style:none;display:grid;gap:10px;margin-top:20px}
 .checks li{display:flex;gap:12px;font-weight:500}
-.checks li::before{content:"✓";flex:none;width:26px;height:26px;display:grid;place-items:center;background:var(--lima);color:var(--azulao);font-weight:800}
+.checks li::before{content:"";flex:none;width:10px;height:10px;margin-top:9px;background:var(--lima)}
 .team-grid{grid-template-columns:repeat(3,1fr)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
 .gallery .frame{aspect-ratio:4/3}
