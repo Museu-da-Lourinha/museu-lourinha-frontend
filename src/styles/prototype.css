@@ -666,10 +666,15 @@ footer a:hover{color:var(--lima)}
 .meta.doclist{gap:10px}
 .fund{font-weight:700;color:var(--azulao);margin-bottom:10px}
 .acc .body .footnote{font-size:12px;color:var(--muted);font-style:italic;margin-top:-6px}
-.acc .body .pubs{list-style:none;display:grid;gap:14px;margin:0;padding:0 0 10px}
+.acc .body .pubs{list-style:none;display:grid;gap:4px;margin:0;padding:0 0 10px}
 .acc .body .pubs li{font-size:14.5px;line-height:1.55;color:var(--muted)}
 .acc .body .pubs a{color:var(--azulao);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
-.pubs.books li{display:flex;gap:14px;align-items:flex-start}
+/* Cada publicação é um bloco; quando tem endereço, o bloco todo é clicável. */
+.acc .body .pubs .pub{display:flex;gap:16px;align-items:flex-start;padding:12px 14px;margin:0 -14px;border-left:3px solid transparent;color:var(--muted);text-decoration:none;word-break:normal;transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease)}
+.acc .body .pubs .pub-tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.acc .body .pubs .pub-go{flex:none;display:grid;place-items:center;width:28px;height:28px;border:1.5px solid currentColor;color:var(--azulao);font-size:14px;line-height:1;opacity:.55;transition:opacity .25s,background .25s,color .25s}
+.acc .body .pubs a.pub:hover,.acc .body .pubs a.pub:focus-visible{background:#fff;box-shadow:0 10px 24px -16px rgba(22,26,36,.35);border-left-color:var(--azulao);color:var(--ink)}
+.acc .body .pubs a.pub:hover .pub-go,.acc .body .pubs a.pub:focus-visible .pub-go{opacity:1;background:var(--azulao);color:#fff}
 .pubs.books .cover{width:56px;height:76px;object-fit:cover;flex:none;border:1px solid var(--line)}
 
 /* Investigação */

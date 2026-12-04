@@ -69,10 +69,19 @@ export function projectItem(p: Project, lang: Lang): AccItem {
   return { title: esc(f("title")), bodyCls: "", body };
 }
 
+/**
+ * Cada publicação é um bloco inteiro: com endereço, o bloco todo é a ligação
+ * (fundo ao passar o rato e seta à direita), em vez de um "Ver artigo" no fim.
+ */
 function pubLi(p: Publication, lang: Lang): string {
-  const link = p.url ? ` <a href="${attr(p.url)}" rel="noopener" target="_blank">${L[lang][p.kind === "book" ? "book" : "article"]}<span class="sr-only"> ${L[lang].newTab}</span></a>` : "";
-  const text = esc(p.citation) + link;
-  return p.cover ? `<li><img alt="" class="cover" src="${attr(p.cover)}"/><span>${text}</span></li>` : `<li>${text}</li>`;
+  const cover = p.cover ? `<img alt="" class="cover" src="${attr(p.cover)}"/>` : "";
+  const text = `<span class="pub-tx">${esc(p.citation)}</span>`;
+  if (!p.url) return `<li><div class="pub">${cover}${text}</div></li>`;
+  const label = L[lang][p.kind === "book" ? "book" : "article"];
+  return (
+    `<li><a class="pub" href="${attr(p.url)}" rel="noopener" target="_blank">${cover}${text}` +
+    `<span class="pub-go" aria-hidden="true">↗</span><span class="sr-only"> ${label} ${L[lang].newTab}</span></a></li>`
+  );
 }
 
 /** Um acordeão por ano, do mais recente para o mais antigo. */
