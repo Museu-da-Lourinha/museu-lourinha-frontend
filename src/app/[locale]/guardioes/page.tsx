@@ -38,7 +38,7 @@ export default async function GuardioesPage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumb={t("crumb")} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} art="/img/ic-pegada-lima.png" />
+      <PageHero crumb={t("crumb")} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} art="/img/ic-pegada-lima.png" artSmall />
       <SubNav label={t("subnav.label")} items={SECTIONS.map((id) => ({ id, label: t(`subnav.${id}`) }))} />
 
       {/* 01 · Ser Guardião */}
