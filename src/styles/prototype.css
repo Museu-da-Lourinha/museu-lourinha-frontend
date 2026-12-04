@@ -606,7 +606,15 @@ footer a:hover{color:var(--lima)}
 .locmap-replay span[aria-hidden]{font-size:15px;line-height:1;letter-spacing:0}
 .locmap-replay:hover,.locmap-replay:focus-visible{background:var(--azulao);color:#fff;border-color:var(--azulao)}
 .locmap-osm{position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(255,255,255,.85);font-size:11px;color:var(--muted)}
-@media (max-width:640px){.locmap{aspect-ratio:1/1}.locmap-go{left:0;right:0;top:auto;bottom:0;justify-content:center;font-size:12px;box-shadow:none;border-top:1.5px solid var(--line)}.locmap-osm{top:0;bottom:auto;right:auto;left:0}.locmap-replay{right:12px;top:12px;padding:8px 10px}.locmap-replay-tx{display:none}}
+@media (max-width:640px){
+  /* Mapa quadrado e, por baixo, a barra "Abrir no Google Maps" (assim não tapa a orla do mapa). */
+  .locmap{aspect-ratio:auto}
+  .locmap::before{content:"";display:block;padding-top:calc(100% + 46px)}
+  .locmap-svg{bottom:46px;height:auto}
+  .locmap-go{left:0;right:0;top:auto;bottom:0;height:46px;padding:0 14px;justify-content:center;font-size:12px;box-shadow:none;border-top:1.5px solid var(--line)}
+  .locmap-osm{top:auto;bottom:46px;right:auto;left:0}
+  .locmap-replay{right:12px;top:12px;padding:8px 10px}.locmap-replay-tx{display:none}
+}
 .addr{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.2;color:var(--azulao);margin:18px 0 22px}
 .zoom{cursor:zoom-in;position:relative;display:block;background:#fff;border:1.5px solid var(--line);padding:18px}
 .zoom img{width:100%;height:auto}

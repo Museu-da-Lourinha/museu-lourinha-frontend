@@ -216,16 +216,19 @@ o(f'<text x="{bx + 14:.1f}" y="{by + 33:.1f}" font-family="Dosis, Arial, sans-se
 o(f'<text x="{bx + 14:.1f}" y="{by + 59:.1f}" font-family="Barlow, Arial, sans-serif" font-size="17" fill="{LIMA}">Rua João Luís de Moura, 95</text>')
 
 # Placas de direção onde as estradas principais saem do mapa.
-def sign(x, y, text, anchor):
-    w = len(text) * 8.6 + 22
+def sign(x, y, lines, anchor):
+    """Placa: (x, y) é o canto de cima, do lado da âncora."""
+    w = max(len(t) for t in lines) * 7.7 + 20
+    h = 12 + 20 * len(lines)
     x0 = x if anchor == "start" else x - w
-    o(f'<g><rect x="{x0:.1f}" y="{y - 15:.1f}" width="{w:.1f}" height="30" fill="#fff" stroke="{LIMA_CASE}" stroke-width="2"/>'
-      f'<text x="{x0 + 11:.1f}" y="{y + 5.5:.1f}" font-family="Barlow, Arial, sans-serif" font-size="15.5" font-weight="700" fill="{AZ}">{text}</text></g>')
+    o(f'<rect x="{x0:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" fill="#fff"/>')
+    for i, t in enumerate(lines):
+        o(f'<text x="{x0 + 11:.1f}" y="{y + 26 + 20 * i:.1f}" font-family="Barlow, Arial, sans-serif" font-size="15" font-weight="700" fill="{AZ}">{t}</text>')
 
 
-sign(512, 112, "↑ Peniche · Praia da Areia Branca", "end")
-sign(818, 530, "↓ Torres Vedras", "end")
-sign(990, 392, "Bombarral →", "end")
+sign(506, 8, ["↑ Peniche", "Praia da Areia Branca"], "end")
+sign(764, 594, ["↓ Torres Vedras"], "end")
+sign(992, 376, ["Bombarral →"], "end")
 
 # Norte.
 o(f'<g transform="translate({W - 50},{118})"><circle r="26" fill="#fff" stroke="{CASING}"/><path d="M0,-16 L8,8 L0,3 L-8,8 Z" fill="{AZ}"/><text y="22" text-anchor="middle" font-family="Dosis, Arial, sans-serif" font-size="11" font-weight="800" fill="{AZ}" dy="-1">N</text></g>')
