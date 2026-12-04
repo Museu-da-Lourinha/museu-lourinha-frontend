@@ -412,7 +412,7 @@ footer a:hover{color:var(--lima)}
 /* Ilustração como fundo semitransparente numa só cor (branco), à direita: grande, mas não define a
    altura do hero (é o texto que a define). Fica entre a nav e o fundo, inteira. */
 .phero .art{position:absolute;z-index:1;top:132px;bottom:20px;right:max(var(--gut),(100vw - var(--max))/2 + var(--gut));width:clamp(260px,36vw,620px);height:auto;max-height:none;object-fit:contain;object-position:right center;filter:brightness(0) invert(1);opacity:.22;pointer-events:none}
-.phero .art.sm{top:162px;bottom:auto;height:calc(100% - 204px);width:auto;max-width:36vw}
+.phero .art.sm{top:146px;bottom:auto;height:calc(100% - 92px);width:auto;max-width:36vw}
 .phero.a-arq{background:var(--grena)}.phero.a-etn{background:var(--laranja)}.phero.a-jar{background:var(--floresta)}
 
 /* sub-navegação (como o "On this page" do British Museum) */
