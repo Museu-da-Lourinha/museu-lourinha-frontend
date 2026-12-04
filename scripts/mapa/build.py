@@ -21,8 +21,15 @@ for l in reg["labels"]:
         body = (f'<circle r="{6 if m == 1 else 4.5}" fill="{col}"/>'
                 f'<text x="12" y="7" font-family="Barlow, Arial, sans-serif" font-size="{size}" font-weight="{wt}" fill="{col}" stroke="{PAPER}" stroke-width="4" paint-order="stroke">{n}</text>')
     labs.append(f'<g class="lm-lab{" lm-home" if m == 2 else ""}" data-x="{x}" data-y="{y}" transform="translate({x} {y})">{body}</g>')
-# Escudo A8 num ponto da autoestrada.
-labs.append(f'<g class="lm-lab" data-x="652" data-y="318" transform="translate(652 318)"><rect x="-20" y="-13" width="40" height="26" rx="4" fill="{AZ}"/><text y="6.5" text-anchor="middle" font-family="Dosis, Arial, sans-serif" font-size="18" font-weight="800" fill="#fff">A8</text></g>')
+# Escudos das estradas: A8 e as nacionais que ligam a Lourinhã a Peniche e a Torres Vedras.
+def shield(x, y, ref):
+    w = len(ref) * 10 + 16
+    return (f'<g class="lm-lab" data-x="{x}" data-y="{y}" transform="translate({x} {y})">'
+            f'<rect x="{-w / 2}" y="-13" width="{w}" height="26" rx="4" fill="{AZ}"/>'
+            f'<text y="6.5" text-anchor="middle" font-family="Dosis, Arial, sans-serif" font-size="18" font-weight="800" fill="#fff">{ref}</text></g>')
+
+
+labs += [shield(652, 318, "A8"), shield(455, 160, "EN 247"), shield(521, 400, "EN 8-2")]
 Rx, Ry = reg["museum"]
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true" '
        f'data-reg="{Rx},{Ry},{reg["k"]}" data-town="500,473.6,0.9">'

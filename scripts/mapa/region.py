@@ -43,8 +43,8 @@ def rdp(ps, eps=0.12):
     return [p for p, k in zip(ps, keep) if k]
 
 
-def path(ps, close=False):
-    ps = rdp(ps)
+def path(ps, close=False, eps=0.12):
+    ps = rdp(ps, eps)
     return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in ps) + ("Z" if close else "")
 
 
@@ -98,6 +98,64 @@ for g in islands:
     o(f'<path d="{path(ps, True)}" fill="{PAPER}"/>')
 for coast in coasts:
     o(f'<path d="{path(coast)}" fill="none" stroke="#8fb5dc" stroke-width="1" vector-effect="non-scaling-stroke"/>')
+
+# Estradas nacionais (ficheiro opcional com highway=primary|secondary). Desenham-se a
+# azulão claro; as ligações Lourinhã–Peniche e Lourinhã–Torres Vedras são calculadas
+# como o caminho mais curto pela rede (sem autoestrada) e ficam a azulão.
+import heapq
+
+LOUR = (39.2433932, -9.3119326)
+DEST = {"Peniche": (39.3568749, -9.3786838), "Torres Vedras": (39.0930856, -9.260741)}
+nat, links = [], []
+if len(sys.argv) > 3:
+    ways = [e for e in json.load(open(sys.argv[3]))["elements"] if len(e.get("geometry", [])) > 1]
+    ways += [e for e in d["elements"] if e.get("tags", {}).get("highway") == "trunk"]
+    graph = {}
+    for e in ways:
+        g = e["geometry"]
+        for p, q in zip(g, g[1:]):
+            a, b = key(p), key(q)
+            w = math.dist(proj(*a), proj(*b))
+            graph.setdefault(a, []).append((b, w))
+            graph.setdefault(b, []).append((a, w))
+    # Junta pontas de estrada que ficam a menos de ~60 m de outra estrada (falhas nos dados).
+    ends = {key(e["geometry"][0]) for e in ways} | {key(e["geometry"][-1]) for e in ways}
+    pp = {k: proj(*k) for k in graph}
+    for k in ends:
+        x, y = pp[k]
+        for k2, (x2, y2) in pp.items():
+            dd = math.hypot(x - x2, y - y2)
+            if k2 != k and dd < 1.0:
+                graph[k].append((k2, dd))
+                graph[k2].append((k, dd))
+
+    def nearest(ll):
+        return min(graph, key=lambda k: (k[0] - ll[0]) ** 2 + ((k[1] - ll[1]) * COS) ** 2)
+    def route(src, dst):
+        dist, prev, pq = {src: 0}, {}, [(0, src)]
+        while pq:
+            dd, u = heapq.heappop(pq)
+            if u == dst:
+                break
+            if dd > dist[u]:
+                continue
+            for v, w in graph[u]:
+                if dd + w < dist.get(v, 1e18):
+                    dist[v], prev[v] = dd + w, u
+                    heapq.heappush(pq, (dd + w, v))
+        out, u = [dst], dst
+        while u != src:
+            u = prev[u]
+            out.append(u)
+        return [proj(*k) for k in out]
+    src = nearest(LOUR)
+    for name, ll in DEST.items():
+        links.append(route(src, nearest(ll)))
+    nat = [[proj(g["lat"], g["lon"]) for g in e["geometry"]] for e in ways if e.get("tags", {}).get("highway") == "primary"]
+for ps in nat:
+    o(f'<path d="{path(ps, eps=0.5)}" fill="none" stroke="#c9d2ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>')
+for ps in links:
+    o(f'<path d="{path(ps)}" fill="none" stroke="{AZ}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>')
 
 roads = {"motorway": [], "trunk": []}
 for e in d["elements"]:
