@@ -554,7 +554,7 @@ footer a:hover{color:var(--lima)}
 .vtype h3{font-family:var(--display);font-weight:800;font-size:clamp(28px,2.6vw,38px);line-height:1.05;color:var(--azulao);margin:16px 0 18px}
 .facts{list-style:none;display:grid;gap:10px;margin-bottom:22px}
 .facts li{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:500}
-.facts li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;background:var(--lima);outline:2px solid var(--azulao)}
+.facts li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;background:var(--lima)}
 .vtype p{font-size:16px;color:var(--muted);margin-bottom:22px}
 .band{background:var(--lima);color:var(--azulao)}
 .band .container{display:flex;justify-content:space-between;align-items:center;gap:30px;padding-top:56px;padding-bottom:56px;flex-wrap:wrap}
@@ -670,7 +670,7 @@ footer a:hover{color:var(--lima)}
 .acc .body .pubs li{font-size:14.5px;line-height:1.55;color:var(--muted)}
 .acc .body .pubs a{color:var(--azulao);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 /* Cada publicação é um bloco; quando tem endereço, o bloco todo é clicável. */
-.acc .body .pubs .pub{display:flex;gap:16px;align-items:flex-start;padding:12px 14px;margin:0 -14px;border-left:3px solid transparent;color:var(--muted);text-decoration:none;word-break:normal;transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease)}
+.acc .body .pubs .pub{display:flex;gap:20px;align-items:flex-start;padding:14px 20px 14px 14px;margin:0 -14px;border-left:3px solid transparent;color:var(--muted);text-decoration:none;word-break:normal;transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease)}
 .acc .body .pubs .pub-tx{flex:1;min-width:0;overflow-wrap:anywhere}
 .acc .body .pubs .pub-go{flex:none;display:grid;place-items:center;width:28px;height:28px;border:1.5px solid currentColor;color:var(--azulao);font-size:14px;line-height:1;opacity:.55;transition:opacity .25s,background .25s,color .25s}
 .acc .body .pubs a.pub:hover,.acc .body .pubs a.pub:focus-visible{background:#fff;box-shadow:0 10px 24px -16px rgba(22,26,36,.35);border-left-color:var(--azulao);color:var(--ink)}
