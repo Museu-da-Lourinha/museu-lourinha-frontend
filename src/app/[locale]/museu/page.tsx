@@ -110,6 +110,7 @@ export default async function MuseuPage({ params }: Props) {
           <div className="nucleos stagger">
             {(t.raw("about.nucleos") as string[]).map((p, k) => (
               <div key={k} className="nucleo reveal">
+                <span className="n">{String(k + 1).padStart(2, "0")}</span>
                 <p>{p}</p>
               </div>
             ))}
