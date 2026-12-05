@@ -6,6 +6,7 @@ import {
   salesStats,
 } from "@/lib/backoffice/queries";
 import { dateLong, eur } from "@/lib/backoffice/format";
+import { addDays } from "@/lib/bilheteira/availability";
 import {
   analyticsConfigured,
   visitsBy,
@@ -68,8 +69,16 @@ export default async function EstatisticasPage({ searchParams }: Props) {
   const period = defaultPeriod(days);
   const on = analyticsConfigured();
 
+  // No plano gratuito a Vercel só dá os últimos N dias: as visitas ficam nesse limite.
+  let site = period;
+  let total = await visitsCount(site);
+  if (!total.ok && total.maxDays) {
+    site = { from: addDays(period.to, -(total.maxDays - 1)), to: period.to };
+    total = await visitsCount(site);
+  }
+  const clamped = site.from !== period.from;
+
   const [
-    total,
     en,
     bilheteira,
     byDay,
@@ -83,17 +92,16 @@ export default async function EstatisticasPage({ searchParams }: Props) {
     sales,
     activity,
   ] = await Promise.all([
-    visitsCount(period),
-    visitsCount(period, EN),
-    visitsCount(period, BILHETEIRA),
-    visitsByDay(period),
-    visitsBy("requestPath", period, 15),
-    visitsBy("country", period, 12),
-    visitsBy("referrerHostname", period, 12),
-    visitsBy("deviceType", period, 5),
-    visitsBy("browserName", period, 8),
-    visitsBy("osName", period, 8),
-    visitsBy("utmCampaign", period, 10),
+    visitsCount(site, EN),
+    visitsCount(site, BILHETEIRA),
+    visitsByDay(site),
+    visitsBy("requestPath", site, 15),
+    visitsBy("country", site, 12),
+    visitsBy("referrerHostname", site, 12),
+    visitsBy("deviceType", site, 5),
+    visitsBy("browserName", site, 8),
+    visitsBy("osName", site, 8),
+    visitsBy("utmCampaign", site, 10),
     salesStats(period),
     activityStats(period),
   ]);
@@ -131,6 +139,14 @@ export default async function EstatisticasPage({ searchParams }: Props) {
           As visitas ao site ainda não aparecem: falta ligar o Vercel Web
           Analytics a esta página (token da Vercel). Os números da bilheteira e
           das visitas escolares já estão abaixo.
+        </p>
+      )}
+      {on && total.ok && clamped && (
+        <p className="bo-msg warn" style={{ marginBottom: 20 }}>
+          As visitas ao site mostram só de {dateLong(site.from)} a{" "}
+          {dateLong(site.to)}: o plano gratuito da Vercel guarda apenas os
+          últimos {daysBetween(site)} dias. A bilheteira e as visitas escolares
+          mostram o período todo.
         </p>
       )}
       {on && !total.ok && (
@@ -185,8 +201,8 @@ export default async function EstatisticasPage({ searchParams }: Props) {
                   ))}
                 </div>
                 <div className="bo-bars-axis">
-                  <span>{dateLong(period.from)}</span>
-                  <span>{dateLong(period.to)}</span>
+                  <span>{dateLong(site.from)}</span>
+                  <span>{dateLong(site.to)}</span>
                 </div>
               </>
             ) : (
@@ -252,13 +268,16 @@ export default async function EstatisticasPage({ searchParams }: Props) {
               label={(k) => k || "Desconhecido"}
             />
           </div>
-          <Ranking
-            title="Campanhas"
-            head="Campanha (utm_campaign)"
-            res={utm}
-            label={(k) => k || <span className="bo-muted">Sem campanha</span>}
-            note="Links partilhados com ?utm_campaign=nome (newsletter, cartaz, publicação paga…) aparecem aqui."
-          />
+          {/* Campanhas (UTM) só existem com o add-on Web Analytics Plus da Vercel. */}
+          {utm.ok && (
+            <Ranking
+              title="Campanhas"
+              head="Campanha (utm_campaign)"
+              res={utm}
+              label={(k) => k || <span className="bo-muted">Sem campanha</span>}
+              note="Links partilhados com ?utm_campaign=nome (newsletter, cartaz, publicação paga…) aparecem aqui."
+            />
+          )}
         </>
       )}
 
@@ -397,6 +416,10 @@ export default async function EstatisticasPage({ searchParams }: Props) {
       </p>
     </>
   );
+}
+
+function daysBetween(r: { from: string; to: string }) {
+  return Math.round((Date.parse(r.to) - Date.parse(r.from)) / 86400000) + 1;
 }
 
 function Unavailable({ res }: { res: Result<unknown> }) {

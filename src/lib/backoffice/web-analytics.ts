@@ -18,7 +18,10 @@ const TEAM =
 export type Range = { from: string; to: string };
 export type Visits = { pageviews: number; visitors: number };
 export type Row = Visits & { key: string };
-export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+export type Result<T> =
+  | { ok: true; data: T }
+  /** maxDays: o plano só dá acesso aos últimos N dias (ex.: Hobby = 31). */
+  | { ok: false; error: string; maxDays?: number };
 
 export const analyticsConfigured = () =>
   Boolean(process.env.VERCEL_ANALYTICS_TOKEN);
@@ -31,7 +34,7 @@ function explain(status: number, body: string) {
     return "O token da Vercel não é válido ou não tem acesso a este projeto.";
   if (status === 402)
     return "Este dado não está incluído no plano atual da Vercel.";
-  if (status === 400 && /range|retention|window|since/i.test(body))
+  if (status === 400 && /latest \d+ days|range|retention|window/i.test(body))
     return "O plano atual da Vercel não guarda dados para um período tão longo.";
   return `A Vercel respondeu com erro ${status}.`;
 }
@@ -52,7 +55,14 @@ async function query<T>(
       next: { revalidate: 600 },
     });
     const text = await res.text();
-    if (!res.ok) return { ok: false, error: explain(res.status, text) };
+    if (!res.ok) {
+      const max = text.match(/latest (\d+) days/);
+      return {
+        ok: false,
+        error: explain(res.status, text),
+        maxDays: max ? Number(max[1]) : undefined,
+      };
+    }
     return { ok: true, data: (JSON.parse(text) as { data: T }).data };
   } catch {
     return { ok: false, error: "Não foi possível contactar a Vercel." };
@@ -70,7 +80,7 @@ export async function visitsByDay(
 ): Promise<Result<(Visits & { day: string })[]>> {
   const res = await query<(Visits & { timestamp: string })[]>(
     "visits/aggregate",
-    { since: r.from, until: r.to, by: "day" },
+    { since: r.from, until: r.to, by: "day", limit: "100" },
   );
   if (!res.ok) return res;
   const map = new Map(res.data.map((d) => [d.timestamp.slice(0, 10), d]));
