@@ -228,7 +228,7 @@
   .bo-home-links { list-style: none; }
   .bo-home-links a { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 700; color: var(--azulao); }
   .bo-home-links a:hover { color: var(--ink); }
-  .bo-main { padding: 30px 32px 60px; max-width: 1240px; width: 100%; }
+  .bo-main { padding: 30px 32px 140px; max-width: 1240px; width: 100%; }
 
   .bo-h1 { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; color: var(--azulao); margin-bottom: 6px; }
   .bo-sub { color: var(--muted); margin-bottom: 24px; }
@@ -366,7 +366,7 @@
     .bo-side { position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 40; transform: translateX(-100%); transition: transform .25s var(--ease); }
     .bo-side.open { transform: none; }
     .bo-side-backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(15, 23, 51, .5); }
-    .bo-main { padding: 22px 16px 50px; }
+    .bo-main { padding: 22px 16px 110px; }
     .bo-dl { grid-template-columns: 1fr; gap: 0; }
     .bo-dl dd { margin-bottom: 8px; }
   }
