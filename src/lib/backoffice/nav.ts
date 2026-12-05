@@ -6,9 +6,29 @@
  * `adminOnly`: só aparece (e só abre) para a Administração.
  */
 export type NavItem = { href: string; label: string; adminOnly?: boolean };
-export type NavGroup = { key: string; label: string; items: NavItem[]; adminOnly?: boolean };
+/** `flat`: grupo de um só item, mostrado como link direto no topo do menu (como "Início"). */
+export type NavGroup = {
+  key: string;
+  label: string;
+  items: NavItem[];
+  adminOnly?: boolean;
+  flat?: boolean;
+};
 
 export const BACKOFFICE_NAV: NavGroup[] = [
+  {
+    key: "estatisticas",
+    label: "Estatísticas",
+    adminOnly: true,
+    flat: true,
+    items: [
+      {
+        href: "/backoffice/estatisticas",
+        label: "Estatísticas",
+        adminOnly: true,
+      },
+    ],
+  },
   {
     key: "bilheteira",
     label: "Bilheteira",
@@ -17,44 +37,81 @@ export const BACKOFFICE_NAV: NavGroup[] = [
       { href: "/backoffice/bilheteira/checkin", label: "Check-in" },
       { href: "/backoffice/bilheteira/sessoes", label: "Sessões" },
       { href: "/backoffice/bilheteira/encomendas", label: "Encomendas" },
-      { href: "/backoffice/bilheteira/catalogo", label: "Catálogo", adminOnly: true },
-      { href: "/backoffice/bilheteira/fechos", label: "Datas fechadas", adminOnly: true },
+      {
+        href: "/backoffice/bilheteira/catalogo",
+        label: "Catálogo",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/bilheteira/fechos",
+        label: "Datas fechadas",
+        adminOnly: true,
+      },
     ],
   },
   {
     key: "visitas-escolares",
     label: "Visitas escolares",
-    items: [{ href: "/backoffice/visitas-escolares", label: "Pedidos de marcação" }],
+    items: [
+      { href: "/backoffice/visitas-escolares", label: "Pedidos de marcação" },
+    ],
   },
   {
     key: "site",
     label: "Site",
     adminOnly: true,
     items: [
-      { href: "/backoffice/site/destaques", label: "Destaques", adminOnly: true },
-      { href: "/backoffice/site/colaboradores", label: "Colaboradores do Museu", adminOnly: true },
-      { href: "/backoffice/site/geal", label: "GEAL · Órgãos e documentos", adminOnly: true },
-      { href: "/backoffice/site/equipa", label: "Equipa de investigação", adminOnly: true },
-      { href: "/backoffice/site/projetos", label: "Projetos de investigação", adminOnly: true },
-      { href: "/backoffice/site/producao", label: "Produção científica", adminOnly: true },
+      {
+        href: "/backoffice/site/destaques",
+        label: "Destaques",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/site/colaboradores",
+        label: "Colaboradores do Museu",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/site/geal",
+        label: "GEAL · Órgãos e documentos",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/site/equipa",
+        label: "Equipa de investigação",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/site/projetos",
+        label: "Projetos de investigação",
+        adminOnly: true,
+      },
+      {
+        href: "/backoffice/site/producao",
+        label: "Produção científica",
+        adminOnly: true,
+      },
     ],
-  },
-  {
-    key: "estatisticas",
-    label: "Estatísticas",
-    adminOnly: true,
-    items: [{ href: "/backoffice/estatisticas", label: "Site e bilheteira", adminOnly: true }],
   },
   {
     key: "administracao",
     label: "Administração",
     adminOnly: true,
-    items: [{ href: "/backoffice/utilizadores", label: "Utilizadores", adminOnly: true }],
+    items: [
+      {
+        href: "/backoffice/utilizadores",
+        label: "Utilizadores",
+        adminOnly: true,
+      },
+    ],
   },
 ];
 
 export function navFor(isAdmin: boolean): NavGroup[] {
   return BACKOFFICE_NAV.filter((g) => isAdmin || !g.adminOnly)
-    .map((g) => ({ ...g, items: g.items.filter((i) => isAdmin || !i.adminOnly) }))
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => isAdmin || !i.adminOnly),
+    }))
     .filter((g) => g.items.length);
 }

@@ -24,10 +24,16 @@ export function Sidebar({ groups, user, signOut }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   // No telemóvel, o menu fechado fica inerte (fora do ecrã, não deve receber o Tab).
-  const mobile = useSyncExternalStore(subscribe, () => window.matchMedia(MOBILE).matches, () => false);
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(MOBILE).matches,
+    () => false,
+  );
   // O item ativo é o de href mais comprido que corresponde ao caminho atual.
   const all = groups.flatMap((g) => g.items.map((i) => i.href));
-  const active = all.filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
+  const active = all
+    .filter((h) => path === h || path.startsWith(`${h}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <>
@@ -35,38 +41,72 @@ export function Sidebar({ groups, user, signOut }: Props) {
         <Link className="bo-brand" href="/backoffice">
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={96} />
         </Link>
-        <button aria-controls="bo-side" aria-expanded={open} onClick={() => setOpen((o) => !o)} type="button">
+        <button
+          aria-controls="bo-side"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          type="button"
+        >
           {open ? "Fechar" : "Menu"}
         </button>
       </div>
-      <aside className={`bo-side${open ? " open" : ""}`} id="bo-side" inert={mobile && !open}>
-        <Link className="bo-brand" href="/backoffice" onClick={() => setOpen(false)}>
+      <aside
+        className={`bo-side${open ? " open" : ""}`}
+        id="bo-side"
+        inert={mobile && !open}
+      >
+        <Link
+          className="bo-brand"
+          href="/backoffice"
+          onClick={() => setOpen(false)}
+        >
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={120} />
           <span>Backoffice</span>
         </Link>
         <nav aria-label="Backoffice">
-          <Link aria-current={path === "/backoffice" ? "page" : undefined} className={`bo-side-home${path === "/backoffice" ? " on" : ""}`} href="/backoffice" onClick={() => setOpen(false)}>
+          <Link
+            aria-current={path === "/backoffice" ? "page" : undefined}
+            className={`bo-side-home${path === "/backoffice" ? " on" : ""}`}
+            href="/backoffice"
+            onClick={() => setOpen(false)}
+          >
             Início
           </Link>
-          {groups.map((g) => (
-            <div key={g.key} className="bo-side-group">
-              <span className="bo-side-title">{g.label}</span>
-              <ul>
-                {g.items.map((i) => (
-                  <li key={i.href}>
-                    <Link
-                      aria-current={i.href === active ? "page" : undefined}
-                      className={i.href === active ? "on" : undefined}
-                      href={i.href}
-                      onClick={() => setOpen(false)}
-                    >
-                      {i.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {groups
+            .filter((g) => g.flat)
+            .flatMap((g) => g.items)
+            .map((i) => (
+              <Link
+                key={i.href}
+                aria-current={i.href === active ? "page" : undefined}
+                className={`bo-side-home${i.href === active ? " on" : ""}`}
+                href={i.href}
+                onClick={() => setOpen(false)}
+              >
+                {i.label}
+              </Link>
+            ))}
+          {groups
+            .filter((g) => !g.flat)
+            .map((g) => (
+              <div key={g.key} className="bo-side-group">
+                <span className="bo-side-title">{g.label}</span>
+                <ul>
+                  {g.items.map((i) => (
+                    <li key={i.href}>
+                      <Link
+                        aria-current={i.href === active ? "page" : undefined}
+                        className={i.href === active ? "on" : undefined}
+                        href={i.href}
+                        onClick={() => setOpen(false)}
+                      >
+                        {i.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
         </nav>
         <div className="bo-side-user">
           <span>
@@ -78,7 +118,14 @@ export function Sidebar({ groups, user, signOut }: Props) {
           </form>
         </div>
       </aside>
-      {open && <button aria-label="Fechar menu" className="bo-side-backdrop" onClick={() => setOpen(false)} type="button" />}
+      {open && (
+        <button
+          aria-label="Fechar menu"
+          className="bo-side-backdrop"
+          onClick={() => setOpen(false)}
+          type="button"
+        />
+      )}
     </>
   );
 }
