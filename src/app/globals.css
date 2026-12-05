@@ -251,6 +251,12 @@
   .bo-table th { text-align: left; font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
   .bo-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   .bo-table tr:hover td { background: rgba(37, 64, 143, .03); }
+  .bo-stats-title { margin: 28px 0 12px; font-size: 24px; }
+  .bo-stats-note { font-size: 13px; margin-top: 10px; }
+  .bo-grid2.bo-gap { margin-bottom: 20px; }
+  .bo-rank td:first-child { position: relative; }
+  .bo-rank-bar { position: absolute; left: 0; top: 6px; bottom: 6px; background: rgba(37, 64, 143, .08); border-left: 3px solid var(--azulao); }
+  .bo-rank-label { position: relative; overflow-wrap: anywhere; }
   .bo-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .bo-table a { color: var(--azulao); font-weight: 600; }
   .bo-scroll { overflow-x: auto; }

@@ -1,7 +1,8 @@
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "@/lib/db";
 import { requireStaff } from "@/lib/auth/session";
-import { auditLog, orderLines, orders, paymentEvents, tickets } from "@/lib/db/schema";
+import { auditLog, orderLines, orders, paymentEvents, schoolVisits, tickets } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 
@@ -171,4 +172,43 @@ export async function ordersForExport(from: string, to: string) {
     .from(orders)
     .where(and(gte(orders.visitDate, from), lte(orders.visitDate, to), inArray(orders.status, ["paid", "refunded"])))
     .orderBy(orders.visitDate, orders.sessionStart, orders.number);
+}
+
+/** Atividade do Museu num período (página Estatísticas): encomendas, entradas e visitas escolares. */
+export async function activityStats(p: Period) {
+  await requireStaff();
+  const db = getDb();
+  const lisbon = (c: AnyPgColumn) => sql`(${c} at time zone 'Europe/Lisbon')::date`;
+  const inPeriod = (c: AnyPgColumn) => and(gte(lisbon(c), p.from), lte(lisbon(c), p.to));
+
+  const [ordersCreated] = await db
+    .select({
+      all: sql<number>`count(*)::int`,
+      paid: sql<number>`count(*) filter (where ${orders.status} = 'paid')::int`,
+    })
+    .from(orders)
+    .where(inPeriod(orders.createdAt));
+
+  const [checkins] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(tickets)
+    .where(and(eq(tickets.status, "used"), inPeriod(tickets.usedAt)));
+
+  const byLocale = await db
+    .select({ locale: orders.locale, orders: sql<number>`count(*)::int` })
+    .from(orders)
+    .where(and(eq(orders.status, "paid"), inPeriod(orders.paidAt)))
+    .groupBy(orders.locale);
+
+  const school = await db
+    .select({
+      status: schoolVisits.status,
+      requests: sql<number>`count(*)::int`,
+      students: sql<number>`coalesce(sum(${schoolVisits.students}),0)::int`,
+    })
+    .from(schoolVisits)
+    .where(inPeriod(schoolVisits.createdAt))
+    .groupBy(schoolVisits.status);
+
+  return { ordersCreated: ordersCreated!, checkins: checkins!.n, byLocale, school };
 }
