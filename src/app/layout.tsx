@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { Dosis, Barlow } from "next/font/google";
+import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 import "./globals.css";
 
 const dosis = Dosis({
@@ -27,6 +28,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${dosis.variable} ${barlow.variable}`}>
       <body suppressHydrationWarning>
         {children}
+        <SiteAnalytics />
       </body>
     </html>
   );
