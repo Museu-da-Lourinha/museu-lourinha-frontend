@@ -34,6 +34,10 @@ export function Sidebar({ groups, user, signOut }: Props) {
   const active = all
     .filter((h) => path === h || path.startsWith(`${h}/`))
     .sort((a, b) => b.length - a.length)[0];
+  // Grupos abrem e fecham com um clique no título. Por omissão só está aberto o da página atual.
+  const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
+  const isOpen = (g: NavGroup) =>
+    groupOpen[g.key] ?? g.items.some((i) => i.href === active);
 
   return (
     <>
@@ -89,9 +93,23 @@ export function Sidebar({ groups, user, signOut }: Props) {
           {groups
             .filter((g) => !g.flat)
             .map((g) => (
-              <div key={g.key} className="bo-side-group">
-                <span className="bo-side-title">{g.label}</span>
-                <ul>
+              <div
+                key={g.key}
+                className={`bo-side-group${isOpen(g) ? " open" : ""}`}
+              >
+                <button
+                  aria-controls={`bo-grp-${g.key}`}
+                  aria-expanded={isOpen(g)}
+                  className="bo-side-title"
+                  onClick={() =>
+                    setGroupOpen((o) => ({ ...o, [g.key]: !isOpen(g) }))
+                  }
+                  type="button"
+                >
+                  {g.label}
+                  <span aria-hidden className="bo-side-chev" />
+                </button>
+                <ul hidden={!isOpen(g)} id={`bo-grp-${g.key}`}>
                   {g.items.map((i) => (
                     <li key={i.href}>
                       <Link

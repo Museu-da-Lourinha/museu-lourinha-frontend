@@ -214,9 +214,14 @@
   .bo-side-home, .bo-side-group a { display: block; padding: 9px 22px; font-family: var(--display); font-weight: 600; font-size: 15px; color: rgba(255,255,255,.82); border-left: 4px solid transparent; transition: background .2s, color .2s; }
   .bo-side-home:hover, .bo-side-group a:hover { background: rgba(255,255,255,.07); color: #fff; }
   .bo-side-home.on, .bo-side-group a.on { background: rgba(255,255,255,.1); color: #fff; border-left-color: var(--lima); }
-  .bo-side-group { margin-top: 18px; }
+  .bo-side-group { margin-top: 10px; }
   .bo-side-group ul { list-style: none; }
-  .bo-side-title { display: block; padding: 0 22px 6px; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lima); }
+  .bo-side-title { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 22px; background: none; border: 0; cursor: pointer; text-align: left; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lima); }
+  .bo-side-title:hover { background: rgba(255,255,255,.07); }
+  .bo-side-title:focus-visible { outline: 2px solid var(--lima); outline-offset: -2px; }
+  .bo-side-chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .2s; margin-right: 2px; }
+  .bo-side-group.open .bo-side-chev { transform: rotate(45deg); }
+  .bo-side-group ul { padding-bottom: 4px; }
   .bo-side-user { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 22px 0; border-top: 1px solid rgba(255,255,255,.15); font-size: 14px; }
   .bo-side-user span { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
   .bo-side-user small { color: var(--lima); font-size: 12px; }
