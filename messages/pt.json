@@ -1586,5 +1586,19 @@
     },
     "preview": "Pré-visualização: a loja está fechada ao público. Só a equipa do Museu, com sessão no backoffice, vê estas páginas.",
     "empty": "Ainda não há produtos aqui."
+  },
+  "SchoolPrebookingEmail": {
+    "subject": "Visita escolar ao Museu da Lourinhã: complete o pedido",
+    "eyebrow": "Pré-reserva de visita escolar",
+    "title": "Complete o pedido da sua visita",
+    "hello": "Olá,",
+    "intro": "Registámos uma pré-reserva para uma visita escolar ao Museu da Lourinhã. Para a concluirmos, preencha o formulário de pedido de visita. Os dados abaixo já vão preenchidos; só falta completar os restantes.",
+    "date": "Data da visita",
+    "activity": "Atividade",
+    "students": "Nº de alunos",
+    "phone": "Contacto",
+    "cta": "Preencher o formulário",
+    "after": "Depois de recebermos o formulário, confirmamos a visita por email ou telefone.",
+    "questions": "Dúvidas? Fale connosco:"
   }
 }

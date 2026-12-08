@@ -493,6 +493,45 @@ export const schoolVisits = pgTable(
 
 export type SchoolVisit = typeof schoolVisits.$inferSelect;
 
+/**
+ * Pré-reserva de visita escolar: a equipa regista o essencial (contactos, alunos,
+ * data, atividade) e a escola recebe por email um link para o formulário, com
+ * esses dados já preenchidos. Quando a escola envia o formulário, fica ligada ao pedido.
+ */
+export const schoolPrebookingStatus = pgEnum("school_prebooking_status", [
+  "enviada",
+  "preenchida",
+  "cancelada",
+]);
+
+export const schoolPrebookings = pgTable(
+  "school_prebookings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Segredo do link enviado por email. */
+    token: text("token").notNull().unique(),
+    status: schoolPrebookingStatus("status").notNull().default("enviada"),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    students: integer("students").notNull(),
+    visitDate: date("visit_date").notNull(),
+    /** Atividade (texto em PT, da lista do formulário). */
+    activity: text("activity").notNull(),
+    /** Idioma do email e do link. */
+    locale: text("locale").notNull().default("pt"),
+    visitId: uuid("visit_id").references(() => schoolVisits.id, { onDelete: "set null" }),
+    createdBy: text("created_by"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    filledAt: timestamp("filled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("school_prebookings_status_idx").on(t.status, t.visitDate)],
+);
+
+export type SchoolPrebooking = typeof schoolPrebookings.$inferSelect;
+
 /* ---------- Loja Online (catálogo editável no backoffice; docs/PLAN-loja-online.md) ---------- */
 
 /** Cores de área do site (.a-pal, .a-arq, .a-etn, .a-jar). */

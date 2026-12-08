@@ -54,6 +54,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     label: "Visitas escolares",
     items: [
       { href: "/backoffice/visitas-escolares", label: "Pedidos de marcação" },
+      { href: "/backoffice/visitas-escolares/pre-reservas", label: "Pré-reservas" },
     ],
   },
   {

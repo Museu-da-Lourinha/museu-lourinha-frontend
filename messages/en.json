@@ -1295,5 +1295,19 @@
     },
     "preview": "Preview: the shop is closed to the public. Only Museum staff signed in to the backoffice can see these pages.",
     "empty": "No products here yet."
+  },
+  "SchoolPrebookingEmail": {
+    "subject": "School visit to the Museu da Lourinhã: complete your request",
+    "eyebrow": "School visit pre-booking",
+    "title": "Complete your visit request",
+    "hello": "Hello,",
+    "intro": "We have registered a pre-booking for a school visit to the Museu da Lourinhã. To complete it, please fill in the visit request form. The details below are already filled in; you only need to complete the rest.",
+    "date": "Visit date",
+    "activity": "Activity",
+    "students": "Number of students",
+    "phone": "Contact",
+    "cta": "Fill in the form",
+    "after": "Once we receive the form, we will confirm the visit by email or phone.",
+    "questions": "Questions? Get in touch:"
   }
 }

@@ -1,7 +1,7 @@
-import { count, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { schoolVisits, type SchoolVisit } from "@/lib/db/schema";
+import { schoolPrebookings, schoolVisits, type SchoolVisit } from "@/lib/db/schema";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { sendMail } from "@/lib/bilheteira/email/send";
 import ptMessages from "../../messages/pt.json";
@@ -48,6 +48,8 @@ export const SchoolVisitInput = z.object({
   locale: z.enum(["pt", "en"]),
   /** Armadilha para robôs: tem de vir vazio. */
   website: z.string().max(0).optional(),
+  /** Token da pré-reserva (link enviado pelo Museu), se o formulário veio daí. */
+  pre: z.string().trim().max(64).optional(),
 });
 export type SchoolVisitInput = z.infer<typeof SchoolVisitInput>;
 
@@ -93,8 +95,19 @@ export async function createSchoolVisit(input: SchoolVisitInput, ip: string | nu
     })
     .returning();
 
+  // Veio de uma pré-reserva: fica ligada a este pedido e deixa de abrir o formulário preenchido.
+  let fromPrebooking = false;
+  if (input.pre) {
+    const done = await db
+      .update(schoolPrebookings)
+      .set({ status: "preenchida", visitId: row.id, filledAt: new Date() })
+      .where(and(eq(schoolPrebookings.token, input.pre), eq(schoolPrebookings.status, "enviada")))
+      .returning({ id: schoolPrebookings.id });
+    fromPrebooking = done.length > 0;
+  }
+
   try {
-    await notifyMuseum(row);
+    await notifyMuseum(row, fromPrebooking);
   } catch (e) {
     // O pedido fica guardado e aparece no backoffice mesmo que o email falhe.
     console.error("[visitas-escolares] email ao Museu falhou", e);
@@ -125,14 +138,14 @@ export function visitRows(v: SchoolVisit): [string, string][] {
   ];
 }
 
-async function notifyMuseum(v: SchoolVisit) {
+async function notifyMuseum(v: SchoolVisit, fromPrebooking = false) {
   const to = process.env.SCHOOL_VISITS_EMAIL || "visitasml@museulourinha.org";
   const base = process.env.SITE_URL || process.env.BETTER_AUTH_URL || "";
   const link = `${base}/backoffice/visitas-escolares/${v.id}`;
   const rows = visitRows(v);
   const html = `<div style="font-family:Arial,sans-serif;color:#161a24">
 <h2 style="color:#25408F;margin:0 0 6px">Novo pedido de visita escolar</h2>
-<p style="margin:0 0 16px">${esc(v.schoolName)} · ${esc(fmtDate(v.visitDate))}</p>
+<p style="margin:0 0 16px">${esc(v.schoolName)} · ${esc(fmtDate(v.visitDate))}${fromPrebooking ? " · a partir de uma pré-reserva" : ""}</p>
 <table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
     .map(([k, val]) => `<tr><td style="color:#5d6475;border-bottom:1px solid #eee">${esc(k)}</td><td style="border-bottom:1px solid #eee"><b>${esc(val)}</b></td></tr>`)
     .join("")}</table>

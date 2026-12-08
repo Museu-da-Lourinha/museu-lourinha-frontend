@@ -8,6 +8,8 @@ import { useLocale, useTranslations } from "next-intl";
  * Escape e devolve o foco ao botão). O pedido vai para /api/visitas-escolares,
  * fica na base de dados (backoffice → Visitas escolares) e o Museu recebe um email.
  * O endereço #form-visitas-escolares abre o modal diretamente.
+ * Com ?pre=<token> (link do email de pré-reserva enviado pelo Museu), o formulário
+ * abre já com a data, a atividade, o nº de alunos, o telemóvel e o email preenchidos.
  */
 const FIELDS = {
   visit: [
@@ -30,6 +32,8 @@ const FIELDS = {
     ["email", "email", "email"],
   ],
 } as const;
+
+type Prefill = { date: string; students: number; activity: number | null; email: string; mobile: string };
 
 type ErrorCode = "invalid" | "past-date" | "end-before-arrival" | "too-many" | "server";
 const ERROR_KEY: Record<ErrorCode, string> = {
@@ -58,6 +62,7 @@ export function SchoolVisitDialog({
   const trigger = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<"form" | "sending" | "done">("form");
   const [error, setError] = useState<{ code: ErrorCode; fields: string[] } | null>(null);
+  const [pre, setPre] = useState<{ token: string; data: Prefill } | null>(null);
 
   const open = () => {
     if (state === "done") setState("form");
@@ -75,6 +80,30 @@ export function SchoolVisitDialog({
     return () => window.removeEventListener("hashchange", check);
   }, []);
 
+  // Link de pré-reserva: vai buscar os dados e abre o formulário preenchido.
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("pre");
+    if (!token) return;
+    let alive = true;
+    fetch(`/api/visitas-escolares/pre/${encodeURIComponent(token)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<Prefill>) : null))
+      .then((data) => {
+        if (!alive || !data) return;
+        setPre({ token, data });
+        if (!ref.current?.open) ref.current?.showModal();
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const preValue = (k: string): string | undefined => {
+    if (!pre) return undefined;
+    const v = (pre.data as Record<string, unknown>)[k];
+    return v == null ? undefined : String(v);
+  };
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -85,6 +114,7 @@ export function SchoolVisitDialog({
       const res = await fetch("/api/visitas-escolares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (res.ok) {
         setState("done");
+        setPre(null);
         return;
       }
       const data = (await res.json().catch(() => ({}))) as { error?: ErrorCode; fields?: string[] };
@@ -108,6 +138,7 @@ export function SchoolVisitDialog({
         required
         type={type}
         autoComplete={ac}
+        defaultValue={preValue(k)}
         {...(type === "number" ? { min: k === "students" ? 1 : 0, inputMode: "numeric" as const } : {})}
         {...(k === "nif" ? { inputMode: "numeric" as const, pattern: "\\d{9}", maxLength: 9 } : {})}
         {...bad(k)}
@@ -153,7 +184,8 @@ export function SchoolVisitDialog({
               </button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate={false}>
+            <form key={pre ? "pre" : "blank"} onSubmit={onSubmit} noValidate={false}>
+              {pre && <input name="pre" type="hidden" value={pre.token} />}
               <div className="sf-body">
                 {group("visit", <div className="grid2">{FIELDS.visit.map(field)}</div>)}
                 {group("school", <div className="grid2">{FIELDS.school.map(field)}</div>)}
@@ -163,7 +195,7 @@ export function SchoolVisitDialog({
                     <span>
                       {t("fields.activity")} <span aria-hidden="true">*</span>
                     </span>
-                    <select name="activity" required defaultValue={activity ?? ""} {...bad("activity")}>
+                    <select name="activity" required defaultValue={pre?.data.activity ?? activity ?? ""} {...bad("activity")}>
                       <option value="">{t("choose")}</option>
                       {(t.raw("activities") as string[]).map((a, i) => (
                         <option key={a} value={i}>
