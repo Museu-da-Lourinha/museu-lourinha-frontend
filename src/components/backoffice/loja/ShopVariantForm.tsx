@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/backoffice/confirm";
 import { useActionState, useRef } from "react";
 import type { ShopVariant } from "@/lib/db/schema";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
@@ -88,7 +89,7 @@ export function ShopVariantForm({
           <button
             className="bo-btn-sm bad"
             formAction={async () => {
-              if (confirm(`Apagar a variante “${v.namePt}”?`))
+              if (await confirmDialog(`Apagar a variante “${v.namePt}”?`, { confirmLabel: "Apagar" }))
                 await deleteShopVariant(productId, v.id);
             }}
             type="submit"

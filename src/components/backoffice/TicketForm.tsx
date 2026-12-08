@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/backoffice/confirm";
 import { useActionState } from "react";
 import type { Ticket } from "@/data/bilheteira";
 import { deleteTicket, saveTicket, type FormState } from "@/lib/backoffice/catalog-actions";
@@ -60,7 +61,7 @@ export function TicketForm({ productSlug, ticket: t, sort }: { productSlug: stri
           <button
             className="bo-btn-sm bad"
             formAction={async () => {
-              if (confirm("Apagar este bilhete? Se já tiver vendas, fica só desativado.")) await deleteTicket(productSlug, t.id);
+              if (await confirmDialog("Apagar este bilhete? Se já tiver vendas, fica só desativado.", { confirmLabel: "Apagar" })) await deleteTicket(productSlug, t.id);
             }}
             type="submit"
           >

@@ -35,7 +35,20 @@ const Wave = () => (
  * cada dia. Ao passar por cima de um dia aparece "Pré-reservar"; o formulário abre
  * no painel à direita, com a data desse dia.
  */
-export function CalendarDialog({ activities, minDate, label = "Marcar pré-reserva" }: { activities: string[]; minDate: string; label?: string }) {
+export function CalendarDialog({
+  activities,
+  minDate,
+  label = "Marcar pré-reserva",
+  buttonClassName = "btn btn-az",
+  children,
+}: {
+  activities: string[];
+  minDate: string;
+  label?: string;
+  buttonClassName?: string;
+  /** Conteúdo do botão (por omissão, "+ Marcar pré-reserva"). */
+  children?: React.ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [month, setMonth] = useState(() => todayLisbon().slice(0, 7));
   const [data, setData] = useState<CalendarMonth | null>(null);
@@ -80,8 +93,8 @@ export function CalendarDialog({ activities, minDate, label = "Marcar pré-reser
 
   return (
     <>
-      <button className="btn btn-az" type="button" aria-haspopup="dialog" onClick={open}>
-        + {label}
+      <button className={buttonClassName} type="button" aria-haspopup="dialog" onClick={open}>
+        {children ?? `+ ${label}`}
       </button>
       <dialog ref={ref} className="bo-modal bo-cal-modal" aria-labelledby="cal-title" onClick={(e) => e.target === ref.current && ref.current?.close()}>
         <div className="bo-modal-in">

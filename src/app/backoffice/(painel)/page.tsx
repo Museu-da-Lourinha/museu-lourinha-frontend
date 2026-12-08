@@ -1,60 +1,40 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
-import { navFor } from "@/lib/backoffice/nav";
-import { sessionOccupancy } from "@/lib/backoffice/queries";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { dateLong } from "@/lib/backoffice/format";
-import { pendingSchoolVisits } from "@/lib/school-visits";
+import { ACTIVITIES } from "@/lib/school-visits";
+import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 
 export const metadata = { title: "Início" };
 
-/** Página inicial do backoffice: resumo do dia e atalhos para cada tema. */
+/** Página inicial do backoffice: atalhos para as tarefas do dia a dia da receção. */
 export default async function InicioPage() {
   const staff = await requireStaff();
   const today = lisbonToday().date;
-  const [sessions, schoolPending] = await Promise.all([sessionOccupancy(today, today), pendingSchoolVisits()]);
-  const visitors = sessions.reduce((n, s) => n + s.paidSeats, 0);
-  const entered = sessions.reduce((n, s) => n + s.ticketsUsed, 0);
+  const [y, m, d] = today.split("-").map(Number);
+  const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 
   return (
     <>
       <h1 className="bo-h1">Olá, {staff.name.split(" ")[0]}</h1>
       <p className="bo-sub">{dateLong(today)}</p>
 
-      <div className="bo-kpis">
-        <div className="bo-kpi">
-          <span>Visitantes com bilhete hoje</span>
-          <strong>{visitors}</strong>
-        </div>
-        <div className="bo-kpi">
-          <span>Entradas registadas</span>
-          <strong>{entered}</strong>
-        </div>
-        <div className="bo-kpi">
-          <span>Sessões com reservas</span>
-          <strong>{sessions.length}</strong>
-        </div>
-        <Link className="bo-kpi" href="/backoffice/visitas-escolares">
-          <span>Visitas escolares por tratar</span>
-          <strong>{schoolPending}</strong>
+      <div className="bo-home-actions">
+        <CalendarDialog activities={ACTIVITIES} minDate={tomorrow} buttonClassName="bo-home-action">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <rect x="3" y="5" width="18" height="16" rx="1" />
+            <path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" strokeLinecap="round" />
+          </svg>
+          <strong>Pré-reservas</strong>
+          <span>Calendário com marés; marcar uma visita escolar</span>
+        </CalendarDialog>
+        <Link className="bo-home-action" href="/backoffice/bilheteira/checkin">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" strokeLinecap="round" />
+          </svg>
+          <strong>Check-in</strong>
+          <span>Validar bilhetes à entrada</span>
         </Link>
-      </div>
-
-      <div className="bo-home-groups">
-        {navFor(staff.isAdmin).map((g) => (
-          <div key={g.key} className="bo-section">
-            <h2 className="bo-h2">{g.label}</h2>
-            <ul className="bo-home-links">
-              {g.items.map((i) => (
-                <li key={i.href}>
-                  <Link href={i.href}>
-                    {i.label} <span aria-hidden>→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
       </div>
     </>
   );
