@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/data/navigation";
-import { SHOP_CATEGORIES, tx } from "@/data/loja-maquete";
+import { loadStore } from "@/lib/shop/store.server";
+import { tx } from "@/lib/shop/store";
 
 /**
  * Barra de categorias da loja (como a segunda barra da Rijksmuseum Shop).
@@ -10,6 +11,7 @@ import { SHOP_CATEGORIES, tx } from "@/data/loja-maquete";
 export async function ShopBar({ active }: { active?: string }) {
   const t = await getTranslations("Loja.bar");
   const locale = await getLocale();
+  const { categories } = await loadStore();
   return (
     <nav aria-label={t("label")} className="subnav shopbar">
       <div className="in">
@@ -20,7 +22,7 @@ export async function ShopBar({ active }: { active?: string }) {
         >
           {t("home")}
         </Link>
-        {SHOP_CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <Link
             key={c.slug}
             aria-current={active === c.slug ? "page" : undefined}
@@ -32,7 +34,11 @@ export async function ShopBar({ active }: { active?: string }) {
         ))}
       </div>
       <span className="shopbar-tools">
-        <button aria-label={t("search")} type="button">
+        <Link
+          aria-label={t("search")}
+          className="shopbar-btn"
+          href="/pesquisa?tipo=product"
+        >
           <svg
             aria-hidden="true"
             fill="none"
@@ -45,10 +51,11 @@ export async function ShopBar({ active }: { active?: string }) {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-        </button>
+        </Link>
         <button
           aria-label={`${t("cart")} (0)`}
           className="shopbar-cart"
+          title={t("cartSoon")}
           type="button"
         >
           <svg

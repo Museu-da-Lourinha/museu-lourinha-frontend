@@ -1,42 +1,48 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { tx, type ShopProduct, type Tx } from "@/data/loja-maquete";
+import {
+  sortProducts,
+  todayLisbon,
+  tx,
+  type Store,
+  type StoreCategory,
+  type StoreProduct,
+} from "@/lib/shop/store";
 import { ProductCard } from "./ProductCard";
 import { SortSelect } from "./SortSelect";
 
 type Props = {
-  products: ShopProduct[];
+  store: Store;
+  products: StoreProduct[];
   /** Filtro por subcategoria (só nas categorias). */
-  subs?: { slug: string; name: Tx }[];
+  subs?: StoreCategory[];
   activeSub?: string;
   basePath: string;
   ordem?: string;
+  /** Mantém a ordem recebida em "novidades" (coleções: a ordem do backoffice). */
+  keepOrder?: boolean;
 };
 
 /** Lista de produtos: filtros (subcategorias), contagem, ordenação e grelha. */
 export async function ProductList({
+  store,
   products,
   subs,
   activeSub,
   basePath,
   ordem,
+  keepOrder,
 }: Props) {
   const t = await getTranslations("Loja.list");
+  const empty = await getTranslations("Loja");
   const locale = await getLocale();
-  const list = [...products];
-  if (ordem === "nome")
-    list.sort((a, b) =>
-      tx(a.name, locale).localeCompare(tx(b.name, locale), locale),
-    );
-  else if (!ordem || ordem === "novidades")
-    list.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
-  // Ordenar por preço: na maquete não há preços (fica a ordem atual).
+  const list = sortProducts(products, ordem, locale, todayLisbon(), keepOrder);
 
   return (
     <>
       <div className="shop-tools reveal">
-        {subs && (
+        {subs && subs.length > 0 && (
           <div aria-label={t("filters")} className="chips" role="group">
             <Link
               aria-current={!activeSub ? "true" : undefined}
@@ -61,16 +67,22 @@ export async function ProductList({
         )}
         <div className="shop-tools-r">
           <span className="shop-count">{t("count", { n: list.length })}</span>
-          <Suspense>
-            <SortSelect />
-          </Suspense>
+          {list.length > 1 && (
+            <Suspense>
+              <SortSelect />
+            </Suspense>
+          )}
         </div>
       </div>
-      <div className="pgrid stagger">
-        {list.map((p) => (
-          <ProductCard key={p.slug} p={p} />
-        ))}
-      </div>
+      {list.length ? (
+        <div className="pgrid stagger">
+          {list.map((p) => (
+            <ProductCard key={p.id} p={p} store={store} />
+          ))}
+        </div>
+      ) : (
+        <p className="shop-empty reveal">{empty("empty")}</p>
+      )}
     </>
   );
 }

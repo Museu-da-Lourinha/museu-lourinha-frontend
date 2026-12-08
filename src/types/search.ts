@@ -1,9 +1,17 @@
 export type SearchLocale = "pt" | "en";
 
-/** page: secção de uma página do site · visit: visita à venda na bilheteira. */
-export type SearchType = "page" | "visit" | "project" | "publication" | "team";
+/** page: secção de uma página do site · visit: visita à venda na bilheteira · product: produto da loja. */
+export type SearchType =
+  "page" | "visit" | "product" | "project" | "publication" | "team";
 
-export const SEARCH_TYPES: SearchType[] = ["page", "visit", "project", "publication", "team"];
+export const SEARCH_TYPES: SearchType[] = [
+  "page",
+  "visit",
+  "product",
+  "project",
+  "publication",
+  "team",
+];
 
 export type SearchDoc = {
   id: string;

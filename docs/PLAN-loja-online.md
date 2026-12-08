@@ -139,9 +139,17 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
   - Fica para depois: produtos relacionados escolhidos à mão (Fase 2 usa os da mesma categoria/coleção) e impedir apagar produtos/variantes com encomendas (Fase 3).
   - Os nomes EN das subcategorias vêm da maquete: confirmar com o Museu.
 
-### Fase 2 · Loja pública (só montra)
+### Fase 2 · Loja pública (só montra) · **feita (08/12/2026)**
 - Montra, categoria, coleção, produto, pesquisa e SEO, em PT/EN, a 1440 e 390 px.
 - Fica com "modo em breve" até à Fase 5.
+- O que ficou feito:
+  - As páginas `/loja-online/…` leem o catálogo publicado (`src/lib/shop/store.server.ts`, em cache com a tag "shop", que o backoffice invalida ao guardar). A maquete (`src/data/loja-maquete.ts`) saiu.
+  - Backoffice › Loja Online › Definições: loja aberta/fechada e aviso no topo (tabela `shop_settings`, migração 0012).
+  - Fechada: o público vê a página "em breve" com as categorias; as outras páginas dão 404. Quem tem sessão no backoffice vê a loja completa, com uma faixa "Pré-visualização". Fechada, as páginas têm `noindex`.
+  - Rascunhos, categorias e coleções ocultas não aparecem. Montra: banners = categorias principais com banner (Fase 4: banners próprios); Novidades = selo "Novo" em vigor, ou os mais recentes.
+  - Produto: galeria, opções (variantes) com stock, preço com promoção, avisos "só levantamento" e "18+", características, relacionados (mesma categoria/coleção), dados estruturados `Product` e `BreadcrumbList`.
+  - Pesquisa do site: tipo "Loja", só com a loja aberta.
+  - O botão "Adicionar ao carrinho" ainda diz que a compra online abre em breve (Fase 3).
 
 ### Fase 3 · Carrinho, checkout e pagamento
 - Carrinho e checkout.

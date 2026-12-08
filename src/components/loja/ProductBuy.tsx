@@ -8,64 +8,88 @@ import { useTranslations } from "next-intl";
 export function ProductGallery({
   images,
   label,
+  alt,
 }: {
   images: { src: string; photo?: boolean }[];
   label: string;
+  alt: string;
 }) {
   const [i, setI] = useState(0);
   const cur = images[i]!;
   return (
     <div className="pdp-gallery">
-      <div aria-label={label} className="pdp-thumbs" role="group">
-        {images.map((im, k) => (
-          <button
-            key={im.src + k}
-            aria-pressed={k === i}
-            className={k === i ? "on" : undefined}
-            onClick={() => setI(k)}
-            type="button"
-          >
-            <img
-              alt=""
-              className={im.photo ? "photo" : undefined}
-              src={im.src}
-            />
-          </button>
-        ))}
-      </div>
+      {images.length > 1 && (
+        <div aria-label={label} className="pdp-thumbs" role="group">
+          {images.map((im, k) => (
+            <button
+              key={im.src + k}
+              aria-label={`${k + 1} / ${images.length}`}
+              aria-pressed={k === i}
+              className={k === i ? "on" : undefined}
+              onClick={() => setI(k)}
+              type="button"
+            >
+              <img
+                alt=""
+                className={im.photo ? "photo" : undefined}
+                src={im.src}
+              />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="pdp-main">
-        <img alt="" className={cur.photo ? "photo" : undefined} src={cur.src} />
+        <img
+          alt={alt}
+          className={cur.photo ? "photo" : undefined}
+          src={cur.src}
+        />
       </div>
     </div>
   );
 }
 
-/** Tamanho, quantidade e botão de compra. Na maquete não junta ao carrinho. */
+export type BuyOption = { id: string; label: string; stock: number };
+
+/** Opção (variante), quantidade e botão de compra. O carrinho chega na Fase 3. */
 export function ProductBuy({
-  sizes,
-  soldOut,
+  options,
+  stock,
 }: {
-  sizes?: string[];
-  soldOut?: boolean;
+  options: BuyOption[];
+  stock: number;
 }) {
   const t = useTranslations("Loja.product");
-  const [size, setSize] = useState<string | null>(sizes?.[2] ?? null);
+  const firstAvailable = options.find((o) => o.stock > 0) ?? options[0];
+  const [opt, setOpt] = useState<string | null>(firstAvailable?.id ?? null);
   const [qty, setQty] = useState(1);
   const [msg, setMsg] = useState(false);
+  const max = options.length
+    ? (options.find((o) => o.id === opt)?.stock ?? 0)
+    : stock;
+  const out = max <= 0;
   return (
     <div className="pdp-buy">
-      {sizes && (
+      {options.length > 0 && (
         <fieldset className="pdp-sizes">
-          <legend>{t("size")}</legend>
-          {sizes.map((s) => (
+          <legend>{t("option")}</legend>
+          {options.map((o) => (
             <button
-              key={s}
-              aria-pressed={s === size}
-              className={s === size ? "on" : undefined}
-              onClick={() => setSize(s)}
+              key={o.id}
+              aria-pressed={o.id === opt}
+              className={
+                [o.id === opt ? "on" : "", o.stock <= 0 ? "none" : ""]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+              onClick={() => {
+                setOpt(o.id);
+                setQty(1);
+              }}
+              title={o.stock <= 0 ? t("soldOut") : undefined}
               type="button"
             >
-              {s}
+              {o.label}
             </button>
           ))}
         </fieldset>
@@ -74,7 +98,7 @@ export function ProductBuy({
         <div aria-label={t("qty")} className="qty" role="group">
           <button
             aria-label="−"
-            disabled={soldOut || qty <= 1}
+            disabled={out || qty <= 1}
             onClick={() => setQty((q) => q - 1)}
             type="button"
           >
@@ -83,7 +107,7 @@ export function ProductBuy({
           <output aria-live="polite">{qty}</output>
           <button
             aria-label="+"
-            disabled={soldOut}
+            disabled={out || qty >= max}
             onClick={() => setQty((q) => q + 1)}
             type="button"
           >
@@ -92,11 +116,11 @@ export function ProductBuy({
         </div>
         <button
           className="btn btn-az pdp-add"
-          disabled={soldOut}
+          disabled={out}
           onClick={() => setMsg(true)}
           type="button"
         >
-          {soldOut ? t("soldOut") : t("add")}
+          {out ? t("soldOut") : t("add")}
         </button>
       </div>
       {msg && (

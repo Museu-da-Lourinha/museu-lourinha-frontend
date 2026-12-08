@@ -929,3 +929,19 @@ html[lang=en] .season.now::after{content:"Current"}
   .pdp-thumbs button{width:72px}
   .shop-tools-r{margin-left:0;width:100%;justify-content:space-between}
 }
+
+/* Loja Online · catálogo real (Fase 2) */
+.shopbar-tools .shopbar-btn,.shopbar-tools button{display:grid;place-items:center;width:42px;height:42px;color:var(--azulao);position:relative;transition:background .25s}
+.shopbar-tools .shopbar-btn:hover{background:var(--paper)}
+.shopnote.preview{background:var(--azulao);color:#fff}
+.shop-empty{padding:28px 0;color:var(--muted);font-size:17px}
+.pcard .ph.photo{background:#fff}
+.pcard .ph.photo img{width:100%;height:100%;object-fit:cover}
+.pdp-gallery:not(:has(.pdp-thumbs)){grid-template-columns:minmax(0,1fr)}
+.pdp-subtitle{color:var(--muted);font-size:18px;margin:-6px 0 14px}
+.pdp-sizes button.none{color:var(--muted);text-decoration:line-through;border-style:dashed}
+.pdp-flags{list-style:none;margin:18px 0 0;display:grid;gap:6px}
+.pdp-flags li{font-family:var(--display);font-weight:700;font-size:14px;color:var(--c1);padding-left:14px;border-left:3px solid var(--c2)}
+.pdp-spec{display:contents}
+.shop-info li>span{display:block;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:700;color:var(--ink)}
+.shop-info-soon{grid-column:1/-1;color:var(--muted);font-size:15px}

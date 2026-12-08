@@ -706,6 +706,20 @@ export const shopStockMovements = pgTable(
   ],
 );
 
+/** Definições da loja (uma só linha, id = 1). */
+export const shopSettings = pgTable("shop_settings", {
+  id: integer("id").primaryKey().default(1),
+  /** Fechada: o público vê "em breve"; a equipa com sessão no backoffice vê a loja em pré-visualização. */
+  open: boolean("open").notNull().default(false),
+  /** Aviso no topo da loja (opcional). */
+  noticePt: text("notice_pt"),
+  noticeEn: text("notice_en"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
 export type ShopCategory = typeof shopCategories.$inferSelect;
 export type ShopCollection = typeof shopCollections.$inferSelect;
 export type ShopProduct = typeof shopProducts.$inferSelect;

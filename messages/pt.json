@@ -19,14 +19,16 @@
       "visit": "Visitas",
       "project": "Projetos",
       "publication": "Publicações",
-      "team": "Equipa"
+      "team": "Equipa",
+      "product": "Loja"
     },
     "type": {
       "page": "Página",
       "visit": "Visita",
       "project": "Projeto",
       "publication": "Publicação",
-      "team": "Equipa"
+      "team": "Equipa",
+      "product": "Produto"
     },
     "external": "Ver publicação",
     "newTab": "(abre num novo separador)"
@@ -1515,12 +1517,12 @@
     "questions": "Dúvidas ou alterações? Fale connosco:"
   },
   "Loja": {
-    "mockNote": "Maquete para aprovação: os produtos, as fotografias e os preços são exemplos, não são reais.",
     "bar": {
       "label": "Categorias da loja",
       "home": "Loja",
       "search": "Pesquisar na loja",
-      "cart": "Carrinho"
+      "cart": "Carrinho",
+      "cartSoon": "O carrinho chega em breve"
     },
     "banner": {
       "cta": "Ver produtos"
@@ -1551,7 +1553,8 @@
         "Pagamentos",
         "Trocas e devoluções",
         "Termos e condições de venda"
-      ]
+      ],
+      "soon": "As páginas de envios, pagamentos, trocas e termos de venda estão a ser preparadas."
     },
     "badge": {
       "new": "Novo",
@@ -1559,7 +1562,7 @@
       "soldOut": "Esgotado"
     },
     "list": {
-      "count": "{n, plural, one {# produto} other {# produtos}}",
+      "count": "{n, plural, =0 {Sem produtos} one {# produto} other {# produtos}}",
       "all": "Todos",
       "sort": "Ordenar por",
       "sortNew": "Novidades",
@@ -1571,19 +1574,23 @@
     "product": {
       "inStock": "Em stock",
       "soldOut": "Esgotado",
-      "size": "Tamanho",
       "qty": "Quantidade",
       "add": "Adicionar ao carrinho",
-      "soon": "Na maquete o carrinho ainda não funciona.",
+      "soon": "A compra online abre em breve. Até lá, pode comprar na loja do Museu.",
       "specs": "Características",
       "ref": "Referência",
       "category": "Categoria",
       "collection": "Coleção",
       "description": "Descrição",
-      "descPlaceholder": "O texto de cada produto é escrito pelo Museu no backoffice, em português e inglês.",
       "related": "Também pode gostar",
       "collectionLink": "Ver a coleção {name}",
-      "thumbs": "Fotografias do produto"
-    }
+      "thumbs": "Fotografias do produto",
+      "option": "Opção",
+      "ean": "EAN / ISBN",
+      "pickupOnly": "Só levantamento no Museu",
+      "alcohol": "Venda só a maiores de 18 anos"
+    },
+    "preview": "Pré-visualização: a loja está fechada ao público. Só a equipa do Museu, com sessão no backoffice, vê estas páginas.",
+    "empty": "Ainda não há produtos aqui."
   }
 }

@@ -19,14 +19,16 @@
       "visit": "Visits",
       "project": "Projects",
       "publication": "Publications",
-      "team": "Team"
+      "team": "Team",
+      "product": "Shop"
     },
     "type": {
       "page": "Page",
       "visit": "Visit",
       "project": "Project",
       "publication": "Publication",
-      "team": "Team"
+      "team": "Team",
+      "product": "Product"
     },
     "external": "View publication",
     "newTab": "(opens in a new tab)"
@@ -1224,12 +1226,12 @@
     "questions": "Questions or changes? Contact us:"
   },
   "Loja": {
-    "mockNote": "Mockup for approval: products, photos and prices are examples, not real.",
     "bar": {
       "label": "Shop categories",
       "home": "Shop",
       "search": "Search the shop",
-      "cart": "Cart"
+      "cart": "Cart",
+      "cartSoon": "The cart is coming soon"
     },
     "banner": {
       "cta": "Shop now"
@@ -1260,7 +1262,8 @@
         "Payment",
         "Returns",
         "Terms and conditions of sale"
-      ]
+      ],
+      "soon": "The delivery, payment, returns and terms of sale pages are being prepared."
     },
     "badge": {
       "new": "New",
@@ -1268,7 +1271,7 @@
       "soldOut": "Sold out"
     },
     "list": {
-      "count": "{n, plural, one {# product} other {# products}}",
+      "count": "{n, plural, =0 {No products} one {# product} other {# products}}",
       "all": "All",
       "sort": "Sort by",
       "sortNew": "Newest",
@@ -1280,19 +1283,23 @@
     "product": {
       "inStock": "In stock",
       "soldOut": "Sold out",
-      "size": "Size",
       "qty": "Quantity",
       "add": "Add to cart",
-      "soon": "The cart does not work yet in this mockup.",
+      "soon": "Online ordering opens soon. Until then, you can buy in the Museum shop.",
       "specs": "Details",
       "ref": "Reference",
       "category": "Category",
       "collection": "Collection",
       "description": "Description",
-      "descPlaceholder": "Each product's text is written by the Museum in the backoffice, in Portuguese and English.",
       "related": "You may also like",
       "collectionLink": "View the {name} collection",
-      "thumbs": "Product photos"
-    }
+      "thumbs": "Product photos",
+      "option": "Option",
+      "ean": "EAN / ISBN",
+      "pickupOnly": "Museum pickup only",
+      "alcohol": "Sale to over-18s only"
+    },
+    "preview": "Preview: the shop is closed to the public. Only Museum staff signed in to the backoffice can see these pages.",
+    "empty": "No products here yet."
   }
 }

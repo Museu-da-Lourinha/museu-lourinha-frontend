@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -13,6 +13,7 @@ import {
   shopProductCollections,
   shopProductImages,
   shopProducts,
+  shopSettings,
   shopStockMovements,
   shopVariants,
   type ShopSpec,
@@ -49,9 +50,8 @@ async function log(action: string, details: Record<string, unknown>) {
 }
 
 function refresh(...paths: string[]) {
-  // A loja pública (Fase 2) passa a ler daqui; por agora só o backoffice.
-  revalidatePath("/pt/loja-online", "layout");
-  revalidatePath("/en/loja-online", "layout");
+  updateTag("shop");
+  updateTag("search");
   for (const p of paths) revalidatePath(p);
 }
 
@@ -819,4 +819,29 @@ export async function adjustShopStock(
     refresh(`${BO}/produtos/${productId}`, `${BO}/stock`, `${BO}/produtos`);
   }
   return result;
+}
+
+/* ---------------- Definições ---------------- */
+
+export async function saveShopSettings(
+  _: FormState,
+  f: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const values = {
+    open: f.get("open") === "on",
+    noticePt: orNull(str(f, "noticePt").slice(0, 300)),
+    noticeEn: orNull(str(f, "noticeEn").slice(0, 300)),
+  };
+  await getDb()
+    .insert(shopSettings)
+    .values({ id: 1, ...values })
+    .onConflictDoUpdate({ target: shopSettings.id, set: values });
+  await log("shop-settings", values);
+  refresh(`${BO}/definicoes`);
+  return {
+    ok: values.open
+      ? "Guardado. A loja está aberta ao público."
+      : "Guardado. A loja está fechada: o público vê “em breve”.",
+  };
 }
