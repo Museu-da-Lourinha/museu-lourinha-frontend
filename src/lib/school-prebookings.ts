@@ -14,12 +14,6 @@ import { ACTIVITIES } from "@/lib/school-visits";
  * (/<locale>/visitar?pre=<token>), que abre já com estes dados preenchidos.
  */
 
-export const PREBOOKING_STATUS_LABEL: Record<SchoolPrebooking["status"], string> = {
-  enviada: "Enviada (à espera da escola)",
-  preenchida: "Formulário recebido",
-  cancelada: "Cancelada",
-};
-
 export const newPrebookingToken = () => randomBytes(18).toString("base64url");
 
 export const prebookingLink = (pb: Pick<SchoolPrebooking, "locale" | "token">) =>

@@ -987,6 +987,8 @@
   }
   .bo-scroll {
     overflow-x: auto;
+    /* Prende os .sr-only (position:absolute) das tabelas, senão alargam a página no telemóvel. */
+    position: relative;
   }
 
   .bo-badge {
@@ -1013,6 +1015,10 @@
   .bo-badge.mute {
     background: #ececec;
     color: var(--muted);
+  }
+  .bo-badge.info {
+    background: #e4e9f6;
+    color: var(--azulao);
   }
 
   .bo-meter {
@@ -2445,5 +2451,54 @@
     .bo-specs-row > input:nth-child(4) {
       grid-row: 2;
     }
+  }
+}
+
+/* Backoffice: modal (<dialog>) para formulários curtos, ex.: nova pré-reserva. */
+@layer components {
+  .bo-modal {
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 24px 60px rgba(15, 23, 51, 0.35);
+  }
+  .bo-modal::backdrop {
+    background: rgba(15, 23, 51, 0.6);
+  }
+  .bo-modal-in {
+    padding: 26px 28px 28px;
+  }
+  .bo-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .bo-modal-x {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: var(--azulao);
+    border: 1px solid var(--line);
+    background: none;
+    cursor: pointer;
+  }
+  .bo-modal-x:hover,
+  .bo-modal-x:focus-visible {
+    border-color: var(--azulao);
+  }
+  .bo-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
   }
 }

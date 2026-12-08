@@ -90,7 +90,7 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
     action: "school-prebooking-create",
     details: { id: pb.id, email, visitDate, activity },
   });
-  revalidatePath("/backoffice/visitas-escolares/pre-reservas");
+  revalidatePath("/backoffice/visitas-escolares");
 
   if (!mailConfigured() && process.env.VERCEL_ENV === "production")
     return { error: `Pré-reserva guardada, mas o envio de emails ainda não está configurado no site. Envie este link à escola: ${prebookingLink(pb)}` };
@@ -114,7 +114,7 @@ export async function resendSchoolPrebooking(id: string) {
   await sendPrebookingEmail(pb);
   await db.update(schoolPrebookings).set({ sentAt: new Date() }).where(eq(schoolPrebookings.id, id));
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-resend", details: { id, email: pb.email } });
-  revalidatePath("/backoffice/visitas-escolares/pre-reservas");
+  revalidatePath("/backoffice/visitas-escolares");
 }
 
 export async function cancelSchoolPrebooking(id: string) {
@@ -126,5 +126,5 @@ export async function cancelSchoolPrebooking(id: string) {
     .where(and(eq(schoolPrebookings.id, id), eq(schoolPrebookings.status, "enviada")))
     .returning({ email: schoolPrebookings.email });
   if (pb) await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-cancel", details: { id, email: pb.email } });
-  revalidatePath("/backoffice/visitas-escolares/pre-reservas");
+  revalidatePath("/backoffice/visitas-escolares");
 }

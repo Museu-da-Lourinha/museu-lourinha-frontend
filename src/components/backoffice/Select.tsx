@@ -128,7 +128,11 @@ export function Select({ name, options, defaultValue, value, onChange, "aria-lab
             className={i === active ? "active" : undefined}
             onMouseEnter={() => setActive(i)}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => choose(i)}
+            onClick={(e) => {
+              // Dentro de um <label>, o clique reabriria a lista (o rótulo "clica" no botão).
+              e.preventDefault();
+              choose(i);
+            }}
           >
             <svg aria-hidden="true" className="bo-select-tick" viewBox="0 0 12 10" width="12" height="10">
               <path d="M1 5.2l3.3 3.3L11 1.5" fill="none" stroke="currentColor" strokeWidth="1.8" />

@@ -9,12 +9,24 @@ import { Select } from "@/components/backoffice/Select";
  * Nova pré-reserva: email, telefone, nº de alunos, data e atividade. Ao guardar,
  * a escola recebe um email com o link para o formulário já preenchido.
  */
-export function SchoolPrebookingForm({ activities, minDate }: { activities: string[]; minDate: string }) {
+export function SchoolPrebookingForm({
+  activities,
+  minDate,
+  onDone,
+}: {
+  activities: string[];
+  minDate: string;
+  /** Chamado depois de criar com sucesso (ex.: fechar o modal). */
+  onDone?: () => void;
+}) {
   // Depois de criar, o formulário é montado de novo (limpa também as listas de escolha).
   const [round, setRound] = useState(0);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, f) => {
     const r = await createSchoolPrebooking(prev, f);
-    if (r.ok) setRound((n) => n + 1);
+    if (r.ok) {
+      setRound((n) => n + 1);
+      onDone?.();
+    }
     return r;
   }, {});
 
@@ -75,8 +87,8 @@ export function SchoolPrebookingForm({ activities, minDate }: { activities: stri
         </button>
       </div>
       <p className="bo-muted">
-        A escola recebe um email com um link para o formulário de pedido de visita, com estes dados já preenchidos. Quando o enviar, o pedido aparece em
-        Pedidos de marcação e a pré-reserva fica marcada como recebida.
+        A escola recebe um email com um link para o formulário de pedido de visita, com estes dados já preenchidos. Até a escola o enviar, fica nesta lista como
+        &quot;Pré-reserva&quot;; depois passa a pedido Pendente.
       </p>
     </form>
   );
