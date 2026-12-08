@@ -35,7 +35,7 @@ Regra que se mantém (CLAUDE.md): **não se inventam produtos nem preços**. O s
 - Conta de cliente com login. A compra é sem registo; o cliente recebe por email o link da encomenda, como na bilheteira.
 - Lista de favoritos, avaliações, vales de oferta e newsletter.
 - Sincronização de stock com a caixa da loja física (POS). O stock é gerido à mão no backoffice (ver D6).
-- Faturação automática. Ver D1: é a decisão mais importante.
+- Faturação automática: as faturas emitem-se à mão (D1).
 
 ## Arquitetura (reaproveita a bilheteira)
 
@@ -158,12 +158,14 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
 
 ## Decisões em aberto
 
-- **D1 · Faturação.**
-  - Em Portugal, cada venda tem de ter fatura de software certificado pela AT.
-  - Opções:
-    - **(a)** O Museu emite à mão no software que já usa, a partir do backoffice. É o que acontece na bilheteira e funciona com pouco volume.
-    - **(b)** Ligação automática ao software de faturação, se for InvoiceXpress, Moloni ou Vendus, que têm API.
-  - Pergunta para o Museu: **que software de faturação usa?**
+- **D1 · Faturação. Decidido (08/12/2026): à mão, por agora.**
+  - O Museu emite a fatura no software certificado que já usa, como na bilheteira.
+  - O backoffice apoia esse trabalho:
+    - O checkout pede o **NIF (opcional)** e o nome/morada de faturação.
+    - Em Encomendas há o filtro **"Fatura por emitir"**, com os dados prontos a copiar: cliente, NIF, linhas com IVA de cada uma, portes e desconto.
+    - Registam-se o **n.º da fatura** e a data (como `invoiceRef` na bilheteira) e há exportação CSV para a contabilidade.
+    - O email de confirmação ao cliente diz que a fatura segue em separado.
+  - A ligação automática a InvoiceXpress, Moloni ou Vendus fica para mais tarde, se o volume justificar. O modelo de dados (IVA por linha) já fica preparado para isso.
 - **D2 · Envios.**
   - Transportadora (CTT?).
   - Para que zonas se envia: só Portugal, ou também UE e resto do mundo.
@@ -187,7 +189,7 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
 
 ## Dependências novas
 
-Nenhuma prevista: reaproveita ifthenpay, Resend, Vercel Blob, Drizzle e zod. Se a D1 for (b), entra o cliente da API de faturação, a aprovar na altura.
+Nenhuma prevista: reaproveita ifthenpay, Resend, Vercel Blob, Drizzle e zod. Se um dia se ligar a faturação automática, entra o cliente da API, a aprovar na altura.
 
 ## Segurança e regras
 
