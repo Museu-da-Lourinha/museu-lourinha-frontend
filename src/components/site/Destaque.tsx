@@ -10,7 +10,7 @@ const STORAGE_KEY = "destaqueFechado";
 /**
  * Pop-up de destaque. Conteúdo editado no backoffice (Site → Destaques),
  * servido por /api/site/destaque. Só aparece depois de o visitante passar o
- * hero (não tapa a primeira imagem do site), num cartão compacto no canto.
+ * hero (não tapa a primeira imagem do site), num cartão vertical no canto.
  * Fechado uma vez, esse destaque não volta a aparecer na mesma sessão (um
  * destaque novo aparece).
  */
@@ -81,8 +81,8 @@ export function Destaque() {
         <h3 id={titleId}>{data?.title}</h3>
         <p>{data?.text}</p>
         {data?.ctaLink && (
-          <a className="link-arrow" href={data.ctaLink}>
-            {data.ctaText || t("cta")} <span aria-hidden="true" className="ar">→</span>
+          <a className="btn btn-az" href={data.ctaLink}>
+            {data.ctaText || t("cta")}
           </a>
         )}
       </div>

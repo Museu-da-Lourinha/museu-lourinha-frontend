@@ -301,26 +301,25 @@ footer a:hover{color:var(--lima)}
 .proto.show{opacity:1;transform:none}
 .proto i{width:8px;height:8px;background:var(--lima)}
 
-/* Destaque: cartão compacto no canto (foto pequena ao lado do texto). Só aparece
-   depois de passar o hero, por isso nunca tapa a primeira imagem do site. */
-.destaque{position:fixed;right:20px;bottom:20px;z-index:80;width:460px;max-width:calc(100vw - 32px);display:grid;grid-template-columns:160px minmax(0,1fr);background:var(--paper);border-left:4px solid var(--azulao);box-shadow:0 18px 40px -18px rgba(15,23,51,.45);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+/* Destaque: cartão vertical no canto (imagem em cima, texto por baixo). Só
+   aparece depois de passar o hero, por isso nunca tapa a primeira imagem do site. */
+.destaque{position:fixed;right:16px;bottom:16px;z-index:80;width:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-top:4px solid var(--azulao);box-shadow:0 24px 48px -20px rgba(15,23,51,.4);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .destaque.show{opacity:1;transform:none;pointer-events:auto}
-.destaque .x{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;color:var(--muted);z-index:1}
-.destaque .x:hover{color:var(--ink)}
-/* Imagem inteira (cartazes verticais não ficam cortados), como miniatura no topo. */
-.destaque .ph{align-self:start;padding:14px 0 14px 14px}
-.destaque .ph img{width:100%;height:auto;max-height:300px;object-fit:contain;object-position:left top;display:block}
-.destaque .bd{grid-column:2;padding:16px 36px 16px 18px}
-.destaque.no-ph{grid-template-columns:minmax(0,1fr)}.destaque.no-ph .bd{grid-column:1}
-.destaque .eyebrow{color:var(--azulao);margin-bottom:4px;font-size:12px}
-.destaque h3{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25;color:var(--ink);margin-bottom:4px}
-.destaque p{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:10px}
-.destaque .link-arrow{font-size:13px;color:var(--azulao)}
-.destaque .link-arrow .ar{width:24px;height:24px}
+.destaque .x{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;background:rgba(255,255,255,.85);color:var(--ink);z-index:1}
+.destaque .x:hover{background:#fff}
+/* Imagem inteira (cartazes quadrados ou verticais não ficam cortados). */
+.destaque .ph{background:var(--line)}
+.destaque .ph img{width:100%;height:auto;max-height:240px;object-fit:contain;display:block;margin:0 auto}
+.destaque .bd{padding:22px 24px 26px}
+.destaque.no-ph .bd{padding-right:52px}
+.destaque .eyebrow{color:var(--azulao);margin-bottom:8px}
+.destaque h3{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2;color:var(--ink);margin-bottom:10px}
+.destaque p{font-size:15px;color:var(--muted);line-height:1.5;margin-bottom:18px}
+.destaque p:last-child{margin-bottom:0}
+.destaque .btn{width:100%;justify-content:center;display:flex}
 @media (max-width:640px){
-  .destaque{left:12px;right:12px;bottom:12px;width:auto;grid-template-columns:104px minmax(0,1fr)}
-  .destaque .ph{padding:12px 0 12px 12px}
-  .destaque p{display:none}
+  .destaque{right:16px;left:16px;width:auto}
+  .destaque .ph img{max-height:180px}
 }
 
 /* ---------- RESPONSIVE ---------- */
