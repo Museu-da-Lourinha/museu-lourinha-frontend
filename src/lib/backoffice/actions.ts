@@ -13,21 +13,8 @@ import { lisbonToday } from "@/lib/bilheteira/availability";
 
 /** Ações do backoffice. Cada uma verifica a sessão e fica registada no audit_log. */
 
-async function audit(
-  staff: Staff,
-  action: string,
-  orderId: string | null,
-  details?: unknown,
-) {
-  await getDb()
-    .insert(auditLog)
-    .values({
-      userId: staff.id,
-      userEmail: staff.email,
-      action,
-      orderId,
-      details: details ?? null,
-    });
+async function audit(staff: Staff, action: string, orderId: string | null, details?: unknown) {
+  await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action, orderId, details: details ?? null });
 }
 
 /* ---------- Sessão ---------- */
@@ -37,19 +24,10 @@ const LOGIN_WINDOW_MIN = 15;
 const LOGIN_MAX_PER_EMAIL = 5;
 const LOGIN_MAX_PER_IP = 20;
 
-export async function signIn(
-  _: unknown,
-  form: FormData,
-): Promise<{ error?: string }> {
-  const email = String(form.get("email") ?? "")
-    .trim()
-    .toLowerCase()
-    .slice(0, 200);
+export async function signIn(_: unknown, form: FormData): Promise<{ error?: string }> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
-    "?";
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "?";
   const db = getDb();
   const [f] = await db
     .select({
@@ -57,31 +35,13 @@ export async function signIn(
       byIp: sql<number>`count(*) filter (where ${auditLog.details}->>'ip' = ${ip})::int`,
     })
     .from(auditLog)
-    .where(
-      and(
-        eq(auditLog.action, "login-failed"),
-        gt(
-          auditLog.createdAt,
-          sql`now() - make_interval(mins => ${LOGIN_WINDOW_MIN})`,
-        ),
-      ),
-    );
-  if (
-    (f?.byEmail ?? 0) >= LOGIN_MAX_PER_EMAIL ||
-    (f?.byIp ?? 0) >= LOGIN_MAX_PER_IP
-  )
-    return {
-      error: `Demasiadas tentativas falhadas. Tente de novo dentro de ${LOGIN_WINDOW_MIN} minutos.`,
-    };
+    .where(and(eq(auditLog.action, "login-failed"), gt(auditLog.createdAt, sql`now() - make_interval(mins => ${LOGIN_WINDOW_MIN})`)));
+  if ((f?.byEmail ?? 0) >= LOGIN_MAX_PER_EMAIL || (f?.byIp ?? 0) >= LOGIN_MAX_PER_IP)
+    return { error: `Demasiadas tentativas falhadas. Tente de novo dentro de ${LOGIN_WINDOW_MIN} minutos.` };
   try {
-    await getAuth().api.signInEmail({
-      body: { email, password: String(form.get("password") ?? "") },
-      headers: h,
-    });
+    await getAuth().api.signInEmail({ body: { email, password: String(form.get("password") ?? "") }, headers: h });
   } catch {
-    await db
-      .insert(auditLog)
-      .values({ action: "login-failed", userEmail: email, details: { ip } });
+    await db.insert(auditLog).values({ action: "login-failed", userEmail: email, details: { ip } });
     return { error: "Email ou password errados." };
   }
   redirect("/backoffice");
@@ -94,31 +54,15 @@ export async function signOut() {
 
 /* ---------- Check-in ---------- */
 
-export type CheckInResult = {
-  status: "ok" | "already" | "other-day" | "void" | "unknown" | "not-paid";
-  code: string;
-  ticketName?: string;
-  orderId?: string;
-  orderNumber?: number;
-  buyerName?: string;
-  buyerNif?: string | null;
-  productName?: string;
-  visitDate?: string;
-  session?: string;
-  usedAt?: string | null;
-  usedBy?: string | null;
-  orderTickets?: { total: number; used: number };
-};
+export type CheckInResult =
+  | { status: "ok" | "already" | "other-day" | "void" | "unknown" | "not-paid"; code: string;
+      ticketName?: string; orderId?: string; orderNumber?: number; buyerName?: string; buyerNif?: string | null;
+      productName?: string; visitDate?: string; session?: string; usedAt?: string | null; usedBy?: string | null;
+      orderTickets?: { total: number; used: number } };
 
-export async function checkIn(
-  rawCode: string,
-  opts: { force?: boolean } = {},
-): Promise<CheckInResult> {
+export async function checkIn(rawCode: string, opts: { force?: boolean } = {}): Promise<CheckInResult> {
   const staff = await requireStaff();
-  const code = rawCode
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
+  const code = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   const db = getDb();
   const [row] = await db
     .select({ t: tickets, o: orders })
@@ -129,40 +73,18 @@ export async function checkIn(
 
   const { t, o } = row;
   const base = {
-    code,
-    orderId: o.id,
-    orderNumber: o.number,
-    buyerName: o.buyerName,
-    buyerNif: o.buyerNif,
-    productName: o.productName,
-    visitDate: o.visitDate,
-    session: o.sessionStart,
-    usedAt: t.usedAt?.toISOString() ?? null,
-    usedBy: t.usedBy,
+    code, orderId: o.id, orderNumber: o.number, buyerName: o.buyerName, buyerNif: o.buyerNif, productName: o.productName,
+    visitDate: o.visitDate, session: o.sessionStart, usedAt: t.usedAt?.toISOString() ?? null, usedBy: t.usedBy,
   };
-  const lineTickets = await db
-    .select({ status: tickets.status })
-    .from(tickets)
-    .where(eq(tickets.orderId, o.id));
-  const counts = {
-    total: lineTickets.filter((x) => x.status !== "void").length,
-    used: lineTickets.filter((x) => x.status === "used").length,
-  };
-  const [line] = await db
-    .select({ name: orderLines.ticketName })
-    .from(orderLines)
-    .where(eq(orderLines.id, t.orderLineId));
+  const lineTickets = await db.select({ status: tickets.status }).from(tickets).where(eq(tickets.orderId, o.id));
+  const counts = { total: lineTickets.filter((x) => x.status !== "void").length, used: lineTickets.filter((x) => x.status === "used").length };
+  const [line] = await db.select({ name: orderLines.ticketName }).from(orderLines).where(eq(orderLines.id, t.orderLineId));
   const withName = { ...base, ticketName: line?.name, orderTickets: counts };
 
-  if (o.status !== "paid")
-    return {
-      status: o.status === "refunded" ? "void" : "not-paid",
-      ...withName,
-    };
+  if (o.status !== "paid") return { status: o.status === "refunded" ? "void" : "not-paid", ...withName };
   if (t.status === "void") return { status: "void", ...withName };
   if (t.status === "used") return { status: "already", ...withName };
-  if (o.visitDate !== lisbonToday().date && !opts.force)
-    return { status: "other-day", ...withName };
+  if (o.visitDate !== lisbonToday().date && !opts.force) return { status: "other-day", ...withName };
 
   const now = new Date();
   const updated = await db
@@ -172,13 +94,7 @@ export async function checkIn(
     .returning({ id: tickets.id });
   if (!updated.length) return { status: "already", ...withName };
   await audit(staff, "checkin", o.id, { code, force: !!opts.force });
-  return {
-    status: "ok",
-    ...withName,
-    usedAt: now.toISOString(),
-    usedBy: staff.email,
-    orderTickets: { ...counts, used: counts.used + 1 },
-  };
+  return { status: "ok", ...withName, usedAt: now.toISOString(), usedBy: staff.email, orderTickets: { ...counts, used: counts.used + 1 } };
 }
 
 /** Minutos em que a receção ainda pode anular uma entrada (enganos); depois, só a administração. */
@@ -194,12 +110,7 @@ export async function undoCheckIn(code: string) {
       and(
         eq(tickets.code, code),
         eq(tickets.status, "used"),
-        staff.isAdmin
-          ? undefined
-          : gt(
-              tickets.usedAt,
-              sql`now() - make_interval(mins => ${UNDO_CHECKIN_MIN})`,
-            ),
+        staff.isAdmin ? undefined : gt(tickets.usedAt, sql`now() - make_interval(mins => ${UNDO_CHECKIN_MIN})`),
       ),
     )
     .returning();
@@ -211,14 +122,9 @@ export async function undoCheckIn(code: string) {
 
 export async function markInvoiced(orderId: string, form: FormData) {
   const staff = await requireStaff();
-  const ref = String(form.get("invoiceRef") ?? "")
-    .trim()
-    .slice(0, 60);
+  const ref = String(form.get("invoiceRef") ?? "").trim().slice(0, 60);
   if (!ref) return;
-  await getDb()
-    .update(orders)
-    .set({ invoiceRef: ref, invoicedAt: new Date() })
-    .where(eq(orders.id, orderId));
+  await getDb().update(orders).set({ invoiceRef: ref, invoicedAt: new Date() }).where(eq(orders.id, orderId));
   await audit(staff, "invoice", orderId, { ref });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
@@ -229,13 +135,7 @@ export async function resendTicketEmail(orderId: string) {
   const [recent] = await getDb()
     .select({ n: sql<number>`count(*)::int` })
     .from(auditLog)
-    .where(
-      and(
-        eq(auditLog.action, "email-resend"),
-        eq(auditLog.orderId, orderId),
-        gt(auditLog.createdAt, sql`now() - interval '5 minutes'`),
-      ),
-    );
+    .where(and(eq(auditLog.action, "email-resend"), eq(auditLog.orderId, orderId), gt(auditLog.createdAt, sql`now() - interval '5 minutes'`)));
   if ((recent?.n ?? 0) > 0) return;
   const ok = await sendTicketsEmail(orderId, { force: true });
   await audit(staff, "email-resend", orderId, { ok });
@@ -244,10 +144,7 @@ export async function resendTicketEmail(orderId: string) {
 
 export async function resolveAttention(orderId: string) {
   const staff = await requireAdmin();
-  await getDb()
-    .update(orders)
-    .set({ needsAttention: false })
-    .where(eq(orders.id, orderId));
+  await getDb().update(orders).set({ needsAttention: false }).where(eq(orders.id, orderId));
   await audit(staff, "attention-resolved", orderId);
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
@@ -259,20 +156,12 @@ export async function resolveAttention(orderId: string) {
  */
 export async function refundOrder(orderId: string, form: FormData) {
   const staff = await requireAdmin();
-  const reason = String(form.get("reason") ?? "")
-    .trim()
-    .slice(0, 300);
+  const reason = String(form.get("reason") ?? "").trim().slice(0, 300);
   if (!reason) return;
   const db = getDb();
   await db.transaction(async (t) => {
-    await t
-      .update(orders)
-      .set({ status: "refunded", needsAttention: false })
-      .where(and(eq(orders.id, orderId), eq(orders.status, "paid")));
-    await t
-      .update(tickets)
-      .set({ status: "void" })
-      .where(and(eq(tickets.orderId, orderId), eq(tickets.status, "valid")));
+    await t.update(orders).set({ status: "refunded", needsAttention: false }).where(and(eq(orders.id, orderId), eq(orders.status, "paid")));
+    await t.update(tickets).set({ status: "void" }).where(and(eq(tickets.orderId, orderId), eq(tickets.status, "valid")));
   });
   await audit(staff, "refund", orderId, { reason });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
@@ -280,27 +169,15 @@ export async function refundOrder(orderId: string, form: FormData) {
 
 /* ---------- Utilizadores (administração) ---------- */
 
-export async function createStaffUser(
-  _: unknown,
-  form: FormData,
-): Promise<{ error?: string; ok?: string }> {
+export async function createStaffUser(_: unknown, form: FormData): Promise<{ error?: string; ok?: string }> {
   const staff = await requireAdmin();
-  const email = String(form.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
   const password = String(form.get("password") ?? "");
   const role = form.get("role") === "admin" ? "admin" : "user";
-  if (!email || !name || password.length < 10)
-    return {
-      error:
-        "Preencha nome, email e uma password com pelo menos 10 caracteres.",
-    };
+  if (!email || !name || password.length < 10) return { error: "Preencha nome, email e uma password com pelo menos 10 caracteres." };
   try {
-    await getAuth().api.createUser({
-      body: { email, name, password, role },
-      headers: await headers(),
-    });
+    await getAuth().api.createUser({ body: { email, name, password, role }, headers: await headers() });
   } catch (e) {
     return { error: `Não foi possível criar: ${(e as Error).message}` };
   }
@@ -312,10 +189,7 @@ export async function createStaffUser(
 export async function setStaffRole(userId: string, role: "admin" | "user") {
   const staff = await requireAdmin();
   if (userId === staff.id) return;
-  await getAuth().api.setRole({
-    body: { userId, role },
-    headers: await headers(),
-  });
+  await getAuth().api.setRole({ body: { userId, role }, headers: await headers() });
   await audit(staff, "user-role", null, { userId, role });
   revalidatePath("/backoffice/utilizadores");
 }
@@ -334,10 +208,7 @@ export async function resetStaffPassword(userId: string, form: FormData) {
   const staff = await requireAdmin();
   const newPassword = String(form.get("password") ?? "");
   if (newPassword.length < 10) return;
-  await getAuth().api.setUserPassword({
-    body: { userId, newPassword },
-    headers: await headers(),
-  });
+  await getAuth().api.setUserPassword({ body: { userId, newPassword }, headers: await headers() });
   await audit(staff, "user-password", null, { userId });
   revalidatePath("/backoffice/utilizadores");
 }

@@ -1,26 +1,8 @@
-import {
-  and,
-  desc,
-  eq,
-  gte,
-  ilike,
-  inArray,
-  lte,
-  or,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "@/lib/db";
 import { requireStaff } from "@/lib/auth/session";
-import {
-  auditLog,
-  orderLines,
-  orders,
-  paymentEvents,
-  schoolVisits,
-  tickets,
-} from "@/lib/db/schema";
+import { auditLog, orderLines, orders, paymentEvents, schoolVisits, tickets } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 
@@ -41,11 +23,7 @@ export async function salesStats(p: Period) {
   await requireStaff();
   const db = getDb();
   const paidDay = sql`(${orders.paidAt} at time zone 'Europe/Lisbon')::date`;
-  const where = and(
-    eq(orders.status, "paid"),
-    gte(paidDay, p.from),
-    lte(paidDay, p.to),
-  );
+  const where = and(eq(orders.status, "paid"), gte(paidDay, p.from), lte(paidDay, p.to));
 
   const [totals] = await db
     .select({
@@ -81,11 +59,7 @@ export async function salesStats(p: Period) {
     .orderBy(desc(sql`sum(${orders.totalCents})`));
 
   const byDayRows = await db
-    .select({
-      day: sql<string>`${paidDay}::text`,
-      revenue: sql<number>`sum(${orders.totalCents})::int`,
-      orders: sql<number>`count(*)::int`,
-    })
+    .select({ day: sql<string>`${paidDay}::text`, revenue: sql<number>`sum(${orders.totalCents})::int`, orders: sql<number>`count(*)::int` })
     .from(orders)
     .where(where)
     .groupBy(paidDay);
@@ -96,38 +70,16 @@ export async function salesStats(p: Period) {
   }
 
   const attention = await db
-    .select({
-      id: orders.id,
-      number: orders.number,
-      buyerName: orders.buyerName,
-      productName: orders.productName,
-    })
+    .select({ id: orders.id, number: orders.number, buyerName: orders.buyerName, productName: orders.productName })
     .from(orders)
     .where(and(eq(orders.status, "paid"), eq(orders.needsAttention, true)));
 
   const emailFailures = await db
-    .select({
-      id: orders.id,
-      number: orders.number,
-      buyerEmail: orders.buyerEmail,
-    })
+    .select({ id: orders.id, number: orders.number, buyerEmail: orders.buyerEmail })
     .from(orders)
-    .where(
-      and(
-        eq(orders.status, "paid"),
-        sql`${orders.emailSentAt} is null`,
-        gte(orders.emailAttempts, 1),
-      ),
-    );
+    .where(and(eq(orders.status, "paid"), sql`${orders.emailSentAt} is null`, gte(orders.emailAttempts, 1)));
 
-  return {
-    totals: totals!,
-    byProduct,
-    byMethod,
-    byDay,
-    attention,
-    emailFailures,
-  };
+  return { totals: totals!, byProduct, byMethod, byDay, attention, emailFailures };
 }
 
 /** Ocupação das sessões entre duas datas (vendidos, pendentes, entradas feitas). */
@@ -144,13 +96,7 @@ export async function sessionOccupancy(from: string, to: string) {
       orders: sql<number>`count(*) filter (where ${orders.status} = 'paid')::int`,
     })
     .from(orders)
-    .where(
-      and(
-        gte(orders.visitDate, from),
-        lte(orders.visitDate, to),
-        inArray(orders.status, ["paid", "pending"]),
-      ),
-    )
+    .where(and(gte(orders.visitDate, from), lte(orders.visitDate, to), inArray(orders.status, ["paid", "pending"])))
     .groupBy(orders.productSlug, orders.visitDate, orders.sessionStart)
     .orderBy(orders.visitDate, orders.sessionStart);
 
@@ -164,38 +110,18 @@ export async function sessionOccupancy(from: string, to: string) {
     })
     .from(tickets)
     .innerJoin(orders, eq(orders.id, tickets.orderId))
-    .where(
-      and(
-        gte(orders.visitDate, from),
-        lte(orders.visitDate, to),
-        eq(orders.status, "paid"),
-      ),
-    )
+    .where(and(gte(orders.visitDate, from), lte(orders.visitDate, to), eq(orders.status, "paid")))
     .groupBy(orders.productSlug, orders.visitDate, orders.sessionStart);
 
   const catalog = await loadCatalog();
   return rows.map((r) => {
     const product = catalog.find((p) => p.slug === r.product);
-    const c = checked.find(
-      (x) =>
-        x.product === r.product && x.date === r.date && x.session === r.session,
-    );
-    return {
-      ...r,
-      name: product?.name.pt ?? r.product,
-      capacity: product?.capacity ?? null,
-      ticketsUsed: c?.used ?? 0,
-      ticketsTotal: c?.total ?? 0,
-    };
+    const c = checked.find((x) => x.product === r.product && x.date === r.date && x.session === r.session);
+    return { ...r, name: product?.name.pt ?? r.product, capacity: product?.capacity ?? null, ticketsUsed: c?.used ?? 0, ticketsTotal: c?.total ?? 0 };
   });
 }
 
-export type OrderFilters = {
-  q?: string;
-  status?: string;
-  visit?: string;
-  page?: number;
-};
+export type OrderFilters = { q?: string; status?: string; visit?: string; page?: number };
 
 export async function listOrders(f: OrderFilters, pageSize = 50) {
   await requireStaff();
@@ -205,22 +131,11 @@ export async function listOrders(f: OrderFilters, pageSize = 50) {
   if (q) {
     const like = `%${q}%`;
     const asNumber = /^\d+$/.test(q) ? eq(orders.number, Number(q)) : undefined;
-    conds.push(
-      or(
-        ilike(orders.buyerName, like),
-        ilike(orders.buyerEmail, like),
-        ilike(orders.buyerNif, like),
-        asNumber,
-      )!,
-    );
+    conds.push(or(ilike(orders.buyerName, like), ilike(orders.buyerEmail, like), ilike(orders.buyerNif, like), asNumber)!);
   }
-  if (
-    f.status &&
-    ["pending", "paid", "expired", "cancelled", "refunded"].includes(f.status)
-  )
+  if (f.status && ["pending", "paid", "expired", "cancelled", "refunded"].includes(f.status))
     conds.push(eq(orders.status, f.status as "paid"));
-  if (f.visit && /^\d{4}-\d{2}-\d{2}$/.test(f.visit))
-    conds.push(eq(orders.visitDate, f.visit));
+  if (f.visit && /^\d{4}-\d{2}-\d{2}$/.test(f.visit)) conds.push(eq(orders.visitDate, f.visit));
   const where = conds.length ? and(...conds) : undefined;
   const page = Math.max(1, f.page ?? 1);
   const rows = await db
@@ -230,11 +145,7 @@ export async function listOrders(f: OrderFilters, pageSize = 50) {
     .orderBy(desc(orders.createdAt))
     .limit(pageSize + 1)
     .offset((page - 1) * pageSize);
-  return {
-    rows: rows.slice(0, pageSize),
-    hasMore: rows.length > pageSize,
-    page,
-  };
+  return { rows: rows.slice(0, pageSize), hasMore: rows.length > pageSize, page };
 }
 
 export async function orderDetail(id: string) {
@@ -245,21 +156,9 @@ export async function orderDetail(id: string) {
   if (!o) return null;
   const [lines, tks, events, audit] = await Promise.all([
     db.select().from(orderLines).where(eq(orderLines.orderId, id)),
-    db
-      .select()
-      .from(tickets)
-      .where(eq(tickets.orderId, id))
-      .orderBy(tickets.createdAt),
-    db
-      .select()
-      .from(paymentEvents)
-      .where(eq(paymentEvents.orderId, id))
-      .orderBy(desc(paymentEvents.receivedAt)),
-    db
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.orderId, id))
-      .orderBy(desc(auditLog.createdAt)),
+    db.select().from(tickets).where(eq(tickets.orderId, id)).orderBy(tickets.createdAt),
+    db.select().from(paymentEvents).where(eq(paymentEvents.orderId, id)).orderBy(desc(paymentEvents.receivedAt)),
+    db.select().from(auditLog).where(eq(auditLog.orderId, id)).orderBy(desc(auditLog.createdAt)),
   ]);
   return { order: o, lines, tickets: tks, events, audit };
 }
@@ -271,13 +170,7 @@ export async function ordersForExport(from: string, to: string) {
   return db
     .select()
     .from(orders)
-    .where(
-      and(
-        gte(orders.visitDate, from),
-        lte(orders.visitDate, to),
-        inArray(orders.status, ["paid", "refunded"]),
-      ),
-    )
+    .where(and(gte(orders.visitDate, from), lte(orders.visitDate, to), inArray(orders.status, ["paid", "refunded"])))
     .orderBy(orders.visitDate, orders.sessionStart, orders.number);
 }
 
@@ -285,10 +178,8 @@ export async function ordersForExport(from: string, to: string) {
 export async function activityStats(p: Period) {
   await requireStaff();
   const db = getDb();
-  const lisbon = (c: AnyPgColumn) =>
-    sql`(${c} at time zone 'Europe/Lisbon')::date`;
-  const inPeriod = (c: AnyPgColumn) =>
-    and(gte(lisbon(c), p.from), lte(lisbon(c), p.to));
+  const lisbon = (c: AnyPgColumn) => sql`(${c} at time zone 'Europe/Lisbon')::date`;
+  const inPeriod = (c: AnyPgColumn) => and(gte(lisbon(c), p.from), lte(lisbon(c), p.to));
 
   const [ordersCreated] = await db
     .select({
@@ -319,10 +210,5 @@ export async function activityStats(p: Period) {
     .where(inPeriod(schoolVisits.createdAt))
     .groupBy(schoolVisits.status);
 
-  return {
-    ordersCreated: ordersCreated!,
-    checkins: checkins!.n,
-    byLocale,
-    school,
-  };
+  return { ordersCreated: ordersCreated!, checkins: checkins!.n, byLocale, school };
 }
