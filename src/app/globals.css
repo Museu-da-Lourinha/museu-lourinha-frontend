@@ -1958,6 +1958,13 @@
     color: #8c1d18;
     font-weight: 600;
   }
+  .sf-dialog .sf-note {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--azulao);
+    background: #eef1f8;
+    color: var(--ink);
+  }
   .sf-dialog .sf-error:focus {
     outline: none;
   }

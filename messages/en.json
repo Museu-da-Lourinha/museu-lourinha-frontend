@@ -428,6 +428,7 @@
       "form": {
         "eyebrow": "Booking",
         "title": "School Visit Request Form",
+        "preInvalid": "This pre-booking link is no longer valid: it was cancelled, has already been used or the date has passed. You can still make a request by filling in the form below.",
         "groups": {
           "visit": "01 · Visit details",
           "school": "02 · School details",

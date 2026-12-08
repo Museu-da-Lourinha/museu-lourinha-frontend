@@ -63,6 +63,8 @@ export function SchoolVisitDialog({
   const [state, setState] = useState<"form" | "sending" | "done">("form");
   const [error, setError] = useState<{ code: ErrorCode; fields: string[] } | null>(null);
   const [pre, setPre] = useState<{ token: string; data: Prefill } | null>(null);
+  /** Link de pré-reserva que já não serve (cancelada, já preenchida ou data passada). */
+  const [preInvalid, setPreInvalid] = useState(false);
 
   const open = () => {
     if (state === "done") setState("form");
@@ -73,7 +75,9 @@ export function SchoolVisitDialog({
   // Ligações antigas para #form-visitas-escolares abrem o modal.
   useEffect(() => {
     const check = () => {
-      if (window.location.hash === "#form-visitas-escolares") ref.current?.showModal();
+      // Com ?pre= o modal só abre depois de chegarem os dados (ver abaixo), para não aparecer vazio.
+      if (new URLSearchParams(window.location.search).has("pre")) return;
+      if (window.location.hash === "#form-visitas-escolares" && !ref.current?.open) ref.current?.showModal();
     };
     check();
     window.addEventListener("hashchange", check);
@@ -88,11 +92,16 @@ export function SchoolVisitDialog({
     fetch(`/api/visitas-escolares/pre/${encodeURIComponent(token)}`)
       .then((r) => (r.ok ? (r.json() as Promise<Prefill>) : null))
       .then((data) => {
-        if (!alive || !data) return;
-        setPre({ token, data });
+        if (!alive) return;
+        if (data) setPre({ token, data });
+        else setPreInvalid(true);
         if (!ref.current?.open) ref.current?.showModal();
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!alive) return;
+        setPreInvalid(true);
+        if (!ref.current?.open) ref.current?.showModal();
+      });
     return () => {
       alive = false;
     };
@@ -115,6 +124,7 @@ export function SchoolVisitDialog({
       if (res.ok) {
         setState("done");
         setPre(null);
+        setPreInvalid(false);
         return;
       }
       const data = (await res.json().catch(() => ({}))) as { error?: ErrorCode; fields?: string[] };
@@ -187,6 +197,11 @@ export function SchoolVisitDialog({
             <form key={pre ? "pre" : "blank"} onSubmit={onSubmit} noValidate={false}>
               {pre && <input name="pre" type="hidden" value={pre.token} />}
               <div className="sf-body">
+                {preInvalid && (
+                  <p className="sf-note" role="status">
+                    {t("preInvalid")}
+                  </p>
+                )}
                 {group("visit", <div className="grid2">{FIELDS.visit.map(field)}</div>)}
                 {group("school", <div className="grid2">{FIELDS.school.map(field)}</div>)}
                 {group(

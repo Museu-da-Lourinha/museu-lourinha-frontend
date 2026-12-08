@@ -431,6 +431,7 @@
       "form": {
         "eyebrow": "Marcação",
         "title": "Formulário Pedido de Visitas Escolares",
+        "preInvalid": "Este link de pré-reserva já não é válido: foi cancelado, já foi usado ou a data já passou. Pode fazer o pedido preenchendo o formulário abaixo.",
         "groups": {
           "visit": "01 · Dados da visita",
           "school": "02 · Dados da escola",
