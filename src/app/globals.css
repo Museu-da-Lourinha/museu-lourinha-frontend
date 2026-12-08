@@ -3116,3 +3116,26 @@
     }
   }
 }
+
+/* Backoffice: lembrete de quota por WhatsApp. */
+@layer components {
+  .bo-wa {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .bo-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: #1a7f45;
+    border-color: #1a7f45;
+  }
+  .bo-wa-btn:hover,
+  .bo-wa-btn:focus-visible {
+    background: #1a7f45;
+    color: #fff;
+  }
+}

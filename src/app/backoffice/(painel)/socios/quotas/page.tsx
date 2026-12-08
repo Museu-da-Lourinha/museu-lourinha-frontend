@@ -7,6 +7,7 @@ import { dateLong, dateTime, eur } from "@/lib/backoffice/format";
 import { QUOTA_METHOD_LABEL, TIER_LABEL, TIER_PRICE, currentYear } from "@/lib/socios/tiers";
 import { unpaidMembers } from "@/lib/socios/queries";
 import { ReminderDialog } from "@/components/backoffice/socios/ReminderDialog";
+import { WhatsAppButton } from "@/components/backoffice/socios/WhatsAppButton";
 
 export const metadata = { title: "Quotas" };
 
@@ -108,6 +109,9 @@ export default async function QuotasPage({ searchParams }: Props) {
                 <th>Modalidade</th>
                 <th className="num">Valor</th>
                 <th>Último lembrete</th>
+                <th className="bo-act">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -121,11 +125,12 @@ export default async function QuotasPage({ searchParams }: Props) {
                   <td>{TIER_LABEL[m.tier]}</td>
                   <td className="num">{TIER_PRICE[m.tier] ? eur(TIER_PRICE[m.tier]!) : "livre"}</td>
                   <td className="bo-muted">{m.lastReminderAt ? dateTime(m.lastReminderAt) : "—"}</td>
+                  <td className="bo-act">{m.phone && TIER_PRICE[m.tier] && year === now ? <WhatsAppButton compact memberId={m.id} /> : null}</td>
                 </tr>
               ))}
               {!unpaid.length && (
                 <tr>
-                  <td className="bo-muted" colSpan={5}>
+                  <td className="bo-muted" colSpan={6}>
                     Todos os sócios ativos têm a quota de {year} paga.
                   </td>
                 </tr>

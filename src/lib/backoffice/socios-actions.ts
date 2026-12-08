@@ -9,9 +9,11 @@ import { auditLog, memberQuotas, members, type Member } from "@/lib/db/schema";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
 import { sendLoginEmail, sendReminderEmails } from "@/lib/socios/emails";
+import { createLoginLink } from "@/lib/socios/session";
+import { formatPrice } from "@/lib/bilheteira/catalog";
 import { parseImport, importQuotaAmount } from "@/lib/socios/import";
 import { unpaidMembers } from "@/lib/socios/queries";
-import { QUOTA_METHOD_LABEL, TIER_PRICE, isTier } from "@/lib/socios/tiers";
+import { QUOTA_METHOD_LABEL, TIER_PRICE, currentYear, isTier } from "@/lib/socios/tiers";
 import type { FormState } from "./catalog-actions";
 
 /** Sócios e quotas no backoffice. A receção gere; importar e apagar só a Administração. */
@@ -203,6 +205,41 @@ export async function sendQuotaReminders(year: number, _: FormState, f: FormData
   await audit(staff, "member-quota-reminders", { year, sent, subject });
   done();
   return { ok: `Lembrete enviado a ${sent} sócio${sent === 1 ? "" : "s"}.` };
+}
+
+/** Número em formato internacional para o WhatsApp (só algarismos; PT por omissão). */
+function waNumber(phone: string | null): string | null {
+  if (!phone) return null;
+  let d = phone.replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (/^9\d{8}$/.test(d)) d = `351${d}`;
+  return /^\d{10,15}$/.test(d) ? d : null;
+}
+
+/**
+ * Mensagem de WhatsApp com o link pessoal para pagar a quota (para sócios sem email).
+ * Devolve o endereço wa.me com o texto já escrito; quem está no backoffice carrega em enviar.
+ */
+export async function whatsappQuotaLink(memberId: string): Promise<{ url?: string; error?: string }> {
+  const staff = await requireStaff();
+  const [m] = await getDb().select().from(members).where(eq(members.id, memberId));
+  if (!m) return { error: "Sócio não encontrado." };
+  const to = waNumber(m.phone);
+  if (!to) return { error: "Telefone inválido para WhatsApp." };
+  const price = TIER_PRICE[m.tier];
+  if (!price) return { error: "Modalidade sem valor fixo." };
+  const year = currentYear();
+  const link = await createLoginLink(m, 30 * 24 * 60, "pagar");
+  const first = m.name.split(" ")[0];
+  const text =
+    m.locale === "en"
+      ? `Hello ${first}, your ${year} Guardian membership fee for the Museu da Lourinhã (${formatPrice(price, "en")}) is still unpaid. You can pay it here by MB WAY, Multibanco or card: ${link}\n\nThank you for being part of this mission.\nMuseu da Lourinhã`
+      : `Olá ${first}, a sua quota de Guardião do Museu da Lourinhã de ${year} (${formatPrice(price, "pt")}) ainda não está paga. Pode pagá-la aqui, por MB WAY, Multibanco ou cartão: ${link}\n\nObrigado por fazer parte desta missão.\nMuseu da Lourinhã`;
+  await getDb().update(members).set({ lastReminderAt: new Date() }).where(eq(members.id, memberId));
+  await audit(staff, "member-whatsapp-reminder", { id: memberId, name: m.name, year });
+  done(memberId);
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(text)}` };
 }
 
 /* ---------- Importação ---------- */

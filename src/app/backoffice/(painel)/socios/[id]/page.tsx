@@ -12,6 +12,7 @@ import { MemberForm } from "@/components/backoffice/socios/MemberForm";
 import { QuotaForm } from "@/components/backoffice/socios/QuotaForm";
 import { MemberAccessButton } from "@/components/backoffice/socios/MemberAccessButton";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
+import { WhatsAppButton } from "@/components/backoffice/socios/WhatsAppButton";
 
 export const metadata = { title: "Sócio" };
 
@@ -129,6 +130,14 @@ export default async function SocioPage({ params, searchParams }: Props) {
               {m.lastReminderAt ? ` Último lembrete de quota: ${dateTime(m.lastReminderAt)}.` : ""}
             </p>
             <MemberAccessButton disabled={!m.email} memberId={m.id} />
+            {m.phone && price && m.status !== "inativo" && !paidYears.has(year) && (
+              <div style={{ marginTop: 14 }}>
+                <p className="bo-muted" style={{ margin: "0 0 8px" }}>
+                  Quota de {year} por pagar: envie por WhatsApp o link pessoal para pagar (MB WAY, Multibanco ou cartão). O link é válido 30 dias.
+                </p>
+                <WhatsAppButton memberId={m.id} />
+              </div>
+            )}
           </section>
 
           {payments.length > 0 && (

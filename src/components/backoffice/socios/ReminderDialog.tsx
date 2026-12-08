@@ -23,7 +23,7 @@ export function ReminderDialog({ year, count, noEmail, subject, body }: { year: 
       </button>
       {noEmail > 0 && (
         <p className="bo-muted">
-          {noEmail} sócio{noEmail === 1 ? "" : "s"} com a quota em falta não {noEmail === 1 ? "tem" : "têm"} email (ou paga{noEmail === 1 ? "" : "m"} valor livre): contactar por telefone.
+          {noEmail} sócio{noEmail === 1 ? "" : "s"} com a quota em falta não {noEmail === 1 ? "tem" : "têm"} email (ou paga{noEmail === 1 ? "" : "m"} valor livre): envie-lhes o link por WhatsApp (botão na lista abaixo) ou contacte por telefone.
         </p>
       )}
       {state.ok && (
