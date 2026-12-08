@@ -39,7 +39,7 @@ async function main() {
     { n: 7, name: "Manuel Antunes", email: null, phone: "917 000 007", tier: "individual", status: "inativo", since: "2015-05-05", years: [year - 5] },
     { n: null, name: "Sofia Teixeira (inscrição online por concluir)", email: "sofia.teixeira@example.com", phone: "918 000 008", tier: "individual", status: "pendente", since: "", years: [] },
   ];
-  if (mine) people.push({ n: 8, name: "Sócio de Teste", email: mine, phone: "919 000 009", tier: "individual", status: "ativo", since: `${year - 1}-04-22`, years: [year - 1] });
+  if (mine) people.push({ n: 8, name: "João Teste Mateus", email: mine, phone: "919 000 009", tier: "individual", status: "ativo", since: `${year - 1}-04-22`, years: [year - 1] });
 
   for (const p of people) {
     const [m] = await db

@@ -16,6 +16,12 @@ import { logout, payQuota } from "@/lib/socios/actions";
 import { TIER_PRICE, currentYear } from "@/lib/socios/tiers";
 import { formatPrice } from "@/lib/bilheteira/catalog";
 
+/** "Ana Margarida Sousa" → "Ana Sousa". */
+const shortName = (n: string) => {
+  const p = n.trim().split(/\s+/);
+  return p.length > 1 ? `${p[0]} ${p[p.length - 1]}` : p[0];
+};
+
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ pagamento?: string }>;
@@ -79,7 +85,7 @@ export default async function SociosPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHero crumb={t("crumb")} eyebrow={m.number ? t("dash.number", { number: m.number }) : t("dash.noNumber")} title={t("dash.hello", { name: m.name.split(" ")[0] })} lead={t("lead")} art="/img/ic-pegada-lima.png" artSmall />
+      <PageHero crumb={t("crumb")} eyebrow={m.number ? t("dash.number", { number: m.number }) : t("dash.noNumber")} title={t("dash.hello", { name: shortName(m.name) })} lead={t("lead")} art="/img/ic-pegada-lima.png" artSmall />
       <section className="sec">
         <div className="container">
           {banner && (
