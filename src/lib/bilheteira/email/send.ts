@@ -20,6 +20,9 @@ export type Mail = {
   inline?: { filename: string; content: Buffer; contentId: string }[];
 };
 
+/** Há envio real de emails (Resend configurado)? Sem isto, os emails só ficam gravados localmente. */
+export const mailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.BILHETEIRA_EMAIL_FROM);
+
 export async function sendMail(m: Mail): Promise<{ id: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return saveLocally(m);

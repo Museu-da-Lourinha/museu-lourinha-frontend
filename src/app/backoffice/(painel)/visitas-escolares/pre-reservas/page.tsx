@@ -9,6 +9,7 @@ import { ACTIVITIES } from "@/lib/school-visits";
 import { PREBOOKING_STATUS_LABEL, prebookingLink } from "@/lib/school-prebookings";
 import { cancelSchoolPrebooking, resendSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import { SchoolPrebookingForm } from "@/components/backoffice/SchoolPrebookingForm";
+import { mailConfigured } from "@/lib/bilheteira/email/send";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 
 export const metadata = { title: "Pré-reservas · Visitas escolares" };
@@ -30,6 +31,12 @@ export default async function PreReservasPage() {
         Registe uma pré-reserva (por exemplo, depois de um telefonema) e a escola recebe por email o link para completar o pedido de visita.
       </p>
 
+      {!mailConfigured() && process.env.VERCEL_ENV === "production" && (
+        <p className="bo-msg bad" role="alert">
+          O envio de emails do site ainda não está configurado: as pré-reservas ficam guardadas, mas o email não segue. Use &quot;Abrir link&quot; e envie o
+          endereço à escola.
+        </p>
+      )}
       <div className="bo-section">
         <h2 className="bo-h2">Nova pré-reserva</h2>
         <SchoolPrebookingForm activities={ACTIVITIES} minDate={tomorrow} />

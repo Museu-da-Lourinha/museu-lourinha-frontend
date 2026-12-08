@@ -7,7 +7,8 @@ import { requireAdmin, requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
-import { newPrebookingToken, sendPrebookingEmail } from "@/lib/school-prebookings";
+import { newPrebookingToken, prebookingLink, sendPrebookingEmail } from "@/lib/school-prebookings";
+import { mailConfigured } from "@/lib/bilheteira/email/send";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import type { FormState } from "./catalog-actions";
 
@@ -91,6 +92,9 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
   });
   revalidatePath("/backoffice/visitas-escolares/pre-reservas");
 
+  if (!mailConfigured() && process.env.VERCEL_ENV === "production")
+    return { error: `Pré-reserva guardada, mas o envio de emails ainda não está configurado no site. Envie este link à escola: ${prebookingLink(pb)}` };
+
   try {
     await sendPrebookingEmail(pb);
     await db.update(schoolPrebookings).set({ sentAt: new Date() }).where(eq(schoolPrebookings.id, pb.id));
@@ -106,6 +110,7 @@ export async function resendSchoolPrebooking(id: string) {
   const db = getDb();
   const [pb] = await db.select().from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
   if (!pb || pb.status !== "enviada") return;
+  if (!mailConfigured() && process.env.VERCEL_ENV === "production") return;
   await sendPrebookingEmail(pb);
   await db.update(schoolPrebookings).set({ sentAt: new Date() }).where(eq(schoolPrebookings.id, id));
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-resend", details: { id, email: pb.email } });
