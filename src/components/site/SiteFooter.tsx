@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { NAV } from "@/data/navigation";
+import { NAV, ROUTES } from "@/data/navigation";
 
 const PARTNERS = [
   { key: "geoparque", src: "/img/parceiros/geoparque.svg" },
@@ -21,7 +21,7 @@ const PATRONS = [
 ];
 
 
-export function SiteFooter() {
+export function SiteFooter({ shopOpen = false }: { shopOpen?: boolean }) {
   const t = useTranslations("Site");
   const f = (k: string) => t(`footer.${k}`);
 
@@ -73,6 +73,11 @@ export function SiteFooter() {
                   <Link href={g.href}>{t(`nav.${g.key}.label`)}</Link>
                 </li>
               ))}
+              {shopOpen && (
+                <li>
+                  <Link href={ROUTES.loja}>{t("shopLink")}</Link>
+                </li>
+              )}
               <li>
                 <a href="/ficheiros/codigo-conduta-etica.pdf" rel="noopener" target="_blank">
                   {f("conduct")}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { NAV } from "@/data/navigation";
+import { NAV, ROUTES } from "@/data/navigation";
 import { MobileSearch, SearchBar } from "@/components/SearchBar";
 import type { SearchLocale } from "@/types/search";
 
@@ -40,7 +40,7 @@ function LangSwitch() {
  * Header do site: nav fixa, dropdowns, menu móvel e badge "Protótipo".
  * Réplica 1:1 do protótipo (markup, classes e comportamento de site.js).
  */
-export function SiteHeader() {
+export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
   const t = useTranslations("Site");
   const locale = useLocale();
   const pathname = usePathname();
@@ -130,6 +130,11 @@ export function SiteHeader() {
           <div className="nav-right">
             <div className="nav-top">
               <SearchBar locale={locale as SearchLocale} />
+              {shopOpen && (
+                <Link className="nav-shop" href={ROUTES.loja}>
+                  {t("shopLink")}
+                </Link>
+              )}
               <LangSwitch />
             </div>
             <div className="nav-links">
@@ -193,6 +198,13 @@ export function SiteHeader() {
           </details>
         ))}
         <div className="mm-foot">
+          {shopOpen ? (
+            <Link className="nav-shop" href={ROUTES.loja} onClick={() => setMenuOpen(false)}>
+              {t("shopLink")}
+            </Link>
+          ) : (
+            <span />
+          )}
           <LangSwitch />
         </div>
       </div>

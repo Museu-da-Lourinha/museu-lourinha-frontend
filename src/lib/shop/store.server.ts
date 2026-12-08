@@ -129,3 +129,12 @@ export async function shopAccess(): Promise<
   const staff = await currentStaff().catch(() => null);
   return { ...s, preview: !!staff, visible: !!staff };
 }
+
+/** A loja está aberta ao público? (para mostrar a ligação no menu e no rodapé) */
+export async function shopIsOpen(): Promise<boolean> {
+  try {
+    return (await loadShopSettings()).open;
+  } catch {
+    return false;
+  }
+}
