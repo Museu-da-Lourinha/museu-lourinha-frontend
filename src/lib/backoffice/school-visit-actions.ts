@@ -9,6 +9,7 @@ import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
 import { newPrebookingToken, prebookingLink, sendPrebookingEmail } from "@/lib/school-prebookings";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
+import { sendConfirmationEmail } from "@/lib/school-visit-confirmation";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import type { FormState } from "./catalog-actions";
 
@@ -45,6 +46,41 @@ export async function updateSchoolVisit(id: string, _: FormState, f: FormData): 
   revalidatePath("/backoffice/visitas-escolares");
   revalidatePath(`/backoffice/visitas-escolares/${id}`);
   return { ok: "Guardado." };
+}
+
+/**
+ * Envia ao professor o email de confirmação (texto revisto na janela do backoffice)
+ * e, se o pedido ainda estava pendente, marca a visita como confirmada.
+ */
+export async function sendSchoolVisitConfirmation(id: string, _: FormState, f: FormData): Promise<FormState> {
+  const staff = await requireStaff();
+  const subject = str(f, "subject");
+  const body = str(f, "body");
+  if (!subject || subject.length > 200) return { error: "Escreva o assunto do email." };
+  if (body.length < 10 || body.length > 5000) return { error: "Escreva a mensagem." };
+
+  const db = getDb();
+  const [v] = await db.select().from(schoolVisits).where(eq(schoolVisits.id, id));
+  if (!v) return { error: "Pedido não encontrado." };
+  if (v.status === "recusada" || v.status === "cancelada") return { error: "Este pedido está recusado ou cancelado." };
+  if (!mailConfigured() && process.env.VERCEL_ENV === "production") return { error: "O envio de emails do site ainda não está configurado." };
+
+  try {
+    await sendConfirmationEmail(v.email, subject, body, v.locale);
+  } catch (e) {
+    console.error("[visitas] email de confirmação falhou", e);
+    return { error: `O email para ${v.email} falhou. Tente de novo daqui a pouco.` };
+  }
+  if (v.status === "pendente") await db.update(schoolVisits).set({ status: "confirmada" }).where(eq(schoolVisits.id, id));
+  await db.insert(auditLog).values({
+    userId: staff.id,
+    userEmail: staff.email,
+    action: "school-visit-confirmation-sent",
+    details: { id, school: v.schoolName, to: v.email, by: staff.name, ...(v.status === "pendente" ? { changes: { status: ["pendente", "confirmada"] } } : {}) },
+  });
+  revalidatePath("/backoffice/visitas-escolares");
+  revalidatePath(`/backoffice/visitas-escolares/${id}`);
+  return { ok: v.status === "pendente" ? `Visita confirmada e email enviado para ${v.email}.` : `Email de confirmação enviado para ${v.email}.` };
 }
 
 /** Apagar (ex.: pedido em duplicado ou spam). Só a Administração. */

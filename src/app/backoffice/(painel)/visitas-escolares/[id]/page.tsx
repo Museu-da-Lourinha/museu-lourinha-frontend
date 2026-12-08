@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { schoolVisits } from "@/lib/db/schema";
+import { auditLog, schoolVisits } from "@/lib/db/schema";
 import { dateTime } from "@/lib/backoffice/format";
 import { STATUS_LABEL, visitRows } from "@/lib/school-visits";
 import { deleteSchoolVisit } from "@/lib/backoffice/school-visit-actions";
 import { SchoolVisitForm } from "@/components/backoffice/SchoolVisitForm";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
+import { SchoolVisitConfirmDialog } from "@/components/backoffice/SchoolVisitConfirmDialog";
+import { confirmationDraft } from "@/lib/school-visit-confirmation";
 
 export const metadata = { title: "Pedido de visita escolar" };
 
@@ -20,6 +22,15 @@ export default async function SchoolVisitPage({ params }: Props) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [v] = await getDb().select().from(schoolVisits).where(eq(schoolVisits.id, id));
   if (!v) notFound();
+  const [sent] = await getDb()
+    .select({ at: auditLog.createdAt, details: auditLog.details })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, "school-visit-confirmation-sent"), sql`${auditLog.details}->>'id' = ${v.id}`))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(1);
+  const draft = confirmationDraft(v, staff.name);
+  const sentBy = (sent?.details as { by?: string } | null)?.by;
+  const canConfirm = v.status === "pendente" || v.status === "confirmada";
 
   return (
     <>
@@ -57,6 +68,16 @@ export default async function SchoolVisitPage({ params }: Props) {
         </section>
         <section className="bo-section">
           <h2 className="bo-h2">Gestão</h2>
+          {canConfirm && (
+            <SchoolVisitConfirmDialog
+              visitId={v.id}
+              to={v.email}
+              subject={draft.subject}
+              body={draft.body}
+              pending={v.status === "pendente"}
+              lastSent={sent ? `${dateTime(sent.at)}${sentBy ? ` por ${sentBy}` : ""}` : null}
+            />
+          )}
           <SchoolVisitForm visit={v} />
         </section>
       </div>

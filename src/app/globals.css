@@ -2850,3 +2850,23 @@
     background: #7d2e15;
   }
 }
+
+/* Backoffice: email de confirmação da visita escolar. */
+@layer components {
+  .bo-confirm-mail {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bo-confirm-mail .bo-muted,
+  .bo-confirm-mail .bo-msg {
+    margin: 0;
+  }
+  .bo-modal textarea[name="body"] {
+    font-family: inherit;
+    line-height: 1.55;
+  }
+}
