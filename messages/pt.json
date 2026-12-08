@@ -245,15 +245,7 @@
         "s": "10h00 › 13h00 · 14h30 › 18h30"
       },
       "contacts": "Contactos",
-      "week": [
-        "S",
-        "T",
-        "Q",
-        "Q",
-        "S",
-        "S",
-        "D"
-      ]
+      "week": ["S", "T", "Q", "Q", "S", "S", "D"]
     },
     "edu": {
       "eyebrow": "Aprender com o museu",
@@ -286,13 +278,7 @@
         "Laboratório",
         "Coleções"
       ],
-      "colls": [
-        "Paleontologia",
-        "Arqueologia",
-        "Etnografia",
-        "ZBY",
-        "CIID"
-      ]
+      "colls": ["Paleontologia", "Arqueologia", "Etnografia", "ZBY", "CIID"]
     },
     "guard": {
       "eyebrow": "Ser Guardião",
@@ -402,30 +388,12 @@
       "lead": "Na visita ao Museu da Lourinhã, os alunos podem:",
       "programme": "Planeie a próxima visita da sua turma. Consulte <link>aqui</link> as atividades e propostas do nosso Programa Educativo.",
       "verbs": [
-        [
-          "OBSERVAR",
-          "fósseis, rochas e vestígios do passado"
-        ],
-        [
-          "INTERPRETAR",
-          "a paisagem e a história geológica da região"
-        ],
-        [
-          "COMPREENDER",
-          "a evolução da vida e da Terra"
-        ],
-        [
-          "INVESTIGAR",
-          "diretamente no campo"
-        ],
-        [
-          "VALORIZAR",
-          "o património natural e cultural"
-        ],
-        [
-          "APLICAR",
-          "conhecimentos trabalhados em sala de aula"
-        ]
+        ["OBSERVAR", "fósseis, rochas e vestígios do passado"],
+        ["INTERPRETAR", "a paisagem e a história geológica da região"],
+        ["COMPREENDER", "a evolução da vida e da Terra"],
+        ["INVESTIGAR", "diretamente no campo"],
+        ["VALORIZAR", "o património natural e cultural"],
+        ["APLICAR", "conhecimentos trabalhados em sala de aula"]
       ],
       "choose": "Escolha a experiência mais adequada à sua turma.",
       "exps": {
@@ -556,15 +524,7 @@
         "t1": "10h00 › 13h00",
         "t2": "14h30 › 18h30"
       },
-      "week": [
-        "S",
-        "T",
-        "Q",
-        "Q",
-        "S",
-        "S",
-        "D"
-      ],
+      "week": ["S", "T", "Q", "Q", "S", "S", "D"],
       "notes": [
         "Última entrada 30 min. antes do fecho.",
         "Encerra nos dias 1 de janeiro, 1 de maio, domingo de Páscoa e 25 de dezembro."
@@ -600,18 +560,9 @@
       ],
       "labAlt": "Bastidores do laboratório de preparação de fósseis do Museu da Lourinhã",
       "keys": [
-        [
-          "1981",
-          "Fundação do GEAL"
-        ],
-        [
-          "1984",
-          "Nasce o Museu da Lourinhã"
-        ],
-        [
-          "252 M",
-          "Anos de história, até à atualidade"
-        ]
+        ["1981", "Fundação do GEAL"],
+        ["1984", "Nasce o Museu da Lourinhã"],
+        ["252 M", "Anos de história, até à atualidade"]
       ],
       "nucleosTitle": "Hoje, o museu conta com três núcleos complementares:",
       "nucleos": [
@@ -1129,22 +1080,8 @@
     "lead": "Uma seleção de recordações, livros e produtos locais inspirados no museu.",
     "note": "Fotografias e preços brevemente disponíveis.",
     "cats": [
-      [
-        "Crianças",
-        [
-          "Peluches",
-          "Ovos de Escavar",
-          "Ovos",
-          "Dinossauros"
-        ]
-      ],
-      [
-        "Família",
-        [
-          "Puzzles",
-          "Jogos"
-        ]
-      ],
+      ["Crianças", ["Peluches", "Ovos de Escavar", "Ovos", "Dinossauros"]],
+      ["Família", ["Puzzles", "Jogos"]],
       [
         "Livros",
         [
@@ -1156,15 +1093,7 @@
           "Orquídeas"
         ]
       ],
-      [
-        "Produtos Locais",
-        [
-          "Aguardente",
-          "Gin",
-          "Doces",
-          "Moinhos"
-        ]
-      ],
+      ["Produtos Locais", ["Aguardente", "Gin", "Doces", "Moinhos"]],
       [
         "T-shirts",
         [
@@ -1174,24 +1103,10 @@
           "Paleoarte (novas e antigas)"
         ]
       ],
-      [
-        "Têxtil",
-        [
-          "Almofadas",
-          "Sacos",
-          "Bolsas",
-          "Tote Bags",
-          "Porta-chaves"
-        ]
-      ],
+      ["Têxtil", ["Almofadas", "Sacos", "Bolsas", "Tote Bags", "Porta-chaves"]],
       [
         "Sugestões de Presentes",
-        [
-          "Canecas",
-          "Prints Paleoarte",
-          "Lápis do Museu",
-          "Fitas de Pescoço"
-        ]
+        ["Canecas", "Prints Paleoarte", "Lápis do Museu", "Fitas de Pescoço"]
       ]
     ],
     "next": {
@@ -1209,30 +1124,12 @@
     "subnav": {
       "label": "GEAL",
       "items": [
-        [
-          "historia-fundadores",
-          "História / Fundadores"
-        ],
-        [
-          "areas-de-atuacao",
-          "Áreas de Atuação"
-        ],
-        [
-          "estatutos",
-          "Estatutos"
-        ],
-        [
-          "orgaos-sociais",
-          "Órgãos Sociais"
-        ],
-        [
-          "assembleia-geral",
-          "Assembleia Geral"
-        ],
-        [
-          "colaboracoes",
-          "Colaborações"
-        ]
+        ["historia-fundadores", "História / Fundadores"],
+        ["areas-de-atuacao", "Áreas de Atuação"],
+        ["estatutos", "Estatutos"],
+        ["orgaos-sociais", "Órgãos Sociais"],
+        ["assembleia-geral", "Assembleia Geral"],
+        ["colaboracoes", "Colaborações"]
       ]
     },
     "history": {
@@ -1245,10 +1142,7 @@
           "title": "Início informal do grupo",
           "text": "Em 1979, ainda de forma informal, começaram a desenvolver projetos nos seus tempos livres, dando origem a uma verdadeira dinâmica cultural local.",
           "imgs": [
-            [
-              "gruta",
-              "Grupo do GEAL em exploração espeleológica numa gruta"
-            ]
+            ["gruta", "Grupo do GEAL em exploração espeleológica numa gruta"]
           ]
         },
         {
@@ -1277,10 +1171,7 @@
               "paimogo94",
               "Equipa na escavação dos ovos de Paimogo, Lourinhã, 1994"
             ],
-            [
-              "paimogo96",
-              "Escavação dos ovos de Paimogo, Lourinhã, 1996"
-            ]
+            ["paimogo96", "Escavação dos ovos de Paimogo, Lourinhã, 1996"]
           ]
         },
         {
@@ -1324,18 +1215,9 @@
       "eyebrow": "Documentos e órgãos",
       "title": "Estatutos e Órgãos Sociais",
       "keys": [
-        [
-          "2008",
-          "Estatutos aprovados em"
-        ],
-        [
-          "3",
-          "Órgãos sociais eleitos"
-        ],
-        [
-          "34",
-          "Documentos da Assembleia Geral (2021–2026)"
-        ]
+        ["2008", "Estatutos aprovados em"],
+        ["3", "Órgãos sociais eleitos"],
+        ["34", "Documentos da Assembleia Geral (2021–2026)"]
       ],
       "statutesTitle": "Estatutos",
       "statutesFund": "Estatutos do GEAL aprovados em 13 de dezembro de 2008",
@@ -1352,88 +1234,32 @@
           "title": "Mesa da Assembleia-Geral",
           "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
           "members": [
-            [
-              "VR",
-              "Vital Rosário",
-              "Presidente"
-            ],
-            [
-              "DM",
-              "David Margarido",
-              "Vice-Presidente"
-            ],
-            [
-              "MM",
-              "Marta Mateus",
-              "Secretária"
-            ]
+            ["VR", "Vital Rosário", "Presidente"],
+            ["DM", "David Margarido", "Vice-Presidente"],
+            ["MM", "Marta Mateus", "Secretária"]
           ]
         },
         {
           "title": "Direção",
           "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
           "members": [
-            [
-              "MN",
-              "Margarida Nobre",
-              "Presidente"
-            ],
-            [
-              "RG",
-              "Ricardo Gomes",
-              "Vice-Presidente"
-            ],
-            [
-              "AR",
-              "Alexandre Rovisco",
-              "Tesoureiro"
-            ],
-            [
-              "SL",
-              "Sofia Cabral Lopes",
-              "Secretária"
-            ],
-            [
-              "PS",
-              "Pedro Silva",
-              "Vogal"
-            ],
-            [
-              "SS",
-              "Sofia Simões",
-              "Vogal"
-            ],
-            [
-              "MS",
-              "Mário Silva",
-              "Vogal"
-            ],
-            [
-              "HS",
-              "Hernâni Santos",
-              "Suplente"
-            ]
+            ["MN", "Margarida Nobre", "Presidente"],
+            ["RG", "Ricardo Gomes", "Vice-Presidente"],
+            ["AR", "Alexandre Rovisco", "Tesoureiro"],
+            ["SL", "Sofia Cabral Lopes", "Secretária"],
+            ["PS", "Pedro Silva", "Vogal"],
+            ["SS", "Sofia Simões", "Vogal"],
+            ["MS", "Mário Silva", "Vogal"],
+            ["HS", "Hernâni Santos", "Suplente"]
           ]
         },
         {
           "title": "Conselho Fiscal",
           "fund": "Eleitos a 4 de outubro de 2024, para o triénio 2024/2027.",
           "members": [
-            [
-              "PF",
-              "Pedro Fonseca",
-              "Presidente"
-            ],
-            [
-              "JF",
-              "João Ferreira",
-              "Secretário"
-            ],
-            [
-              "LC",
-              "Luís Correia",
-              "Relator"
-            ]
+            ["PF", "Pedro Fonseca", "Presidente"],
+            ["JF", "João Ferreira", "Secretário"],
+            ["LC", "Luís Correia", "Relator"]
           ]
         }
       ],
@@ -1687,5 +1513,77 @@
     "statement": "O pagamento aparece no extrato como ifthenpay. A fatura é emitida na receção do Museu, no dia da visita.",
     "viewOrder": "Ver a encomenda",
     "questions": "Dúvidas ou alterações? Fale connosco:"
+  },
+  "Loja": {
+    "mockNote": "Maquete para aprovação: os produtos, as fotografias e os preços são exemplos, não são reais.",
+    "bar": {
+      "label": "Categorias da loja",
+      "home": "Loja",
+      "search": "Pesquisar na loja",
+      "cart": "Carrinho"
+    },
+    "banner": {
+      "cta": "Ver produtos"
+    },
+    "cats": {
+      "eyebrow": "Categorias",
+      "title": "Explore a loja"
+    },
+    "collections": {
+      "eyebrow": "Coleções",
+      "title": "Inspiradas no Museu",
+      "cta": "Ver coleção"
+    },
+    "news": {
+      "eyebrow": "Novidades",
+      "title": "Acabados de chegar"
+    },
+    "usp": [
+      "A sua compra apoia o Museu",
+      "Levantamento no Museu",
+      "Envio por correio",
+      "Pagamento seguro: MB WAY, Multibanco e cartão"
+    ],
+    "info": {
+      "title": "Informações da loja",
+      "items": [
+        "Envios",
+        "Pagamentos",
+        "Trocas e devoluções",
+        "Termos e condições de venda"
+      ]
+    },
+    "badge": {
+      "new": "Novo",
+      "sale": "Promoção",
+      "soldOut": "Esgotado"
+    },
+    "list": {
+      "count": "{n, plural, one {# produto} other {# produtos}}",
+      "all": "Todos",
+      "sort": "Ordenar por",
+      "sortNew": "Novidades",
+      "sortName": "Nome",
+      "sortPriceUp": "Preço: do mais baixo",
+      "sortPriceDown": "Preço: do mais alto",
+      "filters": "Filtrar"
+    },
+    "product": {
+      "inStock": "Em stock",
+      "soldOut": "Esgotado",
+      "size": "Tamanho",
+      "qty": "Quantidade",
+      "add": "Adicionar ao carrinho",
+      "soon": "Na maquete o carrinho ainda não funciona.",
+      "specs": "Características",
+      "ref": "Referência",
+      "category": "Categoria",
+      "collection": "Coleção",
+      "description": "Descrição",
+      "descPlaceholder": "O texto de cada produto é escrito pelo Museu no backoffice, em português e inglês.",
+      "related": "Também pode gostar",
+      "collectionLink": "Ver a coleção {name}",
+      "thumbs": "Fotografias do produto"
+    }
   }
 }

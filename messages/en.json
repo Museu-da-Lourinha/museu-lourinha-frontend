@@ -245,15 +245,7 @@
         "s": "10:00 am › 1:00 pm · 2:30 pm › 6:30 pm"
       },
       "contacts": "Contacts",
-      "week": [
-        "S",
-        "T",
-        "Q",
-        "Q",
-        "S",
-        "S",
-        "D"
-      ]
+      "week": ["S", "T", "Q", "Q", "S", "S", "D"]
     },
     "edu": {
       "eyebrow": "Learning at the museum",
@@ -286,13 +278,7 @@
         "Laboratory",
         "Collections"
       ],
-      "colls": [
-        "Palaeontology",
-        "Archaeology",
-        "Ethnography",
-        "ZBY",
-        "CIID"
-      ]
+      "colls": ["Palaeontology", "Archaeology", "Ethnography", "ZBY", "CIID"]
     },
     "guard": {
       "eyebrow": "Become a Guardian",
@@ -399,30 +385,12 @@
       "p1": "Learning gains another dimension when it can be observed, experienced and lived. The core curriculum for Social Studies, Natural Sciences, Biology, Geography and Geology places particular value on building scientific explanations from evidence and from hands-on, laboratory and field activities.",
       "lead": "On a visit to Museu da Lourinhã, students can:",
       "verbs": [
-        [
-          "OBSERVE",
-          "fossils, rocks and traces of the past"
-        ],
-        [
-          "INTERPRET",
-          "the landscape and the region's geological history"
-        ],
-        [
-          "UNDERSTAND",
-          "the evolution of life and of the Earth"
-        ],
-        [
-          "INVESTIGATE",
-          "directly in the field"
-        ],
-        [
-          "VALUE",
-          "natural and cultural heritage"
-        ],
-        [
-          "APPLY",
-          "what they have learned in the classroom"
-        ]
+        ["OBSERVE", "fossils, rocks and traces of the past"],
+        ["INTERPRET", "the landscape and the region's geological history"],
+        ["UNDERSTAND", "the evolution of life and of the Earth"],
+        ["INVESTIGATE", "directly in the field"],
+        ["VALUE", "natural and cultural heritage"],
+        ["APPLY", "what they have learned in the classroom"]
       ],
       "choose": "Choose the experience best suited to your class.",
       "exps": {
@@ -553,15 +521,7 @@
         "t1": "10:00 am › 1:00 pm",
         "t2": "2:30 pm › 6:30 pm"
       },
-      "week": [
-        "S",
-        "T",
-        "Q",
-        "Q",
-        "S",
-        "S",
-        "D"
-      ],
+      "week": ["S", "T", "Q", "Q", "S", "S", "D"],
       "notes": [
         "Last entry 30 minutes before closing.",
         "Closed on 1 January, 1 May, Easter Sunday and 25 December."
@@ -597,18 +557,9 @@
       ],
       "labAlt": "Behind the scenes of the fossil preparation laboratory at Museu da Lourinhã",
       "keys": [
-        [
-          "1981",
-          "GEAL is founded"
-        ],
-        [
-          "1984",
-          "Museu da Lourinhã is born"
-        ],
-        [
-          "252 M",
-          "Years of history, to the present day"
-        ]
+        ["1981", "GEAL is founded"],
+        ["1984", "Museu da Lourinhã is born"],
+        ["252 M", "Years of history, to the present day"]
       ],
       "nucleosTitle": "Today, the museum is made up of three complementary sites:",
       "nucleos": [
@@ -1125,22 +1076,8 @@
     "lead": "A selection of souvenirs, books and local products inspired by the museum.",
     "note": "Photos and prices coming soon.",
     "cats": [
-      [
-        "Kids",
-        [
-          "Plush Toys",
-          "Dig-it Eggs",
-          "Eggs",
-          "Dinosaurs"
-        ]
-      ],
-      [
-        "Family",
-        [
-          "Puzzles",
-          "Games"
-        ]
-      ],
+      ["Kids", ["Plush Toys", "Dig-it Eggs", "Eggs", "Dinosaurs"]],
+      ["Family", ["Puzzles", "Games"]],
       [
         "Books",
         [
@@ -1152,43 +1089,13 @@
           "Orchids"
         ]
       ],
-      [
-        "Local Products",
-        [
-          "Brandy",
-          "Gin",
-          "Sweets",
-          "Windmills"
-        ]
-      ],
+      ["Local Products", ["Brandy", "Gin", "Sweets", "Windmills"]],
       [
         "T-shirts",
-        [
-          "Hand Made",
-          "Torvosaurus",
-          "Sauropod",
-          "Palaeoart (new and vintage)"
-        ]
+        ["Hand Made", "Torvosaurus", "Sauropod", "Palaeoart (new and vintage)"]
       ],
-      [
-        "Textiles",
-        [
-          "Cushions",
-          "Bags",
-          "Pouches",
-          "Tote Bags",
-          "Keychains"
-        ]
-      ],
-      [
-        "Gift Ideas",
-        [
-          "Mugs",
-          "Palaeoart Prints",
-          "Museum Pencils",
-          "Lanyards"
-        ]
-      ]
+      ["Textiles", ["Cushions", "Bags", "Pouches", "Tote Bags", "Keychains"]],
+      ["Gift Ideas", ["Mugs", "Palaeoart Prints", "Museum Pencils", "Lanyards"]]
     ],
     "next": {
       "small": "Come and visit us",
@@ -1205,26 +1112,11 @@
     "subnav": {
       "label": "GEAL",
       "items": [
-        [
-          "historia-fundadores",
-          "History / Founders"
-        ],
-        [
-          "areas-de-atuacao",
-          "Areas of Activity"
-        ],
-        [
-          "estatutos",
-          "Statutes"
-        ],
-        [
-          "orgaos-sociais",
-          "Governing Bodies"
-        ],
-        [
-          "colaboracoes",
-          "Collaborations"
-        ]
+        ["historia-fundadores", "History / Founders"],
+        ["areas-de-atuacao", "Areas of Activity"],
+        ["estatutos", "Statutes"],
+        ["orgaos-sociais", "Governing Bodies"],
+        ["colaboracoes", "Collaborations"]
       ]
     },
     "history": {
@@ -1254,14 +1146,8 @@
           "title": "A turning point",
           "text": "The 1990s marked a turning point. The discovery of significant palaeontological heritage in Lourinhã brought GEAL and the Museum national and international recognition.",
           "imgs": [
-            [
-              "paimogo94",
-              "Team at the Paimogo egg excavation, Lourinhã, 1994"
-            ],
-            [
-              "paimogo96",
-              "Paimogo egg excavation, Lourinhã, 1996"
-            ]
+            ["paimogo94", "Team at the Paimogo egg excavation, Lourinhã, 1994"],
+            ["paimogo96", "Paimogo egg excavation, Lourinhã, 1996"]
           ]
         },
         {
@@ -1307,30 +1193,12 @@
       "soon": "Coming soon",
       "soonText": "Content coming soon.",
       "items": [
-        [
-          "Statutes",
-          ""
-        ],
-        [
-          "Governing Bodies",
-          "orgaos-sociais"
-        ],
-        [
-          "General Assembly Board",
-          ""
-        ],
-        [
-          "Board of Directors",
-          ""
-        ],
-        [
-          "Audit Committee",
-          ""
-        ],
-        [
-          "Collaborations",
-          "colaboracoes"
-        ]
+        ["Statutes", ""],
+        ["Governing Bodies", "orgaos-sociais"],
+        ["General Assembly Board", ""],
+        ["Board of Directors", ""],
+        ["Audit Committee", ""],
+        ["Collaborations", "colaboracoes"]
       ]
     },
     "next": {
@@ -1354,5 +1222,77 @@
     "statement": "The payment shows on your statement as ifthenpay. The invoice is issued at the Museum reception on the day of your visit.",
     "viewOrder": "View order",
     "questions": "Questions or changes? Contact us:"
+  },
+  "Loja": {
+    "mockNote": "Mockup for approval: products, photos and prices are examples, not real.",
+    "bar": {
+      "label": "Shop categories",
+      "home": "Shop",
+      "search": "Search the shop",
+      "cart": "Cart"
+    },
+    "banner": {
+      "cta": "Shop now"
+    },
+    "cats": {
+      "eyebrow": "Categories",
+      "title": "Explore the shop"
+    },
+    "collections": {
+      "eyebrow": "Collections",
+      "title": "Inspired by the Museum",
+      "cta": "View collection"
+    },
+    "news": {
+      "eyebrow": "New in",
+      "title": "Just arrived"
+    },
+    "usp": [
+      "Your purchase supports the Museum",
+      "Collect at the Museum",
+      "Delivery by post",
+      "Secure payment: MB WAY, Multibanco and card"
+    ],
+    "info": {
+      "title": "Shop information",
+      "items": [
+        "Delivery",
+        "Payment",
+        "Returns",
+        "Terms and conditions of sale"
+      ]
+    },
+    "badge": {
+      "new": "New",
+      "sale": "Sale",
+      "soldOut": "Sold out"
+    },
+    "list": {
+      "count": "{n, plural, one {# product} other {# products}}",
+      "all": "All",
+      "sort": "Sort by",
+      "sortNew": "Newest",
+      "sortName": "Name",
+      "sortPriceUp": "Price: low to high",
+      "sortPriceDown": "Price: high to low",
+      "filters": "Filter"
+    },
+    "product": {
+      "inStock": "In stock",
+      "soldOut": "Sold out",
+      "size": "Size",
+      "qty": "Quantity",
+      "add": "Add to cart",
+      "soon": "The cart does not work yet in this mockup.",
+      "specs": "Details",
+      "ref": "Reference",
+      "category": "Category",
+      "collection": "Collection",
+      "description": "Description",
+      "descPlaceholder": "Each product's text is written by the Museum in the backoffice, in Portuguese and English.",
+      "related": "You may also like",
+      "collectionLink": "View the {name} collection",
+      "thumbs": "Product photos"
+    }
   }
 }
