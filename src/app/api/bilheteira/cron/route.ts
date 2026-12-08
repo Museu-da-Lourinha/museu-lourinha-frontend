@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { applyReconciliation, expireOrders, retryTicketEmails } from "@/lib/bilheteira/orders.server";
 import { listPayments } from "@/lib/bilheteira/payments/ifthenpay";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
+import { expireQuotaPayments, reconcileQuotaPayments } from "@/lib/socios/payments.server";
 
 /**
  * GET /api/bilheteira/cron — tarefa agendada (Vercel Cron, ver vercel.json):
@@ -22,13 +23,15 @@ export async function GET(req: Request) {
   if (process.env.IFTHENPAY_BACKOFFICE_KEY && !mockPaymentsEnabled()) {
     try {
       const to = new Date();
-      reconciled = await applyReconciliation(await listPayments(new Date(to.getTime() - 48 * 3600_000), to));
+      const list = await listPayments(new Date(to.getTime() - 48 * 3600_000), to);
+      reconciled = (await applyReconciliation(list)) + (await reconcileQuotaPayments(list));
     } catch (e) {
       reconcileError = String(e);
       console.error("[bilheteira] reconciliação falhou", e);
     }
   }
   const expired = await expireOrders();
+  await expireQuotaPayments();
   const emails = await retryTicketEmails();
   return NextResponse.json({ reconciled, expired, emails, reconcileError });
 }

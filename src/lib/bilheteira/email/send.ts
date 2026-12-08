@@ -54,3 +54,26 @@ async function saveLocally(m: Mail): Promise<{ id: string }> {
   console.log(`[bilheteira] email (não enviado, sem RESEND_API_KEY) gravado em ${file}`);
   return { id };
 }
+
+/**
+ * Vários emails de uma vez (ex.: lembretes de quota). Pelo Resend em lotes de 100;
+ * sem RESEND_API_KEY grava-os localmente. Devolve quantos seguiram.
+ */
+export async function sendMailBatch(list: Mail[]): Promise<number> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    for (const m of list) await saveLocally(m);
+    return list.length;
+  }
+  const from = process.env.BILHETEIRA_EMAIL_FROM;
+  if (!from) throw new Error("BILHETEIRA_EMAIL_FROM não está definido");
+  const resend = new Resend(key);
+  let sent = 0;
+  for (let i = 0; i < list.length; i += 100) {
+    const chunk = list.slice(i, i + 100);
+    const { error } = await resend.batch.send(chunk.map((m) => ({ from, to: m.to, subject: m.subject, html: m.html, text: m.text, replyTo: m.replyTo })));
+    if (error) throw new Error(`Resend (lote): ${error.message} (${sent} enviados antes do erro)`);
+    sent += chunk.length;
+  }
+  return sent;
+}

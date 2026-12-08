@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { PageMotion } from "@/components/site/SiteMotion";
@@ -15,11 +16,14 @@ type Props = {
 
 const SECTIONS = ["ser-guardiao", "formas-de-apoio", "junte-se-aos-guardioes"];
 
-/** Os assuntos dos emails ficam em PT nas duas línguas (como no protótipo): é o Museu que os lê. */
+/**
+ * Individual, Jovem e Família: inscrição e pagamento online (/socios/aderir).
+ * Mecenas/Empresas: valor combinado com o Museu, por email (assunto em PT: é o Museu que o lê).
+ */
 const PRICE_LINKS = [
-  "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Individual",
-  "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Jovem%2FEstudante",
-  "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Fam%C3%ADlia",
+  "/socios/aderir?modalidade=individual",
+  "/socios/aderir?modalidade=jovem",
+  "/socios/aderir?modalidade=familia",
   "mailto:geral@museulourinha.org?subject=Apoio%20Mecenas%2FEmpresas",
 ];
 
@@ -87,15 +91,22 @@ export default async function GuardioesPage({ params }: Props) {
                 <div className="v">{v}</div>
                 <div className="s">{s}</div>
                 <p className="desc">{desc}</p>
-                <a className={`btn ${i === 0 ? "btn-lm" : "btn-az"}`} href={PRICE_LINKS[i]}>
-                  {cta}
-                </a>
+                {PRICE_LINKS[i].startsWith("/") ? (
+                  <Link className={`btn ${i === 0 ? "btn-lm" : "btn-az"}`} href={PRICE_LINKS[i]}>
+                    {cta}
+                  </Link>
+                ) : (
+                  <a className={`btn ${i === 0 ? "btn-lm" : "btn-az"}`} href={PRICE_LINKS[i]}>
+                    {cta}
+                  </a>
+                )}
               </div>
             ))}
           </div>
           <p className="reveal" style={{ marginTop: 24, color: "var(--muted)" }}>
             {t("ways.payment")}
           </p>
+          <p className="reveal socio-arealink">{t.rich("ways.memberArea", { a: (c) => <Link href="/socios">{c}</Link> })}</p>
         </div>
       </section>
 

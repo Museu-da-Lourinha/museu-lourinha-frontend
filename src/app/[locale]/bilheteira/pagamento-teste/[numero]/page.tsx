@@ -3,6 +3,7 @@ import { NOINDEX } from "@/lib/seo";
 import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { formatPrice } from "@/lib/bilheteira/catalog";
+import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
 
 type Props = {
   params: Promise<{ locale: string; numero: string }>;
@@ -36,6 +37,11 @@ export default async function PagamentoTestePage({ params, searchParams }: Props
   async function pay(formData: FormData) {
     "use server";
     if (!mockPaymentsEnabled()) return;
+    if (isQuotaPayment(Number(numero))) {
+      const q = await markQuotaPaid({ orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null }, "mock");
+      await afterQuotaPaid(q);
+      redirect(okUrl);
+    }
     const r = await markPaid(
       { orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null },
       "mock",

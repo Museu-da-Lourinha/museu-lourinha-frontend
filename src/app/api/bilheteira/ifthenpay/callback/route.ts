@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { parseCallback, validAntiPhishingKey } from "@/lib/bilheteira/payments/ifthenpay";
+import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
 
 /**
  * GET /api/bilheteira/ifthenpay/callback — confirmação de pagamento da ifthenpay.
@@ -19,6 +20,16 @@ export async function GET(req: Request) {
 
   const payment = parseCallback(params);
   if (!payment) return new NextResponse("bad request", { status: 400 });
+
+  // Quotas de sócio (números a partir de 900000001).
+  if (isQuotaPayment(payment.orderNumber)) {
+    const r = await markQuotaPaid(payment, "ifthenpay-callback");
+    if (r.outcome === "paid") after(() => afterQuotaPaid(r));
+    if (r.outcome === "paid" || r.outcome === "already-paid") return new NextResponse("ok", { status: 200 });
+    if (r.outcome === "unknown-order") return new NextResponse("unknown order", { status: 404 });
+    console.error("[socios] valor do callback não bate certo", payment);
+    return new NextResponse("amount mismatch", { status: 409 });
+  }
 
   const { outcome, orderId } = await markPaid(payment, "ifthenpay-callback");
   // Email depois da resposta (a ifthenpay não fica à espera).

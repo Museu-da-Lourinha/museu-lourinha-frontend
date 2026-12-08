@@ -765,6 +765,121 @@ export type ShopProduct = typeof shopProducts.$inferSelect;
 export type ShopVariant = typeof shopVariants.$inferSelect;
 export type ShopProductImage = typeof shopProductImages.$inferSelect;
 
+/* ---------- Sócios (Guardiões do Museu) e quotas ---------- */
+
+export const memberTier = pgEnum("member_tier", ["individual", "jovem", "familia", "mecenas"]);
+/** pendente: inscrição online à espera do 1.º pagamento (ou de revisão); inativo: deixou de ser sócio. */
+export const memberStatus = pgEnum("member_status", ["pendente", "ativo", "inativo"]);
+export const memberQuotaStatus = pgEnum("member_quota_status", ["paga", "anulada"]);
+
+/** Sócio do Museu (Guardião). As quotas são por ano civil (janeiro a dezembro). */
+export const members = pgTable(
+  "members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Número de sócio: atribuído quando fica ativo (ou vem da importação). */
+    number: integer("number").unique(),
+    status: memberStatus("status").notNull().default("pendente"),
+    tier: memberTier("tier").notNull(),
+    name: text("name").notNull(),
+    /** Email de acesso à área de sócio (único). Pode faltar em sócios antigos importados. */
+    email: text("email"),
+    phone: text("phone"),
+    nif: text("nif"),
+    address: text("address"),
+    postalCode: text("postal_code"),
+    city: text("city"),
+    birthDate: date("birth_date"),
+    /** Modalidade Família: restantes membros do agregado. */
+    family: jsonb("family").$type<{ name: string; birthDate?: string }[]>(),
+    /** Notas internas do Museu. */
+    notes: text("notes"),
+    /** online | backoffice | importacao */
+    source: text("source").notNull().default("backoffice"),
+    locale: text("locale").notNull().default("pt"),
+    /** Sócio desde. */
+    joinedOn: date("joined_on"),
+    /** Aceitou o tratamento dos dados (inscrição online). */
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    /** Último lembrete de quota enviado. */
+    lastReminderAt: timestamp("last_reminder_at", { withTimezone: true }),
+    clientIp: text("client_ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex("members_email_uq").on(sql`lower(${t.email})`).where(sql`${t.email} is not null`),
+    index("members_status_idx").on(t.status),
+  ],
+);
+
+/** Quota de um ano (uma por sócio e por ano). Só existe quando está paga (ou foi anulada). */
+export const memberQuotas = pgTable(
+  "member_quotas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    year: integer("year").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    status: memberQuotaStatus("status").notNull().default("paga"),
+    /** online | rececao | transferencia | mbway | numerario | importacao | outro */
+    method: text("method").notNull(),
+    paidOn: date("paid_on").notNull(),
+    paymentId: uuid("payment_id"),
+    /** Quem registou (email da equipa) ou "online". */
+    recordedBy: text("recorded_by"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("member_quotas_member_year_uq").on(t.memberId, t.year), index("member_quotas_year_idx").on(t.year, t.status)],
+);
+
+/** Pagamento online de uma quota (ifthenpay). O número é o `id` enviado à ifthenpay. */
+export const memberPayments = pgTable(
+  "member_payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Começa em 900000001 para nunca coincidir com os números das encomendas da bilheteira. */
+    number: bigint("number", { mode: "number" })
+      .generatedAlwaysAsIdentity({ startWith: 900000001 })
+      .notNull()
+      .unique(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    year: integer("year").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    status: orderStatus("status").notNull().default("pending"),
+    paymentUrl: text("payment_url"),
+    paymentMethod: text("payment_method"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("member_payments_member_idx").on(t.memberId, t.createdAt)],
+);
+
+/** Links de acesso à área de sócio (guardado só o hash; uso único). */
+export const memberLoginTokens = pgTable("member_login_tokens", {
+  tokenHash: text("token_hash").primaryKey(),
+  memberId: uuid("member_id")
+    .notNull()
+    .references(() => members.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Member = typeof members.$inferSelect;
+export type MemberQuota = typeof memberQuotas.$inferSelect;
+export type MemberPayment = typeof memberPayments.$inferSelect;
+
 export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;

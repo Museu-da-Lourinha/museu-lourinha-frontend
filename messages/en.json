@@ -944,7 +944,8 @@
           "Talk to us"
         ]
       ],
-      "payment": "Membership fees can be paid at the Museum's front desk, by bank transfer or through MB WAY."
+      "payment": "Membership fees can be paid at the Museum's front desk, by bank transfer or through MB WAY.",
+      "memberArea": "Already a Guardian? <a>Sign in to the members' area</a>"
     },
     "join": {
       "eyebrow": "Join the Guardians",
@@ -1310,5 +1311,142 @@
     "cta": "Fill in the form",
     "after": "Once we receive the form, we will confirm the visit by email or phone.",
     "questions": "Questions? Get in touch:"
+  },
+  "SociosPage": {
+    "meta": "Members' area",
+    "crumb": "Members' area",
+    "eyebrow": "Museum Guardians",
+    "title": "Members' area",
+    "lead": "Check your membership fees and details, and pay your annual fee online.",
+    "login": {
+      "title": "Sign in",
+      "text": "Enter the email you used to become a member. We'll send you a link to sign in, no password needed.",
+      "email": "Email",
+      "submit": "Send sign-in link",
+      "sending": "Sending…",
+      "sent": "If this email belongs to a member, you'll receive a sign-in link in a moment. Please also check your spam folder.",
+      "invalid": "Please enter a valid email.",
+      "notMember": "Not a Guardian yet?",
+      "join": "See the membership options and join"
+    },
+    "enter": {
+      "title": "Sign in to the members' area",
+      "text": "Press the button to sign in.",
+      "submit": "Sign in",
+      "invalid": "This link is no longer valid: it has already been used or has expired. Request a new one below."
+    },
+    "dash": {
+      "hello": "Hello, {name}",
+      "number": "Member no. {number}",
+      "noNumber": "Membership not completed",
+      "tier": "Membership",
+      "status": "Status",
+      "since": "Member since",
+      "statusLabels": {
+        "pendente": "Not completed",
+        "ativo": "Active",
+        "inativo": "Inactive"
+      },
+      "tiers": {
+        "individual": "Individual",
+        "jovem": "Youth / Student",
+        "familia": "Family",
+        "mecenas": "Patrons / Companies"
+      },
+      "quotaTitle": "{year} membership fee",
+      "quotaPaid": "Paid on {date}. Thank you!",
+      "quotaDue": "Due · {amount}",
+      "quotaDueText": "The fee is annual and covers the calendar year (January to December). You can pay now by MB WAY, Multibanco or card.",
+      "pendingText": "Your membership will be completed once the {year} fee is paid.",
+      "pay": "Pay membership fee online",
+      "quotaFree": "Your contribution is agreed with the Museum. Please contact us about your fee.",
+      "inactive": "Your membership is not active. To reactivate it, please contact the Museum.",
+      "historyTitle": "Membership fee history",
+      "year": "Year",
+      "amount": "Amount",
+      "paidOn": "Paid on",
+      "method": "Payment method",
+      "none": "No fees recorded yet.",
+      "methods": {
+        "online": "Online",
+        "rececao": "At the front desk",
+        "transferencia": "Bank transfer",
+        "mbway": "MB WAY",
+        "numerario": "Cash",
+        "importacao": "Earlier record",
+        "outro": "Other"
+      },
+      "dataTitle": "My details",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Mobile",
+      "address": "Address",
+      "nif": "Tax number (NIF)",
+      "birthDate": "Date of birth",
+      "family": "Household",
+      "change": "To change your details, please contact us:",
+      "logout": "Sign out",
+      "payOk": "Thank you! Once the payment is confirmed, the fee will show as paid. Multibanco payments can take a few minutes.",
+      "payErr": "The payment was not completed. You can try again.",
+      "payCancel": "The payment was cancelled.",
+      "payFailed": "We couldn't open the payment page. Please try again in a moment."
+    },
+    "join": {
+      "meta": "Become a Guardian",
+      "crumb": "Join",
+      "title": "Become a Guardian",
+      "lead": "Fill in your details and pay your first membership fee online. Your membership is completed with the payment.",
+      "tier": "Membership",
+      "perYear": "{amount} per year",
+      "yearNote": "The fee is annual and covers the calendar year {year}.",
+      "groupPerson": "Your details",
+      "groupAddress": "Address",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Mobile",
+      "birthDate": "Date of birth",
+      "nif": "Tax number (NIF, optional)",
+      "address": "Address",
+      "postalCode": "Postcode",
+      "city": "Town",
+      "familyTitle": "Other family members",
+      "familyHelp": "3 to 6 people in total, including up to 3 adults and up to 3 children or young people under 18.",
+      "familyName": "Name",
+      "familyBirth": "Date of birth",
+      "addPerson": "Add person",
+      "remove": "Remove",
+      "consent": "I authorise the Museu da Lourinhã to process my data to manage my membership.",
+      "submit": "Continue to payment ({amount})",
+      "sending": "Preparing payment…",
+      "required": "required",
+      "errors": {
+        "invalid": "Please check the highlighted fields.",
+        "emailExists": "There is already a member with this email. Sign in to the members' area to pay your fee.",
+        "family": "For the Family membership, please add at least 2 more people (up to 5).",
+        "tooMany": "Too many requests. Please try again later.",
+        "server": "We couldn't complete your membership. Please try again in a moment."
+      },
+      "already": "Already a Guardian?",
+      "login": "Sign in to the members' area"
+    }
+  },
+  "SociosEmail": {
+    "login": {
+      "subject": "Your access to the members' area · Museu da Lourinhã",
+      "heading": "Members' area",
+      "hello": "Hello {name},",
+      "text": "Use the button below to sign in to your Museu da Lourinhã members' area. The link is valid for 1 hour and can only be used once.",
+      "cta": "Sign in to the members' area",
+      "ignore": "If you didn't request this, you can ignore this email."
+    },
+    "paid": {
+      "subject": "{year} membership fee paid · Museu da Lourinhã",
+      "welcomeSubject": "Welcome to the Museu da Lourinhã Guardians",
+      "heading": "Thank you, {name}!",
+      "welcomeText": "Your membership is complete: you are now a Guardian of the Museu da Lourinhã. Your member number is {number}.",
+      "text": "We have received the payment of your {year} membership fee ({amount}).",
+      "area": "In your members' area you can see the fees you've paid and your details.",
+      "cta": "Go to the members' area"
+    }
   }
 }

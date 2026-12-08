@@ -948,7 +948,8 @@
           "Falar connosco"
         ]
       ],
-      "payment": "As quotas podem ser pagas na receção do Museu, por transferência bancária ou através de MB WAY."
+      "payment": "As quotas podem ser pagas na receção do Museu, por transferência bancária ou através de MB WAY.",
+      "memberArea": "Já é Guardião? <a>Entrar na área de sócio</a>"
     },
     "join": {
       "eyebrow": "Junte-se aos Guardiões",
@@ -1601,5 +1602,142 @@
     "cta": "Preencher o formulário",
     "after": "Depois de recebermos o formulário, confirmamos a visita por email ou telefone.",
     "questions": "Dúvidas? Fale connosco:"
+  },
+  "SociosPage": {
+    "meta": "Área de sócio",
+    "crumb": "Área de sócio",
+    "eyebrow": "Guardiões do Museu",
+    "title": "Área de sócio",
+    "lead": "Consulte as suas quotas e os seus dados, e pague a quota anual online.",
+    "login": {
+      "title": "Entrar",
+      "text": "Escreva o email com que se inscreveu como sócio. Enviamos-lhe um link para entrar, sem palavra-passe.",
+      "email": "Email",
+      "submit": "Enviar link de acesso",
+      "sending": "A enviar…",
+      "sent": "Se este email estiver registado como sócio, vai receber dentro de momentos um link para entrar. Veja também a pasta de spam.",
+      "invalid": "Escreva um email válido.",
+      "notMember": "Ainda não é Guardião?",
+      "join": "Conheça as modalidades e inscreva-se"
+    },
+    "enter": {
+      "title": "Entrar na área de sócio",
+      "text": "Carregue no botão para entrar.",
+      "submit": "Entrar",
+      "invalid": "Este link já não é válido: já foi usado ou expirou. Peça um novo abaixo."
+    },
+    "dash": {
+      "hello": "Olá, {name}",
+      "number": "Sócio n.º {number}",
+      "noNumber": "Inscrição por concluir",
+      "tier": "Modalidade",
+      "status": "Estado",
+      "since": "Sócio desde",
+      "statusLabels": {
+        "pendente": "Por concluir",
+        "ativo": "Ativo",
+        "inativo": "Inativo"
+      },
+      "tiers": {
+        "individual": "Individual",
+        "jovem": "Jovem / Estudante",
+        "familia": "Família",
+        "mecenas": "Mecenas / Empresas"
+      },
+      "quotaTitle": "Quota de {year}",
+      "quotaPaid": "Paga a {date}. Obrigado!",
+      "quotaDue": "Por pagar · {amount}",
+      "quotaDueText": "A quota é anual e cobre o ano civil (janeiro a dezembro). Pode pagar já por MB WAY, Multibanco ou cartão.",
+      "pendingText": "A sua inscrição fica concluída quando a quota de {year} estiver paga.",
+      "pay": "Pagar quota online",
+      "quotaFree": "O valor da sua contribuição é combinado com o Museu. Para tratar da quota, contacte-nos.",
+      "inactive": "A sua inscrição como sócio não está ativa. Para a reativar, contacte o Museu.",
+      "historyTitle": "Histórico de quotas",
+      "year": "Ano",
+      "amount": "Valor",
+      "paidOn": "Pago a",
+      "method": "Forma de pagamento",
+      "none": "Ainda não há quotas registadas.",
+      "methods": {
+        "online": "Online",
+        "rececao": "Na receção",
+        "transferencia": "Transferência bancária",
+        "mbway": "MB WAY",
+        "numerario": "Numerário",
+        "importacao": "Registo anterior",
+        "outro": "Outro"
+      },
+      "dataTitle": "Os meus dados",
+      "name": "Nome",
+      "email": "Email",
+      "phone": "Telemóvel",
+      "address": "Morada",
+      "nif": "NIF",
+      "birthDate": "Data de nascimento",
+      "family": "Agregado familiar",
+      "change": "Para alterar os seus dados, contacte-nos:",
+      "logout": "Sair",
+      "payOk": "Obrigado! Assim que o pagamento for confirmado, a quota aparece como paga. No Multibanco pode demorar alguns minutos.",
+      "payErr": "O pagamento não foi concluído. Pode tentar de novo.",
+      "payCancel": "O pagamento foi cancelado.",
+      "payFailed": "Não foi possível abrir o pagamento. Tente de novo dentro de momentos."
+    },
+    "join": {
+      "meta": "Inscrição de Guardião",
+      "crumb": "Inscrição",
+      "title": "Inscrição de Guardião",
+      "lead": "Preencha os seus dados e pague a primeira quota online. A inscrição fica concluída com o pagamento.",
+      "tier": "Modalidade",
+      "perYear": "{amount} por ano",
+      "yearNote": "A quota é anual e corresponde ao ano civil de {year}.",
+      "groupPerson": "Os seus dados",
+      "groupAddress": "Morada",
+      "name": "Nome completo",
+      "email": "Email",
+      "phone": "Telemóvel",
+      "birthDate": "Data de nascimento",
+      "nif": "NIF (opcional)",
+      "address": "Morada",
+      "postalCode": "Código postal",
+      "city": "Localidade",
+      "familyTitle": "Restantes membros da família",
+      "familyHelp": "De 3 a 6 pessoas no total, incluindo até 3 adultos e até 3 crianças ou jovens menores de 18 anos.",
+      "familyName": "Nome",
+      "familyBirth": "Data de nascimento",
+      "addPerson": "Acrescentar pessoa",
+      "remove": "Remover",
+      "consent": "Autorizo o Museu da Lourinhã a tratar os meus dados para gerir a minha inscrição como sócio.",
+      "submit": "Continuar para o pagamento ({amount})",
+      "sending": "A preparar o pagamento…",
+      "required": "obrigatório",
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "emailExists": "Já existe um sócio com este email. Entre na área de sócio para pagar a quota.",
+        "family": "Na modalidade Família indique pelo menos mais 2 pessoas (no máximo 5).",
+        "tooMany": "Demasiados pedidos. Tente de novo mais tarde.",
+        "server": "Não foi possível concluir a inscrição. Tente de novo dentro de momentos."
+      },
+      "already": "Já é Guardião?",
+      "login": "Entrar na área de sócio"
+    }
+  },
+  "SociosEmail": {
+    "login": {
+      "subject": "O seu acesso à área de sócio · Museu da Lourinhã",
+      "heading": "Área de sócio",
+      "hello": "Olá {name},",
+      "text": "Use o botão abaixo para entrar na sua área de sócio do Museu da Lourinhã. O link é válido durante 1 hora e só pode ser usado uma vez.",
+      "cta": "Entrar na área de sócio",
+      "ignore": "Se não pediu este acesso, pode ignorar este email."
+    },
+    "paid": {
+      "subject": "Quota de {year} paga · Museu da Lourinhã",
+      "welcomeSubject": "Bem-vindo(a) aos Guardiões do Museu da Lourinhã",
+      "heading": "Obrigado, {name}!",
+      "welcomeText": "A sua inscrição está concluída: já é Guardião do Museu da Lourinhã. O seu número de sócio é o {number}.",
+      "text": "Recebemos o pagamento da sua quota de {year} ({amount}).",
+      "area": "Na sua área de sócio pode consultar as quotas pagas e os seus dados.",
+      "cta": "Ir para a área de sócio"
+    }
   }
 }
