@@ -8,9 +8,12 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -32,15 +35,36 @@ export const products = pgTable("products", {
   namePt: text("name_pt").notNull(),
   nameEn: text("name_en"),
   image: text("image").notNull(),
-  description: jsonb("description").$type<{ pt: string; en?: string }[]>().notNull().default([]),
-  details: jsonb("details").$type<{ pt: string; en?: string }[]>().notNull().default([]),
-  info: jsonb("info").$type<{ pt: string; en?: string }[]>().notNull().default([]),
-  bring: jsonb("bring").$type<{ pt: string; en?: string }[]>().notNull().default([]),
-  highlights: jsonb("highlights").$type<{ pt: string; en?: string }[]>().notNull().default([]),
-  duration: jsonb("duration").$type<{ min: number; max: number; unit: "min" | "h" | "d" } | null>(),
+  description: jsonb("description")
+    .$type<{ pt: string; en?: string }[]>()
+    .notNull()
+    .default([]),
+  details: jsonb("details")
+    .$type<{ pt: string; en?: string }[]>()
+    .notNull()
+    .default([]),
+  info: jsonb("info")
+    .$type<{ pt: string; en?: string }[]>()
+    .notNull()
+    .default([]),
+  bring: jsonb("bring")
+    .$type<{ pt: string; en?: string }[]>()
+    .notNull()
+    .default([]),
+  highlights: jsonb("highlights")
+    .$type<{ pt: string; en?: string }[]>()
+    .notNull()
+    .default([]),
+  duration: jsonb("duration").$type<{
+    min: number;
+    max: number;
+    unit: "min" | "h" | "d";
+  } | null>(),
   /** Dias da semana (0 = domingo). */
   weekdays: jsonb("weekdays").$type<number[]>().notNull(),
-  sessions: jsonb("sessions").$type<{ start: string; end?: string }[]>().notNull(),
+  sessions: jsonb("sessions")
+    .$type<{ start: string; end?: string }[]>()
+    .notNull(),
   /** Lotação por sessão (null = sem limite). */
   capacity: integer("capacity"),
   leadDays: integer("lead_days").notNull().default(0),
@@ -57,7 +81,10 @@ export const ticketTypes = pgTable(
     id: text("id").primaryKey(),
     productSlug: text("product_slug")
       .notNull()
-      .references(() => products.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => products.slug, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
     active: boolean("active").notNull().default(true),
     sort: integer("sort").notNull().default(0),
     namePt: text("name_pt").notNull(),
@@ -78,15 +105,26 @@ export const closures = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     date: date("date").notNull(),
-    productSlug: text("product_slug").references(() => products.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+    productSlug: text("product_slug").references(() => products.slug, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
     sessionStart: text("session_start"),
     reason: text("reason"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index("closures_date_idx").on(t.date)],
 );
 
-export const orderStatus = pgEnum("order_status", ["pending", "paid", "expired", "cancelled", "refunded"]);
+export const orderStatus = pgEnum("order_status", [
+  "pending",
+  "paid",
+  "expired",
+  "cancelled",
+  "refunded",
+]);
 /* "refunded" = encomenda paga e depois anulada/reembolsada no backoffice (bilhetes anulados). */
 export const ticketStatus = pgEnum("ticket_status", ["valid", "used", "void"]);
 
@@ -95,7 +133,10 @@ export const orders = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     /** Número da encomenda: é o `id` enviado à ifthenpay (só algarismos, ≤ 15). */
-    number: bigint("number", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 100001 }).notNull().unique(),
+    number: bigint("number", { mode: "number" })
+      .generatedAlwaysAsIdentity({ startWith: 100001 })
+      .notNull()
+      .unique(),
     /** Segredo do link da página da encomenda (/bilheteira/encomenda/[id]?t=…). */
     accessToken: text("access_token").notNull(),
     status: orderStatus("status").notNull().default("pending"),
@@ -125,7 +166,9 @@ export const orders = pgTable(
     invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
     /** Pago depois de expirar e já sem lugar: o backoffice tem de resolver (reembolso). */
     needsAttention: boolean("needs_attention").notNull().default(false),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow()
@@ -169,7 +212,9 @@ export const tickets = pgTable(
     usedAt: timestamp("used_at", { withTimezone: true }),
     /** Email de quem fez o check-in. */
     usedBy: text("used_by"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index("tickets_order_idx").on(t.orderId)],
 );
@@ -179,11 +224,15 @@ export const paymentEvents = pgTable(
   "payment_events",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
     source: text("source").notNull(),
     outcome: text("outcome").notNull(),
     payload: jsonb("payload").notNull(),
-    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index("payment_events_order_idx").on(t.orderId)],
 );
@@ -196,9 +245,13 @@ export const auditLog = pgTable(
     userId: text("user_id"),
     userEmail: text("user_email"),
     action: text("action").notNull(),
-    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
     details: jsonb("details"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index("audit_order_idx").on(t.orderId)],
 );
@@ -225,7 +278,9 @@ export const siteHighlights = pgTable("site_highlights", {
   ctaTextEn: text("cta_text_en"),
   /** Caminho no site sem idioma (ex.: /visitar#horarios) ou endereço https://… */
   ctaLink: text("cta_link"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -252,7 +307,9 @@ export const teamMembers = pgTable("team_members", {
   photo: text("photo"),
   /** Enquadramento da foto (object-position), ex. "top" ou "center 25%". */
   photoPosition: text("photo_position"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -283,7 +340,9 @@ export const researchProjects = pgTable("research_projects", {
   amountEn: text("amount_en"),
   footnotePt: text("footnote_pt"),
   footnoteEn: text("footnote_en"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -302,7 +361,9 @@ export const publications = pgTable("publications", {
   url: text("url"),
   /** Capa (só livros). */
   cover: text("cover"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -319,7 +380,9 @@ export const museumStaff = pgTable("museum_staff", {
   initials: text("initials"),
   rolePt: text("role_pt").notNull(),
   roleEn: text("role_en"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -328,7 +391,12 @@ export const museumStaff = pgTable("museum_staff", {
 
 /* ---------- GEAL: Órgãos Sociais e documentos da Assembleia Geral (página GEAL) ---------- */
 
-export type GealMember = { name: string; initials?: string | null; rolePt: string; roleEn?: string | null };
+export type GealMember = {
+  name: string;
+  initials?: string | null;
+  rolePt: string;
+  roleEn?: string | null;
+};
 
 /** Órgão social (Mesa da Assembleia-Geral, Direção, Conselho Fiscal…) com os membros. */
 export const gealBodies = pgTable("geal_bodies", {
@@ -341,7 +409,9 @@ export const gealBodies = pgTable("geal_bodies", {
   notePt: text("note_pt"),
   noteEn: text("note_en"),
   members: jsonb("members").$type<GealMember[]>().notNull().default([]),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -362,7 +432,9 @@ export const gealDocuments = pgTable(
     /** URL do PDF (/ficheiros/… no site, ou Vercel Blob). */
     file: text("file").notNull(),
     sort: integer("sort").notNull().default(0),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow()
@@ -373,7 +445,12 @@ export const gealDocuments = pgTable(
 
 /* ---------- Visitas escolares (pedidos do formulário da página Visitar) ---------- */
 
-export const schoolVisitStatus = pgEnum("school_visit_status", ["pendente", "confirmada", "recusada", "cancelada"]);
+export const schoolVisitStatus = pgEnum("school_visit_status", [
+  "pendente",
+  "confirmada",
+  "recusada",
+  "cancelada",
+]);
 
 /** Pedido de marcação de visita escolar. Geridos no backoffice (Visitas escolares). */
 export const schoolVisits = pgTable(
@@ -400,16 +477,240 @@ export const schoolVisits = pgTable(
     /** Notas internas do Museu (não são enviadas à escola). */
     notes: text("notes"),
     clientIp: text("client_ip"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [index("school_visits_status_idx").on(t.status, t.visitDate), index("school_visits_date_idx").on(t.visitDate)],
+  (t) => [
+    index("school_visits_status_idx").on(t.status, t.visitDate),
+    index("school_visits_date_idx").on(t.visitDate),
+  ],
 );
 
 export type SchoolVisit = typeof schoolVisits.$inferSelect;
+
+/* ---------- Loja Online (catálogo editável no backoffice; docs/PLAN-loja-online.md) ---------- */
+
+/** Cores de área do site (.a-pal, .a-arq, .a-etn, .a-jar). */
+export type ShopArea = "a-pal" | "a-arq" | "a-etn" | "a-jar";
+
+/** Categorias e subcategorias (árvore com parent_id; só dois níveis). */
+export const shopCategories = pgTable(
+  "shop_categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    parentId: uuid("parent_id").references(
+      (): AnyPgColumn => shopCategories.id,
+      { onDelete: "cascade" },
+    ),
+    slug: text("slug").notNull(),
+    /** Mostrar no menu da loja. */
+    active: boolean("active").notNull().default(true),
+    sort: integer("sort").notNull().default(0),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en"),
+    introPt: text("intro_pt"),
+    introEn: text("intro_en"),
+    banner: text("banner"),
+    icon: text("icon"),
+    area: text("area").$type<ShopArea>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex("shop_categories_slug_idx").on(t.slug),
+    index("shop_categories_parent_idx").on(t.parentId),
+  ],
+);
+
+/** Coleções transversais (ex.: Paleontologia, Natal, Ideias de presente). */
+export const shopCollections = pgTable(
+  "shop_collections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    active: boolean("active").notNull().default(true),
+    sort: integer("sort").notNull().default(0),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en"),
+    descPt: text("desc_pt"),
+    descEn: text("desc_en"),
+    image: text("image"),
+    icon: text("icon"),
+    area: text("area").$type<ShopArea>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [uniqueIndex("shop_collections_slug_idx").on(t.slug)],
+);
+
+export const shopProductStatus = pgEnum("shop_product_status", [
+  "draft",
+  "published",
+]);
+
+/** Característica livre do produto (ISBN, páginas, material…). */
+export type ShopSpec = { kPt: string; kEn?: string; vPt: string; vEn?: string };
+
+/** Produto da loja. Valores em cêntimos, com IVA incluído. */
+export const shopProducts = pgTable(
+  "shop_products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    status: shopProductStatus("status").notNull().default("draft"),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en"),
+    subtitlePt: text("subtitle_pt"),
+    subtitleEn: text("subtitle_en"),
+    descPt: text("desc_pt"),
+    descEn: text("desc_en"),
+    priceCents: integer("price_cents").notNull(),
+    /** Preço em promoção (opcional), válido entre sale_from e sale_until (inclusive; vazio = sem limite). */
+    salePriceCents: integer("sale_price_cents"),
+    saleFrom: date("sale_from"),
+    saleUntil: date("sale_until"),
+    /** Taxa de IVA em % (23, 13, 6 ou 0). */
+    vatRate: integer("vat_rate").notNull().default(23),
+    sku: text("sku"),
+    ean: text("ean"),
+    weightGrams: integer("weight_grams"),
+    /** Stock do produto (quando não tem variantes; com variantes conta o de cada variante). */
+    stock: integer("stock").notNull().default(0),
+    /** Selo "Novo" até esta data. */
+    newUntil: date("new_until"),
+    pickupOnly: boolean("pickup_only").notNull().default(false),
+    alcohol: boolean("alcohol").notNull().default(false),
+    specs: jsonb("specs").$type<ShopSpec[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex("shop_products_slug_idx").on(t.slug),
+    index("shop_products_status_idx").on(t.status),
+  ],
+);
+
+export const shopProductImages = pgTable(
+  "shop_product_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => shopProducts.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    altPt: text("alt_pt"),
+    altEn: text("alt_en"),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [index("shop_product_images_product_idx").on(t.productId)],
+);
+
+/** Variante (ex.: tamanho de t-shirt), com stock próprio e preço opcional. */
+export const shopVariants = pgTable(
+  "shop_variants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => shopProducts.id, { onDelete: "cascade" }),
+    active: boolean("active").notNull().default(true),
+    sort: integer("sort").notNull().default(0),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en"),
+    sku: text("sku"),
+    /** Vazio = preço do produto. */
+    priceCents: integer("price_cents"),
+    stock: integer("stock").notNull().default(0),
+  },
+  (t) => [index("shop_variants_product_idx").on(t.productId)],
+);
+
+export const shopProductCategories = pgTable(
+  "shop_product_categories",
+  {
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => shopProducts.id, { onDelete: "cascade" }),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => shopCategories.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.categoryId] }),
+    index("shop_product_categories_cat_idx").on(t.categoryId),
+  ],
+);
+
+export const shopProductCollections = pgTable(
+  "shop_product_collections",
+  {
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => shopProducts.id, { onDelete: "cascade" }),
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => shopCollections.id, { onDelete: "cascade" }),
+    /** Ordem do produto dentro da coleção. */
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.collectionId] }),
+    index("shop_product_collections_coll_idx").on(t.collectionId),
+  ],
+);
+
+/** Histórico de stock: cada entrada, quebra, venda ou acerto (delta positivo ou negativo). */
+export const shopStockMovements = pgTable(
+  "shop_stock_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => shopProducts.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id").references(() => shopVariants.id, {
+      onDelete: "set null",
+    }),
+    delta: integer("delta").notNull(),
+    /** Stock depois do movimento. */
+    after: integer("after").notNull(),
+    /** entrada · quebra · venda-loja · acerto · inicial (mais tarde: venda-online, reserva, libertacao). */
+    reason: text("reason").notNull(),
+    note: text("note"),
+    userEmail: text("user_email"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("shop_stock_movements_product_idx").on(t.productId, t.createdAt),
+  ],
+);
+
+export type ShopCategory = typeof shopCategories.$inferSelect;
+export type ShopCollection = typeof shopCollections.$inferSelect;
+export type ShopProduct = typeof shopProducts.$inferSelect;
+export type ShopVariant = typeof shopVariants.$inferSelect;
+export type ShopProductImage = typeof shopProductImages.$inferSelect;
 
 export * from "./auth-schema";
 

@@ -57,6 +57,21 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     ],
   },
   {
+    key: "loja",
+    label: "Loja Online",
+    adminOnly: true,
+    items: [
+      { href: "/backoffice/loja/produtos", label: "Produtos", adminOnly: true },
+      { href: "/backoffice/loja/stock", label: "Stock", adminOnly: true },
+      {
+        href: "/backoffice/loja/categorias",
+        label: "Categorias",
+        adminOnly: true,
+      },
+      { href: "/backoffice/loja/colecoes", label: "Coleções", adminOnly: true },
+    ],
+  },
+  {
     key: "site",
     label: "Site",
     adminOnly: true,

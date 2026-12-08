@@ -128,10 +128,16 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
 - Fechar D1–D8 com o Museu.
 - Maquete de 3 ecrãs (montra da loja, categoria e produto) no estilo do site, para aprovar antes de construir.
 
-### Fase 1 · Catálogo no backoffice
+### Fase 1 · Catálogo no backoffice · **feita (08/12/2026)**
 - Tabelas e migrações.
 - Produtos, variantes, fotos, categorias (já com as 7 aprovadas), coleções e stock.
 - **Permite ao Museu começar logo a carregar produtos**, com a loja ainda fechada.
+- O que ficou feito:
+  - Migração `drizzle/0011_loja.sql` e `npm run shop:seed` (7 categorias com subcategorias e 4 coleções das áreas; só em tabelas vazias, sem produtos nem preços).
+  - Backoffice › Loja Online (só Administração): Produtos (lista com filtros, criar, editar, duplicar, apagar; rascunho/publicado; fotos várias e ordenáveis; variantes; categorias; coleções; características), Stock (acertos com motivo e histórico, filtro de stock baixo), Categorias (árvore ordenável, banner, texto e cor) e Coleções (ordem dos produtos).
+  - Stock baixo: 3 ou menos (`LOW_STOCK` em `src/lib/shop/catalog.ts`; passa para Definições na Fase 4).
+  - Fica para depois: produtos relacionados escolhidos à mão (Fase 2 usa os da mesma categoria/coleção) e impedir apagar produtos/variantes com encomendas (Fase 3).
+  - Os nomes EN das subcategorias vêm da maquete: confirmar com o Museu.
 
 ### Fase 2 · Loja pública (só montra)
 - Montra, categoria, coleção, produto, pesquisa e SEO, em PT/EN, a 1440 e 390 px.
