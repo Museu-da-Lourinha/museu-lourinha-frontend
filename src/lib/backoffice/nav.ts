@@ -68,7 +68,6 @@ export const BACKOFFICE_NAV: NavGroup[] = [
         label: "Categorias",
         adminOnly: true,
       },
-      { href: "/backoffice/loja/colecoes", label: "Coleções", adminOnly: true },
       {
         href: "/backoffice/loja/definicoes",
         label: "Definições",

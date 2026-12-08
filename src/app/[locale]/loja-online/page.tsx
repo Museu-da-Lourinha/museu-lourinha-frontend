@@ -31,7 +31,7 @@ type Props = {
 
 /**
  * Loja Online · montra (docs/PLAN-loja-online.md). Estrutura inspirada na
- * Rijksmuseum Shop: banners, categorias, coleções, novidades e informações.
+ * Rijksmuseum Shop: banners, categorias, novidades e informações.
  * Tudo vem do backoffice (Loja Online). Fechada: o público vê "em breve".
  */
 export async function generateMetadata({ params }: Props) {
@@ -127,34 +127,6 @@ export default async function LojaPage({ params }: Props) {
               </Link>
             ))}
           </div>
-
-          {store.collections.length > 0 && (
-            <>
-              <div className="shead reveal shop-head">
-                <div className="eyebrow">{l("collections.eyebrow")}</div>
-                <h2>{l("collections.title")}</h2>
-              </div>
-              <div className="cards shop-colls">
-                {store.collections.map((c) => (
-                  <Link
-                    key={c.slug}
-                    className={`card ${c.area ?? "a-pal"}`}
-                    href={`${ROUTES.loja}/colecao/${c.slug}`}
-                  >
-                    <div className="ph">
-                      {c.image && <img alt="" src={c.image} />}
-                    </div>
-                    <div className="bd">
-                      <h3>{tx(c.name, locale)}</h3>
-                      <span className="link-arrow">
-                        {l("collections.cta")} <span className="ar">→</span>
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
 
           <div className="shead reveal shop-head">
             <div className="eyebrow">{l("news.eyebrow")}</div>

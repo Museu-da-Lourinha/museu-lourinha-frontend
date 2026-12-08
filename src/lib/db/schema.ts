@@ -532,7 +532,7 @@ export const shopCategories = pgTable(
   ],
 );
 
-/** Coleções transversais (ex.: Paleontologia, Natal, Ideias de presente). */
+/** Coleções transversais. NÃO USADAS: o Museu não quer coleções na loja (08/12/2026); as tabelas ficam, sem UI. */
 export const shopCollections = pgTable(
   "shop_collections",
   {

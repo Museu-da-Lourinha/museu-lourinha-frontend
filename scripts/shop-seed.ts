@@ -1,12 +1,12 @@
 /**
- * Loja Online: carrega as 7 categorias aprovadas pelo Museu (com subcategorias)
- * e as 4 coleções das áreas do Museu. Só corre em tabelas vazias; não cria
- * produtos nem preços (são carregados pelo Museu no backoffice).
+ * Loja Online: carrega as 7 categorias aprovadas pelo Museu, com subcategorias.
+ * Só corre com a tabela vazia; não cria produtos nem preços (são carregados
+ * pelo Museu no backoffice).
  * Uso: npm run shop:seed
  */
 import { count } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { shopCategories, shopCollections, type ShopArea } from "@/lib/db/schema";
+import { shopCategories, type ShopArea } from "@/lib/db/schema";
 
 /** As 7 categorias aprovadas pelo Museu, com subcategorias (EN dos nomes a confirmar com o Museu). */
 const s = (slug: string, pt: string, en = pt) => ({ slug, name: { pt, en } });
@@ -103,38 +103,6 @@ const SHOP_CATEGORIES = [
   },
 ];
 
-/** As 4 coleções das áreas do Museu (o Museu pode criar mais no backoffice). */
-const SHOP_COLLECTIONS = [
-  {
-    slug: "paleontologia",
-    name: { pt: "Paleontologia", en: "Palaeontology" },
-    area: "a-pal" as ShopArea,
-    icon: "/img/ic-trex-azulao.png",
-    image: "/img/pal-torvosaurus.jpg",
-  },
-  {
-    slug: "arqueologia",
-    name: { pt: "Arqueologia", en: "Archaeology" },
-    area: "a-arq" as ShopArea,
-    icon: "/img/ic-cranio-grena.png",
-    image: "/img/arq-cranio.jpg",
-  },
-  {
-    slug: "etnografia",
-    name: { pt: "Etnografia", en: "Ethnography" },
-    area: "a-etn" as ShopArea,
-    icon: "/img/ic-bilha-laranja.png",
-    image: "/img/etn-tear.jpg",
-  },
-  {
-    slug: "jardim-jurassico",
-    name: { pt: "Jardim Jurássico", en: "Jurassic Garden" },
-    area: "a-jar" as ShopArea,
-    icon: "/img/ic-feto-floresta.png",
-    image: "/img/ext-02.jpg",
-  },
-];
-
 async function main() {
   const db = getDb();
   const [{ n: cats }] = await db.select({ n: count() }).from(shopCategories);
@@ -164,22 +132,6 @@ async function main() {
     }
     console.log(`Categorias: ${SHOP_CATEGORIES.length} (+ subcategorias).`);
   } else console.log("Categorias: já existem, não mexi.");
-
-  const [{ n: colls }] = await db.select({ n: count() }).from(shopCollections);
-  if (colls === 0) {
-    await db.insert(shopCollections).values(
-      SHOP_COLLECTIONS.map((c, i) => ({
-        slug: c.slug,
-        sort: i * 10,
-        namePt: c.name.pt,
-        nameEn: c.name.en,
-        image: c.image,
-        icon: c.icon,
-        area: c.area,
-      })),
-    );
-    console.log(`Coleções: ${SHOP_COLLECTIONS.length}.`);
-  } else console.log("Coleções: já existem, não mexi.");
 }
 
 main()

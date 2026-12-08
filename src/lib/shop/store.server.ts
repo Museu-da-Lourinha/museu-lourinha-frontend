@@ -3,9 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   shopCategories,
-  shopCollections,
   shopProductCategories,
-  shopProductCollections,
   shopProductImages,
   shopProducts,
   shopSettings,
@@ -18,17 +16,12 @@ import type { Store, StoreCategory, StoreProduct } from "./store";
 export const loadStore = unstable_cache(
   async (): Promise<Store> => {
     const db = getDb();
-    const [cats, colls, prods, imgs, vars, pc, pcol] = await Promise.all([
+    const [cats, prods, imgs, vars, pc] = await Promise.all([
       db
         .select()
         .from(shopCategories)
         .where(eq(shopCategories.active, true))
         .orderBy(asc(shopCategories.sort), asc(shopCategories.namePt)),
-      db
-        .select()
-        .from(shopCollections)
-        .where(eq(shopCollections.active, true))
-        .orderBy(asc(shopCollections.sort)),
       db
         .select()
         .from(shopProducts)
@@ -41,7 +34,6 @@ export const loadStore = unstable_cache(
         .where(eq(shopVariants.active, true))
         .orderBy(asc(shopVariants.sort)),
       db.select().from(shopProductCategories),
-      db.select().from(shopProductCollections),
     ]);
     const cat = (c: (typeof cats)[number]): StoreCategory => ({
       id: c.id,
@@ -60,7 +52,6 @@ export const loadStore = unstable_cache(
         subs: cats.filter((s) => s.parentId === c.id).map(cat),
       }));
     const activeCats = new Set(cats.map((c) => c.id));
-    const activeColls = new Set(colls.map((c) => c.id));
     const products: StoreProduct[] = prods.map((p) => {
       const variants = vars
         .filter((v) => v.productId === p.id)
@@ -94,31 +85,15 @@ export const loadStore = unstable_cache(
         catIds: pc
           .filter((x) => x.productId === p.id && activeCats.has(x.categoryId))
           .map((x) => x.categoryId),
-        colls: Object.fromEntries(
-          pcol
-            .filter(
-              (x) => x.productId === p.id && activeColls.has(x.collectionId),
-            )
-            .map((x) => [x.collectionId, x.sort]),
-        ),
         createdAt: p.createdAt.toISOString(),
       };
     });
     return {
       categories: mains,
-      collections: colls.map((c) => ({
-        id: c.id,
-        slug: c.slug,
-        name: { pt: c.namePt, en: c.nameEn },
-        desc: { pt: c.descPt, en: c.descEn },
-        image: c.image,
-        icon: c.icon,
-        area: c.area,
-      })),
       products,
     };
   },
-  ["shop-store-v1"],
+  ["shop-store-v2"],
   { revalidate: 300, tags: ["shop"] },
 );
 

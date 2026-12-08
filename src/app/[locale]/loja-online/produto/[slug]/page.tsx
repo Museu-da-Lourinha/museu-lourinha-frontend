@@ -67,7 +67,6 @@ export default async function ProdutoPage({ params }: Props) {
   const where = mainCategoryOf(store, p);
   const cat = where?.main;
   const sub = where?.sub;
-  const coll = store.collections.filter((c) => c.id in p.colls)[0];
   const today = todayLisbon();
   const price = priceOf(p, today);
   const out = soldOut(p);
@@ -169,15 +168,6 @@ export default async function ProdutoPage({ params }: Props) {
                   ))}
                 </>
               )}
-              {coll && (
-                <Link
-                  className="link-arrow"
-                  href={`${ROUTES.loja}/colecao/${coll.slug}`}
-                >
-                  {t("product.collectionLink", { name: tx(coll.name, locale) })}{" "}
-                  <span className="ar">→</span>
-                </Link>
-              )}
             </div>
             <div>
               <h2 className="pdp-h">{t("product.specs")}</h2>
@@ -198,12 +188,6 @@ export default async function ProdutoPage({ params }: Props) {
                   <>
                     <dt>{t("product.category")}</dt>
                     <dd>{tx(cat.name, locale)}</dd>
-                  </>
-                )}
-                {coll && (
-                  <>
-                    <dt>{t("product.collection")}</dt>
-                    <dd>{tx(coll.name, locale)}</dd>
                   </>
                 )}
                 {specs.map((s, k) => (

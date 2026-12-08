@@ -20,8 +20,6 @@ type Props = {
   activeSub?: string;
   basePath: string;
   ordem?: string;
-  /** Mantém a ordem recebida em "novidades" (coleções: a ordem do backoffice). */
-  keepOrder?: boolean;
 };
 
 /** Lista de produtos: filtros (subcategorias), contagem, ordenação e grelha. */
@@ -32,12 +30,11 @@ export async function ProductList({
   activeSub,
   basePath,
   ordem,
-  keepOrder,
 }: Props) {
   const t = await getTranslations("Loja.list");
   const empty = await getTranslations("Loja");
   const locale = await getLocale();
-  const list = sortProducts(products, ordem, locale, todayLisbon(), keepOrder);
+  const list = sortProducts(products, ordem, locale, todayLisbon());
 
   return (
     <>

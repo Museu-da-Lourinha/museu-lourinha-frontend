@@ -32,6 +32,8 @@ Regra que se mantém (CLAUDE.md): **não se inventam produtos nem preços**. O s
 
 ## Fora do âmbito (1.ª versão)
 
+- **Coleções: o Museu não as quer (08/12/2026).** Saíram da loja e do backoffice; as tabelas `shop_collections` e `shop_product_collections` ficam na base de dados, sem uso.
+
 - Conta de cliente com login. A compra é sem registo; o cliente recebe por email o link da encomenda, como na bilheteira.
 - Lista de favoritos, avaliações, vales de oferta e newsletter.
 - Sincronização de stock com a caixa da loja física (POS). O stock é gerido à mão no backoffice (ver D6).

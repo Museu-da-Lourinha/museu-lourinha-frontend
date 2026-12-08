@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { ShopCollection, ShopProduct, ShopSpec } from "@/lib/db/schema";
+import type { ShopProduct, ShopSpec } from "@/lib/db/schema";
 import type { CategoryNode } from "@/lib/backoffice/shop-queries";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
 import { saveShopProduct } from "@/lib/backoffice/shop-actions";
@@ -13,9 +13,7 @@ import { Msg } from "./Msg";
 type Props = {
   product?: ShopProduct;
   catIds?: string[];
-  collIds?: string[];
   tree: CategoryNode[];
-  collections: ShopCollection[];
   hasVariants?: boolean;
 };
 
@@ -26,13 +24,11 @@ const row = (s: ShopSpec = { kPt: "", vPt: "" }): Row => ({
   key: nextKey++,
 });
 
-/** Produto da loja: textos PT/EN, preço e promoção, IVA, referências, categorias, coleções e características. */
+/** Produto da loja: textos PT/EN, preço e promoção, IVA, referências, categorias e características. */
 export function ShopProductForm({
   product: p,
   catIds = [],
-  collIds = [],
   tree,
-  collections,
   hasVariants,
 }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -222,24 +218,6 @@ export function ShopProductForm({
             ))}
           </fieldset>
         ))}
-      </div>
-
-      <h3 className="bo-h3">Coleções</h3>
-      <div className="bo-form-row">
-        {collections.map((c) => (
-          <label className="bo-check" key={c.id}>
-            <input
-              defaultChecked={collIds.includes(c.id)}
-              name="coll"
-              type="checkbox"
-              value={c.id}
-            />{" "}
-            {c.namePt}
-          </label>
-        ))}
-        {!collections.length && (
-          <span className="bo-muted">Ainda não há coleções.</span>
-        )}
       </div>
 
       <h3 className="bo-h3">

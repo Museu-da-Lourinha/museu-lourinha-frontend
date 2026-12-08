@@ -817,11 +817,6 @@ html[lang=en] .season.now::after{content:"Current"}
 .scat:hover .scat-ic img{transform:scale(1.08) rotate(-4deg)}
 .scat-name{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.15;color:var(--c1);padding:16px 18px 2px}
 .scat-n{font-size:14px;color:var(--muted);padding:0 18px 16px}
-.shop-colls{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.shop-colls .card .ph{aspect-ratio:1/1}
-.shop-colls .card .bd{padding:20px 20px 22px}
-.shop-colls .card h3{font-size:22px}
-.shop-colls .card .link-arrow{margin-top:14px;font-size:13px}
 
 /* Grelha e cartão de produto */
 .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 22px}
@@ -903,7 +898,6 @@ html[lang=en] .season.now::after{content:"Current"}
 
 @media (max-width:1100px){
   .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .shop-colls{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shop-usp{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:1024px){.pdp-top{height:96px}}
@@ -920,9 +914,6 @@ html[lang=en] .season.now::after{content:"Current"}
   .shop-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .scat-name{font-size:18px;padding:12px 14px 2px}
   .scat-n{padding:0 14px 12px}
-  .shop-colls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .shop-colls .card h3{font-size:18px}
-  .shop-colls .card .bd{padding:14px}
   .shop-info ul{grid-template-columns:1fr}
   .pdp-gallery{grid-template-columns:1fr}
   .pdp-thumbs{flex-direction:row;order:2}

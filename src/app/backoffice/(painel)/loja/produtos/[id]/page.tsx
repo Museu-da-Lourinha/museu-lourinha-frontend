@@ -2,11 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
-import {
-  allCollections,
-  categoryTree,
-  getProductFull,
-} from "@/lib/backoffice/shop-queries";
+import { categoryTree, getProductFull } from "@/lib/backoffice/shop-queries";
 import {
   deleteShopImage,
   deleteShopProduct,
@@ -33,10 +29,7 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
   await requireAdmin();
   const { id } = await params;
   const { ok, copia } = await searchParams;
-  const [tree, collections] = await Promise.all([
-    categoryTree(),
-    allCollections(),
-  ]);
+  const tree = await categoryTree();
   const back = (
     <p className="bo-muted">
       <Link href="/backoffice/loja/produtos">← Produtos da loja</Link>
@@ -53,7 +46,7 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
           tamanhos). O inglês é opcional.
         </p>
         <div className="bo-section">
-          <ShopProductForm collections={collections} tree={tree} />
+          <ShopProductForm tree={tree} />
         </div>
       </>
     );
@@ -61,7 +54,7 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const full = await getProductFull(id);
   if (!full) notFound();
-  const { p, images, variants, catIds, collIds, moves } = full;
+  const { p, images, variants, catIds, moves } = full;
 
   return (
     <>
@@ -121,8 +114,6 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
         <h2 className="bo-h2">Produto</h2>
         <ShopProductForm
           catIds={catIds}
-          collIds={collIds}
-          collections={collections}
           hasVariants={variants.length > 0}
           product={p}
           tree={tree}

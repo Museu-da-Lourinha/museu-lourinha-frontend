@@ -1240,11 +1240,6 @@
       "eyebrow": "Categories",
       "title": "Explore the shop"
     },
-    "collections": {
-      "eyebrow": "Collections",
-      "title": "Inspired by the Museum",
-      "cta": "View collection"
-    },
     "news": {
       "eyebrow": "New in",
       "title": "Just arrived"
@@ -1289,10 +1284,8 @@
       "specs": "Details",
       "ref": "Reference",
       "category": "Category",
-      "collection": "Collection",
       "description": "Description",
       "related": "You may also like",
-      "collectionLink": "View the {name} collection",
       "thumbs": "Product photos",
       "option": "Option",
       "ean": "EAN / ISBN",

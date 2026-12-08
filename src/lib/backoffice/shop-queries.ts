@@ -2,9 +2,7 @@ import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   shopCategories,
-  shopCollections,
   shopProductCategories,
-  shopProductCollections,
   shopProductImages,
   shopProducts,
   shopStockMovements,
@@ -25,13 +23,6 @@ export async function categoryTree(): Promise<CategoryNode[]> {
   return all
     .filter((c) => !c.parentId)
     .map((c) => ({ ...c, children: all.filter((x) => x.parentId === c.id) }));
-}
-
-export async function allCollections() {
-  return getDb()
-    .select()
-    .from(shopCollections)
-    .orderBy(asc(shopCollections.sort), asc(shopCollections.namePt));
 }
 
 /** Stock total: o do produto ou, com variantes ativas, a soma das variantes. */
@@ -126,7 +117,7 @@ export async function getProductFull(id: string) {
     .from(shopProducts)
     .where(eq(shopProducts.id, id));
   if (!p) return null;
-  const [images, variants, cats, colls, moves] = await Promise.all([
+  const [images, variants, cats, moves] = await Promise.all([
     db
       .select()
       .from(shopProductImages)
@@ -141,10 +132,6 @@ export async function getProductFull(id: string) {
       .select({ id: shopProductCategories.categoryId })
       .from(shopProductCategories)
       .where(eq(shopProductCategories.productId, id)),
-    db
-      .select({ id: shopProductCollections.collectionId })
-      .from(shopProductCollections)
-      .where(eq(shopProductCollections.productId, id)),
     stockHistory({ productId: id, limit: 20 }),
   ]);
   return {
@@ -152,7 +139,6 @@ export async function getProductFull(id: string) {
     images,
     variants,
     catIds: cats.map((c) => c.id),
-    collIds: colls.map((c) => c.id),
     moves,
   };
 }
@@ -236,44 +222,14 @@ export async function stockRows() {
   });
 }
 
-export async function collectionProducts(collectionId: string) {
-  return getDb()
-    .select({
-      id: shopProducts.id,
-      name: shopProducts.namePt,
-      status: shopProducts.status,
-      cover: coverExpr,
-    })
-    .from(shopProductCollections)
-    .innerJoin(
-      shopProducts,
-      eq(shopProducts.id, shopProductCollections.productId),
-    )
-    .where(eq(shopProductCollections.collectionId, collectionId))
-    .orderBy(asc(shopProductCollections.sort));
-}
-
 /** Contagens para as listas (produtos por categoria / coleção). */
 export async function catalogCounts() {
-  const db = getDb();
-  const [byCat, byColl] = await Promise.all([
-    db
-      .select({
-        id: shopProductCategories.categoryId,
-        n: sql<number>`count(*)::int`,
-      })
-      .from(shopProductCategories)
-      .groupBy(shopProductCategories.categoryId),
-    db
-      .select({
-        id: shopProductCollections.collectionId,
-        n: sql<number>`count(*)::int`,
-      })
-      .from(shopProductCollections)
-      .groupBy(shopProductCollections.collectionId),
-  ]);
-  return {
-    byCat: new Map(byCat.map((r) => [r.id, r.n])),
-    byColl: new Map(byColl.map((r) => [r.id, r.n])),
-  };
+  const byCat = await getDb()
+    .select({
+      id: shopProductCategories.categoryId,
+      n: sql<number>`count(*)::int`,
+    })
+    .from(shopProductCategories)
+    .groupBy(shopProductCategories.categoryId);
+  return { byCat: new Map(byCat.map((r) => [r.id, r.n])) };
 }

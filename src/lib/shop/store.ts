@@ -25,16 +25,6 @@ export type StoreCategory = {
 };
 export type StoreMainCategory = StoreCategory & { subs: StoreCategory[] };
 
-export type StoreCollection = {
-  id: string;
-  slug: string;
-  name: Tx;
-  desc: { pt: string | null; en: string | null };
-  image: string | null;
-  icon: string | null;
-  area: ShopArea | null;
-};
-
 export type StoreVariant = {
   id: string;
   name: Tx;
@@ -63,14 +53,11 @@ export type StoreProduct = {
   /** Stock total (do produto ou soma das variantes à venda). */
   stock: number;
   catIds: string[];
-  /** Coleção → posição do produto nessa coleção. */
-  colls: Record<string, number>;
   createdAt: string;
 };
 
 export type Store = {
   categories: StoreMainCategory[];
-  collections: StoreCollection[];
   products: StoreProduct[];
 };
 
@@ -137,12 +124,6 @@ export function productsInCategory(
   return store.products.filter((p) => p.catIds.some((id) => ids.includes(id)));
 }
 
-export function productsInCollection(store: Store, collId: string) {
-  return store.products
-    .filter((p) => collId in p.colls)
-    .sort((a, b) => a.colls[collId] - b.colls[collId]);
-}
-
 /** Novidades: com selo "Novo" em vigor; se não houver, os mais recentes. */
 export function newProducts(store: Store, today: string, n = 8) {
   const fresh = store.products.filter((p) => isNew(p, today));
@@ -157,8 +138,7 @@ export function newProducts(store: Store, today: string, n = 8) {
 
 export function relatedTo(store: Store, p: StoreProduct, n = 4) {
   const score = (o: StoreProduct) =>
-    o.catIds.filter((c) => p.catIds.includes(c)).length * 2 +
-    Object.keys(o.colls).filter((c) => c in p.colls).length;
+    o.catIds.filter((c) => p.catIds.includes(c)).length;
   return store.products
     .filter((o) => o.id !== p.id && score(o) > 0)
     .sort(
@@ -168,13 +148,12 @@ export function relatedTo(store: Store, p: StoreProduct, n = 4) {
 }
 
 export type SortKey = "novidades" | "nome" | "preco-asc" | "preco-desc";
-/** "novidades" mantém a ordem de chegada (a lista já vem por mais recente) com os esgotados no fim. */
+/** "novidades": com selo "Novo" primeiro, depois os mais recentes; os esgotados ficam sempre no fim. */
 export function sortProducts(
   list: StoreProduct[],
   ordem: string | undefined,
   locale: string,
   today: string,
-  keepOrder = false,
 ) {
   const out = [...list];
   const price = (p: StoreProduct) => priceOf(p, today).now;
@@ -184,7 +163,7 @@ export function sortProducts(
     );
   else if (ordem === "preco-asc") out.sort((a, b) => price(a) - price(b));
   else if (ordem === "preco-desc") out.sort((a, b) => price(b) - price(a));
-  else if (!keepOrder)
+  else
     out.sort(
       (a, b) =>
         Number(isNew(b, today)) - Number(isNew(a, today)) ||

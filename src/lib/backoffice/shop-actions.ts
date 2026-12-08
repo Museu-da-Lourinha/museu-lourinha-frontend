@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, max, ne, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
@@ -8,9 +8,7 @@ import { getDb } from "@/lib/db";
 import {
   auditLog,
   shopCategories,
-  shopCollections,
   shopProductCategories,
-  shopProductCollections,
   shopProductImages,
   shopProducts,
   shopSettings,
@@ -57,7 +55,7 @@ function refresh(...paths: string[]) {
 
 /** Slug livre na tabela (acrescenta -2, -3… se já existir). */
 async function freeSlug(
-  table: typeof shopProducts | typeof shopCategories | typeof shopCollections,
+  table: typeof shopProducts | typeof shopCategories,
   base: string,
   exceptId: string | null,
 ) {
@@ -216,121 +214,6 @@ export async function reorderShopCategories(
   return r;
 }
 
-/* ---------------- Coleções ---------------- */
-
-export async function saveShopCollection(
-  id: string | null,
-  _: FormState,
-  f: FormData,
-): Promise<FormState> {
-  await requireAdmin();
-  const namePt = str(f, "namePt");
-  if (!namePt) return { error: "O nome (PT) é obrigatório." };
-  const area = str(f, "area");
-  const img = await imageFromForm(f, "image", {
-    folder: "loja",
-    title: `colecao-${namePt}`,
-  });
-  if ("error" in img) return img;
-  const db = getDb();
-  const values: typeof shopCollections.$inferInsert = {
-    namePt,
-    nameEn: orNull(str(f, "nameEn")),
-    descPt: orNull(str(f, "descPt")),
-    descEn: orNull(str(f, "descEn")),
-    active: f.get("active") === "on",
-    area: isArea(area) ? area : null,
-    image: img.image,
-    slug: await freeSlug(
-      shopCollections,
-      slugify(str(f, "slug") || namePt),
-      id,
-    ),
-  };
-  let target = id;
-  if (id)
-    await db
-      .update(shopCollections)
-      .set(values)
-      .where(eq(shopCollections.id, id));
-  else {
-    const [r] = await db
-      .select({ m: max(shopCollections.sort) })
-      .from(shopCollections);
-    values.sort = (r?.m ?? -10) + 10;
-    target = (
-      await db
-        .insert(shopCollections)
-        .values(values)
-        .returning({ id: shopCollections.id })
-    )[0].id;
-  }
-  await log(id ? "shop-collection-update" : "shop-collection-create", {
-    id: target,
-    name: namePt,
-  });
-  refresh(`${BO}/colecoes`);
-  if (!id) redirect(`${BO}/colecoes/${target}?ok=1`);
-  return { ok: "Guardado." };
-}
-
-export async function deleteShopCollection(id: string) {
-  await requireAdmin();
-  const [c] = await getDb()
-    .delete(shopCollections)
-    .where(eq(shopCollections.id, id))
-    .returning({ name: shopCollections.namePt });
-  await log("shop-collection-delete", { id, name: c?.name });
-  refresh(`${BO}/colecoes`);
-  redirect(`${BO}/colecoes`);
-}
-
-export async function reorderShopCollections(ids: string[]) {
-  await requireAdmin();
-  const group = await getDb()
-    .select({ id: shopCollections.id })
-    .from(shopCollections);
-  const r = await saveOrder(
-    ids,
-    group.map((x) => x.id),
-    (t, cid, sort) =>
-      t
-        .update(shopCollections)
-        .set({ sort })
-        .where(eq(shopCollections.id, cid)),
-  );
-  if (!r.error) refresh(`${BO}/colecoes`);
-  return r;
-}
-
-/** Ordem dos produtos dentro de uma coleção. */
-export async function reorderCollectionProducts(
-  collectionId: string,
-  ids: string[],
-) {
-  await requireAdmin();
-  const group = await getDb()
-    .select({ id: shopProductCollections.productId })
-    .from(shopProductCollections)
-    .where(eq(shopProductCollections.collectionId, collectionId));
-  const r = await saveOrder(
-    ids,
-    group.map((x) => x.id),
-    (t, pid, sort) =>
-      t
-        .update(shopProductCollections)
-        .set({ sort })
-        .where(
-          and(
-            eq(shopProductCollections.collectionId, collectionId),
-            eq(shopProductCollections.productId, pid),
-          ),
-        ),
-  );
-  if (!r.error) refresh(`${BO}/colecoes/${collectionId}`);
-  return r;
-}
-
 /* ---------------- Produtos ---------------- */
 
 const intField = (v: string, min = 0) =>
@@ -413,10 +296,6 @@ export async function saveShopProduct(
     .getAll("cat")
     .map(String)
     .filter((x) => UUID.test(x));
-  const collIds = f
-    .getAll("coll")
-    .map(String)
-    .filter((x) => UUID.test(x));
   let target = id;
   let initial = 0;
   if (!id) {
@@ -443,36 +322,6 @@ export async function saveShopProduct(
       await t
         .insert(shopProductCategories)
         .values(catIds.map((categoryId) => ({ productId: pid, categoryId })));
-    // Coleções: mantém a ordem das que ficam; as novas entram no fim.
-    const prev = await t
-      .select()
-      .from(shopProductCollections)
-      .where(eq(shopProductCollections.productId, pid));
-    const gone = prev
-      .filter((p) => !collIds.includes(p.collectionId))
-      .map((p) => p.collectionId);
-    if (gone.length)
-      await t
-        .delete(shopProductCollections)
-        .where(
-          and(
-            eq(shopProductCollections.productId, pid),
-            inArray(shopProductCollections.collectionId, gone),
-          ),
-        );
-    for (const cid of collIds.filter(
-      (c) => !prev.some((p) => p.collectionId === c),
-    )) {
-      const [m] = await t
-        .select({ m: max(shopProductCollections.sort) })
-        .from(shopProductCollections)
-        .where(eq(shopProductCollections.collectionId, cid));
-      await t.insert(shopProductCollections).values({
-        productId: pid,
-        collectionId: cid,
-        sort: (m?.m ?? -10) + 10,
-      });
-    }
     if (!id && initial > 0)
       await t.insert(shopStockMovements).values({
         productId: pid,
@@ -559,14 +408,6 @@ export async function duplicateShopProduct(id: string) {
       await t
         .insert(shopProductCategories)
         .values(cats.map((c) => ({ ...c, productId: n.id })));
-    const colls = await t
-      .select()
-      .from(shopProductCollections)
-      .where(eq(shopProductCollections.productId, id));
-    if (colls.length)
-      await t
-        .insert(shopProductCollections)
-        .values(colls.map((c) => ({ ...c, productId: n.id })));
     return n.id;
   });
   await log("shop-product-duplicate", { from: id, id: newId, name: p.namePt });
