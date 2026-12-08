@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
+import { useActionState } from "react";
 import { createSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
 import { Select } from "@/components/backoffice/Select";
@@ -9,72 +8,47 @@ import { Select } from "@/components/backoffice/Select";
 /**
  * Nova pré-reserva: email, telefone, nº de alunos, data e atividade. Ao guardar,
  * a escola recebe um email com o link para o formulário já preenchido.
+ * Usado no painel lateral do calendário (a data vem do dia escolhido).
  */
 export function SchoolPrebookingForm({
   activities,
   minDate,
+  date,
   onDone,
+  onCancel,
 }: {
   activities: string[];
   minDate: string;
-  /** Chamado depois de criar com sucesso (ex.: fechar o modal). */
-  onDone?: () => void;
+  /** Dia escolhido no calendário (AAAA-MM-DD). */
+  date: string;
+  /** Depois de criar com sucesso (recebe a mensagem a mostrar). */
+  onDone?: (message: string) => void;
+  onCancel?: () => void;
 }) {
-  // Depois de criar, o formulário é montado de novo (limpa também as listas de escolha).
-  const [round, setRound] = useState(0);
-  const dateRef = useRef<HTMLInputElement>(null);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, f) => {
     const r = await createSchoolPrebooking(prev, f);
-    if (r.ok) {
-      setRound((n) => n + 1);
-      onDone?.();
-    }
+    if (r.ok) onDone?.(r.ok);
     return r;
   }, {});
 
   return (
-    <form key={round} action={action} className="bo-form">
-      <div className="bo-form-row">
-        <label>
-          Email da escola / professor
-          <input autoComplete="off" maxLength={200} name="email" required type="email" />
-        </label>
-        <label>
-          Telefone
-          <input autoComplete="off" maxLength={40} name="phone" required type="tel" />
-        </label>
-      </div>
-      <div className="bo-form-row">
-        <label>
-          Nº de alunos
-          <input inputMode="numeric" max={1000} min={1} name="students" required type="number" />
-        </label>
-        <div className="bo-date-cal">
-          <label>
-            Data da visita
-            <input ref={dateRef} min={minDate} name="visitDate" required type="date" />
-          </label>
-          <CalendarDialog
-            label="Ver calendário e marés"
-            className="bo-btn-sm"
-            initialDate={() => dateRef.current?.value || undefined}
-            onPick={(d) => {
-              if (dateRef.current) dateRef.current.value = d;
-            }}
-          />
-        </div>
-        <label>
-          Idioma do email
-          <Select
-            name="locale"
-            defaultValue="pt"
-            options={[
-              { value: "pt", label: "Português" },
-              { value: "en", label: "English" },
-            ]}
-          />
-        </label>
-      </div>
+    <form action={action} className="bo-form">
+      <label>
+        Data da visita
+        <input defaultValue={date} min={minDate} name="visitDate" required type="date" />
+      </label>
+      <label>
+        Email da escola / professor
+        <input autoComplete="off" maxLength={200} name="email" required type="email" />
+      </label>
+      <label>
+        Telefone
+        <input autoComplete="off" maxLength={40} name="phone" required type="tel" />
+      </label>
+      <label>
+        Nº de alunos
+        <input inputMode="numeric" max={1000} min={1} name="students" required type="number" />
+      </label>
       <label>
         Atividade
         <Select
@@ -83,24 +57,35 @@ export function SchoolPrebookingForm({
           options={[{ value: "", label: "Escolha a atividade…" }, ...activities.map((a, i) => ({ value: String(i), label: a }))]}
         />
       </label>
+      <label>
+        Idioma do email
+        <Select
+          name="locale"
+          defaultValue="pt"
+          options={[
+            { value: "pt", label: "Português" },
+            { value: "en", label: "English" },
+          ]}
+        />
+      </label>
       {state.error && (
         <p className="bo-msg bad" role="alert">
           {state.error}
         </p>
       )}
-      {state.ok && (
-        <p className="bo-msg ok" role="status">
-          {state.ok}
-        </p>
-      )}
-      <div>
+      <div className="bo-row-actions">
         <button className="btn btn-az" disabled={pending} type="submit">
           {pending ? "A enviar…" : "Criar e enviar email"}
         </button>
+        {onCancel && (
+          <button className="bo-btn-sm" type="button" onClick={onCancel}>
+            Cancelar
+          </button>
+        )}
       </div>
       <p className="bo-muted">
-        A escola recebe um email com um link para o formulário de pedido de visita, com estes dados já preenchidos. Até a escola o enviar, fica nesta lista como
-        &quot;Pré-reserva&quot;; depois passa a pedido Pendente.
+        A escola recebe um email com um link para o formulário de pedido de visita, com estes dados já preenchidos. Até a escola o enviar, fica na lista
+        como &quot;Pré-reserva&quot;; depois passa a pedido Pendente.
       </p>
     </form>
   );

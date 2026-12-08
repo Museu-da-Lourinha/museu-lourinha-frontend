@@ -11,7 +11,6 @@ import { mailConfigured } from "@/lib/bilheteira/email/send";
 import { cancelSchoolPrebooking, resendSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import { EditLink } from "@/components/backoffice/EditLink";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
-import { SchoolPrebookingDialog } from "@/components/backoffice/SchoolPrebookingDialog";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 
 export const metadata = { title: "Visitas escolares" };
@@ -82,10 +81,7 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
             Pedidos de marcação feitos no site (página Visitar) e pré-reservas feitas pela equipa. O Museu recebe também um email por cada pedido.
           </p>
         </div>
-        <div className="bo-title-actions">
-          <CalendarDialog label="Calendário e marés" />
-          <SchoolPrebookingDialog activities={ACTIVITIES} minDate={tomorrow} />
-        </div>
+        <CalendarDialog activities={ACTIVITIES} minDate={tomorrow} />
       </div>
       {mailOff && (
         <p className="bo-msg bad" role="alert">

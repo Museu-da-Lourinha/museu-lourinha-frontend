@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { loadCalendarMonth, type CalendarDay, type CalendarMonth } from "@/lib/backoffice/calendar-actions";
+import { SchoolPrebookingForm } from "@/components/backoffice/SchoolPrebookingForm";
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const STATUS: Record<string, string> = { pendente: "Pendente", confirmada: "Confirmada" };
@@ -29,64 +30,60 @@ const Wave = () => (
 );
 
 /**
- * Calendário do backoffice num modal: visitas escolares, pré-reservas, eventos do
- * Outlook (quando ligado) e, em cada dia, as janelas de maré baixa nas praias da
- * Lourinhã. Com `onPick`, mostra "Escolher este dia" (ex.: no formulário da pré-reserva).
+ * "Marcar pré-reserva": abre o calendário num modal com as visitas escolares, as
+ * pré-reservas, os eventos do Outlook (quando ligado) e as janelas de maré baixa de
+ * cada dia. Ao passar por cima de um dia aparece "Pré-reservar"; o formulário abre
+ * no painel à direita, com a data desse dia.
  */
-export function CalendarDialog({
-  label = "Calendário",
-  className = "btn btn-ol",
-  initialDate,
-  onPick,
-}: {
-  label?: string;
-  className?: string;
-  /** Dia a abrir (AAAA-MM-DD); por omissão, hoje. */
-  initialDate?: () => string | undefined;
-  onPick?: (date: string) => void;
-}) {
+export function CalendarDialog({ activities, minDate, label = "Marcar pré-reserva" }: { activities: string[]; minDate: string; label?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [month, setMonth] = useState(() => todayLisbon().slice(0, 7));
   const [data, setData] = useState<CalendarMonth | null>(null);
   const [error, setError] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string>(() => todayLisbon());
+  /** Dia com o formulário aberto no painel (null = o painel mostra o dia selecionado). */
+  const [formDate, setFormDate] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   /** Muda para um mês e carrega-o. */
   const go = async (m: string) => {
     setMonth(m);
     setError(false);
     try {
-      const d = await loadCalendarMonth(m);
-      setData(d);
+      setData(await loadCalendarMonth(m));
     } catch {
       setError(true);
     }
   };
 
   const open = () => {
-    const start = initialDate?.() || todayLisbon();
-    setSelected(start);
-    go(start.slice(0, 7));
+    const today = todayLisbon();
+    setSelected(today);
+    setFormDate(null);
+    setDone(null);
+    go(today.slice(0, 7));
     ref.current?.showModal();
+  };
+
+  const startForm = (date: string) => {
+    setSelected(date);
+    setFormDate(date);
+    setDone(null);
   };
 
   const days = data?.month === month ? data.days : null;
   const [y, m] = month.split("-").map(Number);
   const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // segunda = 0
-  const sel: CalendarDay | undefined = days?.find((d) => d.date === selected);
   const today = todayLisbon();
+  const sel: CalendarDay | undefined = days?.find((d) => d.date === selected);
+  const bookable = (date: string) => date >= minDate;
 
   return (
     <>
-      <button className={className} type="button" aria-haspopup="dialog" onClick={open}>
-        {label}
+      <button className="btn btn-az" type="button" aria-haspopup="dialog" onClick={open}>
+        + {label}
       </button>
-      <dialog
-        ref={ref}
-        className="bo-modal bo-cal-modal"
-        aria-labelledby="cal-title"
-        onClick={(e) => e.target === ref.current && ref.current?.close()}
-      >
+      <dialog ref={ref} className="bo-modal bo-cal-modal" aria-labelledby="cal-title" onClick={(e) => e.target === ref.current && ref.current?.close()}>
         <div className="bo-modal-in">
           <div className="bo-modal-head">
             <div className="bo-cal-nav">
@@ -99,10 +96,14 @@ export function CalendarDialog({
               <button type="button" className="bo-btn-sm" aria-label="Mês seguinte" onClick={() => go(shift(month, 1))}>
                 ›
               </button>
-              <button type="button" className="bo-btn-sm" onClick={() => {
-                setSelected(today);
-                go(today.slice(0, 7));
-              }}>
+              <button
+                type="button"
+                className="bo-btn-sm"
+                onClick={() => {
+                  setSelected(today);
+                  go(today.slice(0, 7));
+                }}
+              >
                 Hoje
               </button>
             </div>
@@ -134,93 +135,124 @@ export function CalendarDialog({
           {data?.outlook === "error" && <p className="bo-msg bad">Não foi possível ler o calendário do Outlook. As visitas e as marés estão atualizadas.</p>}
           {error && <p className="bo-msg bad">Não foi possível carregar o calendário. Tente de novo.</p>}
 
-          <div className="bo-cal" aria-busy={!days}>
-            {WEEKDAYS.map((w) => (
-              <div key={w} className="bo-cal-wd">
-                {w}
-              </div>
-            ))}
-            {Array.from({ length: lead }, (_, i) => (
-              <div key={`l${i}`} className="bo-cal-cell empty" />
-            ))}
-            {(days ?? Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => ({ date: `${month}-${String(i + 1).padStart(2, "0")}`, tides: [], items: [] }))).map(
-              (d) => (
-                <button
-                  key={d.date}
-                  type="button"
-                  className={`bo-cal-cell${d.date === selected ? " on" : ""}${d.date === today ? " today" : ""}${d.date < today ? " past" : ""}`}
-                  aria-pressed={d.date === selected}
-                  aria-label={`${dayLabel(d.date)}${d.items.length ? `, ${d.items.length} marcaç${d.items.length === 1 ? "ão" : "ões"}` : ""}`}
-                  onClick={() => setSelected(d.date)}
-                >
-                  <span className="bo-cal-n">{Number(d.date.slice(8))}</span>
-                  {d.tides.map((t) => (
-                    <span key={t.low} className="bo-cal-tide">
-                      <Wave />
-                      {t.from}–{t.to}
-                    </span>
-                  ))}
-                  {d.items.slice(0, 3).map((it) => (
-                    <span key={it.kind + it.id} className={`bo-cal-chip k-${it.kind}`}>
-                      {"time" in it && it.time ? `${it.time.slice(0, 5)} ` : ""}
-                      {it.title}
-                    </span>
-                  ))}
-                  {d.items.length > 3 && <span className="bo-cal-more">+{d.items.length - 3}</span>}
-                </button>
-              ),
-            )}
-          </div>
-
-          {sel && (
-            <section className="bo-cal-day" aria-label={dayLabel(sel.date)}>
-              <div className="bo-cal-day-head">
-                <h3>{dayLabel(sel.date)}</h3>
-                {onPick && sel.date > today && (
-                  <button
-                    type="button"
-                    className="btn btn-az"
-                    onClick={() => {
-                      onPick(sel.date);
-                      ref.current?.close();
-                    }}
+          <div className="bo-cal-body">
+            <div className="bo-cal" aria-busy={!days}>
+              {WEEKDAYS.map((w) => (
+                <div key={w} className="bo-cal-wd">
+                  {w}
+                </div>
+              ))}
+              {Array.from({ length: lead }, (_, i) => (
+                <div key={`l${i}`} className="bo-cal-cell empty" />
+              ))}
+              {(days ?? Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => ({ date: `${month}-${String(i + 1).padStart(2, "0")}`, tides: [], items: [] }))).map(
+                (d) => (
+                  <div
+                    key={d.date}
+                    className={`bo-cal-cell${d.date === selected ? " on" : ""}${d.date === today ? " today" : ""}${d.date < today ? " past" : ""}${d.date === formDate ? " form" : ""}`}
                   >
-                    Escolher este dia
-                  </button>
-                )}
-              </div>
-              <p className="bo-cal-tides">
-                <strong>Maré baixa:</strong>{" "}
-                {sel.tides.length ? sel.tides.map((t) => `das ${t.from} às ${t.to}`).join(" · ") : "—"}
-              </p>
-              {sel.items.length ? (
-                <ul className="bo-cal-list">
-                  {sel.items.map((it) => (
-                    <li key={it.kind + it.id} className={`k-${it.kind}`}>
-                      {it.kind === "visit" && (
-                        <a href={`/backoffice/visitas-escolares/${it.id}`}>
-                          <b>{it.time}</b> {it.title} · {it.activity} · {it.students} alunos · {STATUS[it.status] ?? it.status}
-                        </a>
-                      )}
-                      {it.kind === "pre" && (
-                        <span>
-                          <b>Pré-reserva</b> {it.title} · {it.activity} · {it.students} alunos
-                        </span>
-                      )}
-                      {it.kind === "outlook" && (
-                        <span>
-                          <b>{it.time ?? "Dia inteiro"}</b> {it.title}
-                          {it.location ? ` · ${it.location}` : ""}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="bo-muted">Nada marcado neste dia.</p>
+                    <button
+                      type="button"
+                      className="bo-cal-hit"
+                      aria-pressed={d.date === selected}
+                      aria-label={`${dayLabel(d.date)}${d.items.length ? `, ${d.items.length} marcaç${d.items.length === 1 ? "ão" : "ões"}` : ""}`}
+                      onClick={() => {
+                        setSelected(d.date);
+                        setFormDate(null);
+                        setDone(null);
+                      }}
+                    />
+                    <span className="bo-cal-n">{Number(d.date.slice(8))}</span>
+                    {d.tides.map((t) => (
+                      <span key={t.low} className="bo-cal-tide">
+                        <Wave />
+                        {t.from}–{t.to}
+                      </span>
+                    ))}
+                    {d.items.slice(0, 3).map((it) => (
+                      <span key={it.kind + it.id} className={`bo-cal-chip k-${it.kind}`}>
+                        {"time" in it && it.time ? `${it.time.slice(0, 5)} ` : ""}
+                        {it.title}
+                      </span>
+                    ))}
+                    {d.items.length > 3 && <span className="bo-cal-more">+{d.items.length - 3}</span>}
+                    {bookable(d.date) && (
+                      <button type="button" className="bo-cal-pre" aria-label={`Pré-reservar ${dayLabel(d.date)}`} onClick={() => startForm(d.date)}>
+                        Pré-reservar
+                      </button>
+                    )}
+                  </div>
+                ),
               )}
-            </section>
-          )}
+            </div>
+
+            <aside className="bo-cal-side" aria-label={formDate ? "Nova pré-reserva" : sel ? dayLabel(sel.date) : "Dia"}>
+              {sel && (
+                <>
+                  <h3>{formDate ? "Nova pré-reserva" : dayLabel(sel.date)}</h3>
+                  {formDate && <p className="bo-cal-side-date">{dayLabel(sel.date)}</p>}
+                  <p className="bo-cal-tides">
+                    <strong>Maré baixa:</strong> {sel.tides.length ? sel.tides.map((t) => `das ${t.from} às ${t.to}`).join(" · ") : "—"}
+                  </p>
+                </>
+              )}
+              {done && (
+                <p className="bo-msg ok" role="status">
+                  {done}
+                </p>
+              )}
+              {formDate ? (
+                <SchoolPrebookingForm
+                  key={formDate}
+                  activities={activities}
+                  minDate={minDate}
+                  date={formDate}
+                  onCancel={() => setFormDate(null)}
+                  onDone={(msg) => {
+                    setDone(msg);
+                    setFormDate(null);
+                    go(month);
+                  }}
+                />
+              ) : (
+                sel && (
+                  <>
+                    {sel.items.length ? (
+                      <ul className="bo-cal-list">
+                        {sel.items.map((it) => (
+                          <li key={it.kind + it.id} className={`k-${it.kind}`}>
+                            {it.kind === "visit" && (
+                              <a href={`/backoffice/visitas-escolares/${it.id}`}>
+                                <b>{it.time}</b> {it.title} · {it.activity} · {it.students} alunos · {STATUS[it.status] ?? it.status}
+                              </a>
+                            )}
+                            {it.kind === "pre" && (
+                              <span>
+                                <b>Pré-reserva</b> {it.title} · {it.activity} · {it.students} alunos
+                              </span>
+                            )}
+                            {it.kind === "outlook" && (
+                              <span>
+                                <b>{it.time ?? "Dia inteiro"}</b> {it.title}
+                                {it.location ? ` · ${it.location}` : ""}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="bo-muted">Nada marcado neste dia.</p>
+                    )}
+                    {bookable(sel.date) && (
+                      <button type="button" className="btn btn-az bo-cal-side-pre" onClick={() => startForm(sel.date)}>
+                        Pré-reservar este dia
+                      </button>
+                    )}
+                  </>
+                )
+              )}
+            </aside>
+          </div>
         </div>
       </dialog>
     </>

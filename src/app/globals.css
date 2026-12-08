@@ -2505,21 +2505,93 @@
 
 /* Backoffice: calendário (visitas, pré-reservas, Outlook e marés) num modal. */
 @layer components {
-  .bo-title-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .bo-date-cal {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .bo-date-cal .bo-btn-sm {
-    align-self: flex-start;
-  }
   .bo-cal-modal {
-    width: min(1180px, calc(100vw - 32px));
+    width: min(1440px, calc(100vw - 32px));
+  }
+  .bo-cal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+  }
+  .bo-cal-side {
+    position: sticky;
+    top: 0;
+    padding: 16px 18px;
+    background: var(--paper);
+    border-top: 4px solid var(--azulao);
+  }
+  .bo-cal-side h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--azulao);
+    margin: 0;
+  }
+  .bo-cal-side-date {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+  .bo-cal-side .bo-form {
+    margin-top: 6px;
+  }
+  .bo-cal-side .bo-cal-list li {
+    background: #fff;
+  }
+  .bo-cal-side-pre {
+    margin-top: 14px;
+  }
+  .bo-cal-hit {
+    position: absolute;
+    inset: 0;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .bo-cal-hit:focus-visible {
+    outline: 2px solid var(--azulao);
+    outline-offset: -2px;
+  }
+  .bo-cal-cell > :not(.bo-cal-hit):not(.bo-cal-pre) {
+    pointer-events: none;
+    position: relative;
+  }
+  .bo-cal-pre {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    align-self: stretch;
+    padding: 4px 6px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--azulao);
+    border: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .bo-cal-cell:hover .bo-cal-pre,
+  .bo-cal-cell:focus-within .bo-cal-pre,
+  .bo-cal-cell.form .bo-cal-pre {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .bo-cal-pre {
+      display: none;
+    }
+  }
+  @media (max-width: 1100px) {
+    .bo-cal-body {
+      grid-template-columns: 1fr;
+    }
+    .bo-cal-side {
+      position: static;
+    }
   }
   .bo-cal-nav {
     display: flex;
@@ -2574,7 +2646,8 @@
     padding: 4px 6px;
   }
   .bo-cal-cell {
-    min-height: 104px;
+    position: relative;
+    min-height: 112px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -2596,10 +2669,8 @@
   .bo-cal-cell.past {
     opacity: 0.55;
   }
-  .bo-cal-cell:hover,
-  .bo-cal-cell:focus-visible {
+  .bo-cal-cell:not(.empty):hover {
     border-color: var(--azulao);
-    outline: none;
   }
   .bo-cal-cell.on {
     border: 2px solid var(--azulao);
@@ -2656,25 +2727,6 @@
   .bo-cal-more {
     color: var(--muted);
   }
-  .bo-cal-day {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .bo-cal-day-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .bo-cal-day h3 {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--azulao);
-    margin: 0;
-  }
   .bo-cal-tides {
     margin: 8px 0;
     color: #1d6f8f;
@@ -2704,7 +2756,8 @@
     .bo-cal-cell .bo-cal-chip {
       display: none;
     }
-    .bo-cal-cell .bo-cal-more {
+    .bo-cal-cell .bo-cal-more,
+    .bo-cal-cell .bo-cal-pre {
       display: none;
     }
     .bo-cal-wd {
