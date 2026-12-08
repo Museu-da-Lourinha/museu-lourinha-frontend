@@ -2502,3 +2502,215 @@
     gap: 12px 24px;
   }
 }
+
+/* Backoffice: calendário (visitas, pré-reservas, Outlook e marés) num modal. */
+@layer components {
+  .bo-title-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .bo-date-cal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bo-date-cal .bo-btn-sm {
+    align-self: flex-start;
+  }
+  .bo-cal-modal {
+    width: min(1180px, calc(100vw - 32px));
+  }
+  .bo-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .bo-cal-nav .bo-h2 {
+    margin: 0;
+    min-width: 11ch;
+    text-align: center;
+  }
+  .bo-cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .bo-cal-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bo-cal-legend i {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+  }
+  .bo-cal-note {
+    font-size: 13px;
+    margin: 0 0 10px;
+  }
+  .bo-cal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .bo-cal[aria-busy="true"] {
+    opacity: 0.6;
+  }
+  .bo-cal-wd {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 4px 6px;
+  }
+  .bo-cal-cell {
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 6px;
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 12px;
+    color: var(--ink);
+    cursor: pointer;
+    min-width: 0;
+  }
+  .bo-cal-cell.empty {
+    background: none;
+    cursor: default;
+  }
+  .bo-cal-cell.past {
+    opacity: 0.55;
+  }
+  .bo-cal-cell:hover,
+  .bo-cal-cell:focus-visible {
+    border-color: var(--azulao);
+    outline: none;
+  }
+  .bo-cal-cell.on {
+    border: 2px solid var(--azulao);
+    padding: 5px;
+    background: #fff;
+  }
+  .bo-cal-n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .bo-cal-cell.today .bo-cal-n {
+    color: #fff;
+    background: var(--azulao);
+    align-self: flex-start;
+    padding: 0 6px;
+  }
+  .bo-cal-tide {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #1d6f8f;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bo-cal-chip {
+    display: block;
+    padding: 1px 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 3px solid;
+    background: #fff;
+  }
+  .k-visit {
+    border-color: var(--azulao);
+    background-color: var(--azulao);
+  }
+  .k-pre {
+    border-color: #c9b400;
+    background-color: #c9b400;
+  }
+  .k-outlook {
+    border-color: #0f6cbd;
+    background-color: #0f6cbd;
+  }
+  .bo-cal-chip.k-visit,
+  .bo-cal-chip.k-pre,
+  .bo-cal-chip.k-outlook,
+  .bo-cal-list li {
+    background-color: #fff;
+  }
+  .bo-cal-more {
+    color: var(--muted);
+  }
+  .bo-cal-day {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .bo-cal-day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bo-cal-day h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--azulao);
+    margin: 0;
+  }
+  .bo-cal-tides {
+    margin: 8px 0;
+    color: #1d6f8f;
+  }
+  .bo-cal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .bo-cal-list li {
+    border-left-width: 4px;
+    border-left-style: solid;
+    padding: 6px 10px;
+    background: var(--paper);
+  }
+  @media (max-width: 760px) {
+    .bo-modal-in {
+      padding: 18px 14px 20px;
+    }
+    .bo-cal-cell {
+      min-height: 52px;
+      padding: 4px;
+    }
+    .bo-cal-cell .bo-cal-tide,
+    .bo-cal-cell .bo-cal-chip {
+      display: none;
+    }
+    .bo-cal-cell .bo-cal-more {
+      display: none;
+    }
+    .bo-cal-wd {
+      padding: 2px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+  }
+}

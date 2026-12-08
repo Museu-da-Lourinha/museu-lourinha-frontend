@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 import { createSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import type { FormState } from "@/lib/backoffice/catalog-actions";
 import { Select } from "@/components/backoffice/Select";
@@ -21,6 +22,7 @@ export function SchoolPrebookingForm({
 }) {
   // Depois de criar, o formulário é montado de novo (limpa também as listas de escolha).
   const [round, setRound] = useState(0);
+  const dateRef = useRef<HTMLInputElement>(null);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, f) => {
     const r = await createSchoolPrebooking(prev, f);
     if (r.ok) {
@@ -47,10 +49,20 @@ export function SchoolPrebookingForm({
           Nº de alunos
           <input inputMode="numeric" max={1000} min={1} name="students" required type="number" />
         </label>
-        <label>
-          Data da visita
-          <input min={minDate} name="visitDate" required type="date" />
-        </label>
+        <div className="bo-date-cal">
+          <label>
+            Data da visita
+            <input ref={dateRef} min={minDate} name="visitDate" required type="date" />
+          </label>
+          <CalendarDialog
+            label="Ver calendário e marés"
+            className="bo-btn-sm"
+            initialDate={() => dateRef.current?.value || undefined}
+            onPick={(d) => {
+              if (dateRef.current) dateRef.current.value = d;
+            }}
+          />
+        </div>
         <label>
           Idioma do email
           <Select
