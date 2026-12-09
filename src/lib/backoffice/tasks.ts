@@ -5,6 +5,7 @@ import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 import { currentYear } from "@/lib/socios/tiers";
 import { stockRows } from "@/lib/backoffice/shop-queries";
 import { LOW_STOCK } from "@/lib/shop/catalog";
+import { SITE_V2 } from "@/lib/features";
 
 /**
  * "Por fazer" do backoffice (sino de notificações e página inicial).
@@ -67,7 +68,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
         ),
       )
       .then(n),
-    isAdmin
+    SITE_V2 && isAdmin
       ? stockRows().then((rows) => rows.filter((r) => r.status === "published" && r.active && r.stock <= LOW_STOCK))
       : Promise.resolve([]),
   ]);
@@ -97,7 +98,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
       href: "/backoffice/visitas-escolares?ver=pendentes",
       urgent: prePast > 0,
     });
-  if (joins)
+  if (joins && SITE_V2)
     tasks.push({
       key: "inscricoes",
       count: joins,
@@ -105,7 +106,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
       detail: "Inscreveram-se no site mas não pagaram a 1.ª quota",
       href: "/backoffice/socios?ver=pendentes",
     });
-  if (unpaid)
+  if (unpaid && SITE_V2)
     tasks.push({
       key: "quotas",
       count: unpaid,

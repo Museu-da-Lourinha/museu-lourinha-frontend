@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { SITE_V2 } from "@/lib/features";
 import { PageHero } from "@/components/site/PageHero";
 import { SubNav } from "@/components/site/SubNav";
 import { PageMotion } from "@/components/site/SiteMotion";
@@ -20,12 +21,20 @@ const SECTIONS = ["ser-guardiao", "formas-de-apoio", "junte-se-aos-guardioes"];
  * Individual, Jovem e Família: inscrição e pagamento online (/socios/aderir).
  * Mecenas/Empresas: valor combinado com o Museu, por email (assunto em PT: é o Museu que o lê).
  */
-const PRICE_LINKS = [
-  "/socios/aderir?modalidade=individual",
-  "/socios/aderir?modalidade=jovem",
-  "/socios/aderir?modalidade=familia",
-  "mailto:geral@museulourinha.org?subject=Apoio%20Mecenas%2FEmpresas",
-];
+const PRICE_LINKS = SITE_V2
+  ? [
+      "/socios/aderir?modalidade=individual",
+      "/socios/aderir?modalidade=jovem",
+      "/socios/aderir?modalidade=familia",
+      "mailto:geral@museulourinha.org?subject=Apoio%20Mecenas%2FEmpresas",
+    ]
+  : [
+      // Sem o site v2 (sem pagamentos online): pedido por email, como no protótipo.
+      "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Individual",
+      "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Jovem%2FEstudante",
+      "mailto:geral@museulourinha.org?subject=Quotas%20de%20associa%C3%A7%C3%A3o%3A%20Fam%C3%ADlia",
+      "mailto:geral@museulourinha.org?subject=Apoio%20Mecenas%2FEmpresas",
+    ];
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -106,7 +115,7 @@ export default async function GuardioesPage({ params }: Props) {
           <p className="reveal" style={{ marginTop: 24, color: "var(--muted)" }}>
             {t("ways.payment")}
           </p>
-          <p className="reveal socio-arealink">{t.rich("ways.memberArea", { a: (c) => <Link href="/socios">{c}</Link> })}</p>
+          {SITE_V2 && <p className="reveal socio-arealink">{t.rich("ways.memberArea", { a: (c) => <Link href="/socios">{c}</Link> })}</p>}
         </div>
       </section>
 

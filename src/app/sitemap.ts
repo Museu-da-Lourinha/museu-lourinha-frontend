@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { ROUTES } from "@/data/navigation";
 import { OWN_SHOP } from "@/lib/bilheteira/catalog";
+import { SITE_V2 } from "@/lib/features";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { absUrl } from "@/lib/seo";
 
@@ -21,7 +22,7 @@ const PAGES: Page[] = [
   { path: ROUTES.geal, changeFrequency: "monthly", priority: 0.6 },
   { path: ROUTES.guardioes, changeFrequency: "monthly", priority: 0.6 },
   { path: ROUTES.apoiar, changeFrequency: "monthly", priority: 0.6 },
-  { path: ROUTES.loja, changeFrequency: "monthly", priority: 0.5 },
+  ...(SITE_V2 ? [{ path: ROUTES.loja, changeFrequency: "monthly", priority: 0.5 } as Page] : []),
 ];
 
 /** Produtos ativos da bilheteira própria. Se a base de dados falhar, o sitemap sai sem eles. */

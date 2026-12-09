@@ -5,6 +5,7 @@ import { dateLong } from "@/lib/backoffice/format";
 import { ACTIVITIES } from "@/lib/school-visits";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 import { pendingTasks } from "@/lib/backoffice/tasks";
+import { SITE_V2 } from "@/lib/features";
 
 export const metadata = { title: "Início" };
 
@@ -30,13 +31,15 @@ export default async function InicioPage() {
           <strong>Pré-reservas</strong>
           <span>Calendário com marés; marcar uma visita escolar</span>
         </CalendarDialog>
-        <Link className="bo-home-action" href="/backoffice/bilheteira/checkin">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" strokeLinecap="round" />
-          </svg>
-          <strong>Check-in</strong>
-          <span>Validar bilhetes à entrada</span>
-        </Link>
+        {SITE_V2 && (
+          <Link className="bo-home-action" href="/backoffice/bilheteira/checkin">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" strokeLinecap="round" />
+            </svg>
+            <strong>Check-in</strong>
+            <span>Validar bilhetes à entrada</span>
+          </Link>
+        )}
       </div>
 
       <section aria-labelledby="todo-h" className="bo-todo">

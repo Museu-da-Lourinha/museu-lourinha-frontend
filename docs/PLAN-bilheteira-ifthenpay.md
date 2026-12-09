@@ -7,13 +7,13 @@ Estudo de base: https://claude.ai/artifact/CscHF5Jjj1LHxf9tZffiBV (30/11/2026).
 
 Sem as chaves da ifthenpay, o site publicado volta a usar o **widget do Regiondo** na Bilheteira, com o estilo do site (`RegiondoWidget` + `regiondo-theme.ts`). Todo o código da bilheteira própria continua no `main`; só está desligado.
 
-- **Interruptor:** `NEXT_PUBLIC_BILHETEIRA` no Vercel. `regiondo` (Production) mostra o widget; `propria` (Preview e `.env.local`) mostra a bilheteira própria. As páginas de produto, encomenda e a API de encomendas respondem 404 em modo Regiondo.
+- **Interruptor:** `NEXT_PUBLIC_BILHETEIRA` no Vercel, lido em `src/lib/features.ts` (`SITE_V2`). `regiondo` (Production) mostra o widget e esconde todo o site v2: bilheteira própria, Loja do Museu e área de sócio (páginas em 404, links fora do menu, rodapé, Ser Guardião, sitemap e pesquisa) e, no backoffice, Estatísticas, Bilheteira, Sócios e Loja (e as tarefas do sino que lhes dizem respeito). Ser Guardião volta aos pedidos por email, como no protótipo. `propria` (Preview e `.env.local`) liga tudo.
+- **Branch `site_v2`:** o estado completo do site v2 em 09/12/2026, antes deste interruptor.
 - **Ponto de restauro:** tag git `bilheteira-propria-v1` (commit 5ab283e), o último estado com a bilheteira própria ligada em produção.
 - **Para voltar à bilheteira própria:**
   1. Pôr no Vercel (Production) `IFTHENPAY_GATEWAY_KEY`, `IFTHENPAY_ANTI_PHISHING_KEY` e `IFTHENPAY_BACKOFFICE_KEY`, e ativar o callback.
   2. Mudar `NEXT_PUBLIC_BILHETEIRA` para `propria` e fazer redeploy (é uma variável `NEXT_PUBLIC`, entra no build).
   3. Testar uma compra real de baixo valor e o email do bilhete.
-- **Também dependem da ifthenpay:** o pagamento online das quotas de sócio (`/socios/aderir`, ligado a partir de Ser Guardião) e o checkout da Loja do Museu (fechada/aberta no backoffice).
 - **Estudo de custos** (hoje vs. Vercel + ifthenpay + Vendus + Microsoft 365): `docs/custos-site-museu.html`.
 
 ## Objetivo

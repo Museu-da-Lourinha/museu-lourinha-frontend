@@ -10,6 +10,7 @@ import { SiteMotion } from "@/components/site/SiteMotion";
 import { Lightbox } from "@/components/site/Lightbox";
 import { JsonLd } from "@/components/site/JsonLd";
 import { shopIsOpen } from "@/lib/shop/store.server";
+import { SITE_V2 } from "@/lib/features";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME, excerpt, isIndexable, publicSiteUrl, siteJsonLd } from "@/lib/seo";
 
 type Props = {
@@ -54,7 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
   const messages = await getMessages();
-  const shopOpen = await shopIsOpen();
+  const shopOpen = SITE_V2 && (await shopIsOpen());
 
   return (
     <NextIntlClientProvider messages={messages}>

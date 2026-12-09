@@ -13,6 +13,7 @@ import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { loadShopSettings, loadStore } from "@/lib/shop/store.server";
 import { mainCategoryOf, tx as stx, txOrNull } from "@/lib/shop/store";
 import { OWN_SHOP, tx } from "@/lib/bilheteira/catalog";
+import { SITE_V2 } from "@/lib/features";
 import type { InvestigacaoContent } from "@/components/investigacao/types";
 import ptMessages from "../../../messages/pt.json";
 import enMessages from "../../../messages/en.json";
@@ -115,12 +116,17 @@ const PAGES: {
       ["ser-voluntario", "vol"],
     ],
   },
-  {
-    ns: "LojaPage",
-    path: "/loja-online",
-    sections: [],
-    pageKeys: ["note", "cats"],
-  },
+  // A Loja do Museu só existe no site v2 (ver src/lib/features.ts).
+  ...(SITE_V2
+    ? [
+        {
+          ns: "LojaPage",
+          path: "/loja-online",
+          sections: [] as [anchor: string, key: string][],
+          pageKeys: ["note", "cats"],
+        },
+      ]
+    : []),
 ];
 
 /** Chaves que não são texto visível (ou só repetem o título). */
@@ -385,7 +391,7 @@ async function dbDocs(locale: SearchLocale): Promise<SearchDoc[]> {
   }
   // Loja Online: só com a loja aberta ao público.
   const shop = await loadShopSettings();
-  if (shop.open) {
+  if (SITE_V2 && shop.open) {
     const store = await loadStore();
     for (const p of store.products) {
       const where = mainCategoryOf(store, p);

@@ -1,4 +1,5 @@
 import type { Duration, LocalizedText, Product } from "@/data/bilheteira";
+import { SITE_V2 } from "@/lib/features";
 
 /*
  * Funções de apresentação do catálogo (servidor e browser). A leitura da base
@@ -9,7 +10,8 @@ import type { Duration, LocalizedText, Product } from "@/data/bilheteira";
  * Bilheteira própria ligada? Enquanto não, a página Bilheteira continua com o
  * widget do Regiondo e as páginas de produto não existem (404).
  */
-export const OWN_SHOP = process.env.NEXT_PUBLIC_BILHETEIRA === "propria";
+/** Bilheteira própria (senão, widget do Regiondo). Ver src/lib/features.ts. */
+export const OWN_SHOP = SITE_V2;
 
 /** Texto no idioma pedido; sem tradução do Museu, mostra o PT. */
 export function tx(text: LocalizedText | undefined, locale: string): string {

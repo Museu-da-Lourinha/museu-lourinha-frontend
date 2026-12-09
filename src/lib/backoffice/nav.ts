@@ -1,3 +1,5 @@
+import { SITE_V2 } from "@/lib/features";
+
 /**
  * Menu lateral do backoffice, por temas. Para uma área nova (ex.: Loja,
  * Guardiões, Conteúdos): acrescentar um grupo aqui e as páginas em
@@ -13,11 +15,14 @@ export type NavGroup = {
   items: NavItem[];
   adminOnly?: boolean;
   flat?: boolean;
+  /** Só no site v2 (bilheteira própria, loja, sócios). Ver src/lib/features.ts. */
+  v2?: boolean;
 };
 
 export const BACKOFFICE_NAV: NavGroup[] = [
   {
     key: "estatisticas",
+    v2: true,
     label: "Estatísticas",
     adminOnly: true,
     flat: true,
@@ -31,6 +36,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
   },
   {
     key: "bilheteira",
+    v2: true,
     label: "Bilheteira",
     items: [
       { href: "/backoffice/bilheteira", label: "Vendas" },
@@ -58,6 +64,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
   },
   {
     key: "socios",
+    v2: true,
     label: "Sócios",
     items: [
       { href: "/backoffice/socios", label: "Sócios" },
@@ -67,6 +74,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
   },
   {
     key: "loja",
+    v2: true,
     label: "Loja Online",
     adminOnly: true,
     items: [
@@ -136,7 +144,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
 ];
 
 export function navFor(isAdmin: boolean): NavGroup[] {
-  return BACKOFFICE_NAV.filter((g) => isAdmin || !g.adminOnly)
+  return BACKOFFICE_NAV.filter((g) => (isAdmin || !g.adminOnly) && (SITE_V2 || !g.v2))
     .map((g) => ({
       ...g,
       items: g.items.filter((i) => isAdmin || !i.adminOnly),
