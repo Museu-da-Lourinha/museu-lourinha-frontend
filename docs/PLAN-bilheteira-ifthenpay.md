@@ -3,6 +3,19 @@
 Branch: `feature/bilheteira-ifthenpay` (a partir de `redesign/prototipo`, onde está o site novo).
 Estudo de base: https://claude.ai/artifact/CscHF5Jjj1LHxf9tZffiBV (30/11/2026).
 
+## Estado atual: Regiondo no site publicado (09/12/2026)
+
+Sem as chaves da ifthenpay, o site publicado volta a usar o **widget do Regiondo** na Bilheteira, com o estilo do site (`RegiondoWidget` + `regiondo-theme.ts`). Todo o código da bilheteira própria continua no `main`; só está desligado.
+
+- **Interruptor:** `NEXT_PUBLIC_BILHETEIRA` no Vercel. `regiondo` (Production) mostra o widget; `propria` (Preview e `.env.local`) mostra a bilheteira própria. As páginas de produto, encomenda e a API de encomendas respondem 404 em modo Regiondo.
+- **Ponto de restauro:** tag git `bilheteira-propria-v1` (commit 5ab283e), o último estado com a bilheteira própria ligada em produção.
+- **Para voltar à bilheteira própria:**
+  1. Pôr no Vercel (Production) `IFTHENPAY_GATEWAY_KEY`, `IFTHENPAY_ANTI_PHISHING_KEY` e `IFTHENPAY_BACKOFFICE_KEY`, e ativar o callback.
+  2. Mudar `NEXT_PUBLIC_BILHETEIRA` para `propria` e fazer redeploy (é uma variável `NEXT_PUBLIC`, entra no build).
+  3. Testar uma compra real de baixo valor e o email do bilhete.
+- **Também dependem da ifthenpay:** o pagamento online das quotas de sócio (`/socios/aderir`, ligado a partir de Ser Guardião) e o checkout da Loja do Museu (fechada/aberta no backoffice).
+- **Estudo de custos** (hoje vs. Vercel + ifthenpay + Vendus + Microsoft 365): `docs/custos-site-museu.html`.
+
 ## Objetivo
 
 O visitante compra bilhetes no site do Museu, escolhe data e sessão, paga com **MB WAY, referência Multibanco ou cartão** (ifthenpay) e recebe por email os bilhetes com QR code. A fatura é emitida na receção do Museu. O Regiondo deixa de ser usado.

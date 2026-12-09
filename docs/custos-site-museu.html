@@ -1,0 +1,474 @@
+<title>Custos do site do Museu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dosis:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column, summary first (two totals side by side), then the levers, then the evidence (Regiondo memo, line items, notes). */
+:root{
+  --azulao:#25408F; --lima:#DFDA57; --laranja:#D25E39; --floresta:#226432;
+  --bg:#f7f5f0; --surface:#ffffff; --fg:#161a24; --muted:#5d6475; --line:rgba(22,26,36,.12);
+  --band:#25408F; --band-fg:#ffffff; --accent:#25408F; --good:#226432; --bad:#b4472a;
+  --display:"Dosis","Arial Narrow",system-ui,sans-serif;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1733; --surface:#17214a; --fg:#eef0f6; --muted:#a6aecb; --line:rgba(238,240,246,.14);
+  --band:#1a2d66; --band-fg:#ffffff; --accent:#DFDA57; --good:#7fcf8f; --bad:#f08a6c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1733; --surface:#17214a; --fg:#eef0f6; --muted:#a6aecb; --line:rgba(238,240,246,.14);
+  --band:#1a2d66; --band-fg:#ffffff; --accent:#DFDA57; --good:#7fcf8f; --bad:#f08a6c; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--band-fg);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:6px solid var(--lima)}
+header .wrap{padding-block:36px 30px}
+.eyebrow{font-family:var(--display);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px;opacity:.85}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:.3em 0 .35em;text-wrap:balance}
+header p{margin:0;max-width:64ch;opacity:.92}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.4vw,28px);margin:0 0 .5em;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:18px;margin:0 0 .4em}
+main .wrap{padding-block:28px 56px;display:grid;gap:40px}
+section{min-width:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* Totals */
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tot{background:var(--surface);border:1px solid var(--line);padding:20px 22px;display:grid;gap:6px;min-width:0}
+.tot.new{border-top:4px solid var(--lima)}
+.tot.old{border-top:4px solid var(--muted)}
+.tot .lbl{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.tot .big{font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1}
+.tot .sub{color:var(--muted);font-size:14px}
+.verdict{grid-column:1/-1;padding:14px 18px;border-left:5px solid var(--good);background:var(--surface);font-size:17px}
+.verdict.worse{border-left-color:var(--bad)}
+.verdict strong{font-family:var(--display);font-size:20px}
+
+/* Controls */
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;background:var(--surface);border:1px solid var(--line);padding:18px 20px}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-weight:600;font-size:14px}
+.field small{color:var(--muted);font-size:13px;line-height:1.35}
+.field select,.field input[type=number]{font:inherit;font-variant-numeric:tabular-nums;padding:7px 9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;border-radius:2px}
+.field input[type=range]{width:100%;accent-color:var(--azulao)}
+.field input:focus-visible,.presets button:focus-visible,.check input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:600 13px var(--text);padding:4px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;border-radius:2px}
+.presets button[aria-pressed=true]{background:var(--azulao);color:#fff;border-color:var(--azulao)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.check input{margin-top:4px}
+.span2{grid-column:span 2}
+
+/* Tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;border-bottom:none;border-top:2px solid var(--fg)}
+td .note{display:block;color:var(--muted);font-size:13px}
+.pill{display:inline-block;font:700 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:2px;vertical-align:1px}
+.pill.est{background:var(--lima);color:#25408F}
+.pill.conf{background:var(--floresta);color:#fff}
+.pill.todo{background:var(--laranja);color:#fff}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>div{min-width:0}
+
+/* Per-ticket bars */
+.bars{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);padding:18px 20px}
+.bar{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:18px;background:var(--bg);position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--muted)}
+.bar.ifp .fill{background:var(--azulao)}
+:root[data-theme="dark"] .bar.ifp .fill{background:var(--lima)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bar.ifp .fill{background:var(--lima)}}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* Savings hero */
+.save{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;background:var(--azulao);color:#fff;padding:24px 26px;margin-bottom:16px;border-bottom:6px solid var(--lima)}
+.save .lbl{display:block;font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;opacity:.85}
+.save-big{display:block;font-family:var(--display);font-weight:800;font-size:clamp(48px,8vw,84px);line-height:1;color:var(--lima);margin:6px 0}
+.save-sub{font-size:17px}
+.save-side{display:grid;gap:14px;align-content:center;border-left:1px solid rgba(255,255,255,.25);padding-left:20px}
+.save-mid{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1}
+.save.worse .save-big{color:#fff}
+
+/* Gains */
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks li{background:var(--surface);border:1px solid var(--line);padding:10px 14px 10px 40px;position:relative}
+.ticks li::before{position:absolute;left:14px;top:9px;font-weight:700;font-family:var(--display);font-size:18px}
+.ticks.out li::before{content:"−";color:var(--bad)}
+.ticks.in li::before{content:"+";color:var(--good)}
+
+/* Volume chart */
+.vchart{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);padding:18px 20px}
+.vrow{display:grid;grid-template-columns:110px 1fr 120px;gap:12px;align-items:center;font-size:14px}
+.vrow .vb{display:grid;gap:4px}
+.vrow .b{height:14px;background:var(--muted)}
+.vrow .b.n{background:var(--azulao)}
+:root[data-theme="dark"] .vrow .b.n{background:var(--lima)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vrow .b.n{background:var(--lima)}}
+.vrow .d{text-align:right;font-weight:700;color:var(--good);font-variant-numeric:tabular-nums}
+.vrow.cur{outline:2px solid var(--lima);outline-offset:6px}
+.vlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.vlegend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--muted)}
+.vlegend i.n{background:var(--azulao)}
+:root[data-theme="dark"] .vlegend i.n{background:var(--lima)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vlegend i.n{background:var(--lima)}}
+@media (max-width:760px){.save{grid-template-columns:1fr}.save-side{border-left:none;padding-left:0;border-top:1px solid rgba(255,255,255,.25);padding-top:14px;grid-template-columns:1fr 1fr}.vrow{grid-template-columns:70px 1fr 84px}}
+
+.cmp tbody th{font-family:var(--text);font-size:15px;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:600}
+.cmp tr.total th,.cmp tr.total td{font-weight:700;border-top:2px solid var(--fg);border-bottom:none}
+.cmp .dg{color:var(--good);font-weight:700}
+.cmp .db{color:var(--bad);font-weight:700}
+.cmp table,table.cmp{min-width:720px}
+
+.notes{display:grid;gap:10px;padding-left:1.2em;margin:0;max-width:75ch}
+.notes li::marker{color:var(--muted)}
+.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:13px}
+
+@media (max-width:760px){
+  .totals,.two{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr 1fr}
+  .span2{grid-column:1/-1}
+  .bar{grid-template-columns:110px 1fr 66px}
+}
+@media (max-width:460px){.controls{grid-template-columns:1fr}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="eyebrow">Museu da Lourinhã · GEAL</div>
+    <h1>O novo site custa menos e faz mais</h1>
+    <p>O Museu deixa de pagar o Regiondo, o alojamento atual e o software de faturação atual. Passa a ter bilheteira, loja e sócios no próprio site, e o Vendus como POS. Os números abaixo comparam o custo por ano; pode mudar os valores para ver outros cenários.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<section aria-labelledby="h-res">
+  <h2 id="h-res" class="sr" hidden>Resultado</h2>
+  <div class="save" id="save">
+    <div class="save-main">
+      <span class="lbl">Poupança por ano</span>
+      <span class="save-big num" id="sYear">—</span>
+      <span class="save-sub" id="sPct"></span>
+    </div>
+    <div class="save-side">
+      <div><span class="lbl">Em 5 anos</span><span class="save-mid num" id="s5">—</span></div>
+      <div><span class="lbl">Por bilhete vendido</span><span class="save-mid num" id="sTicket">—</span></div>
+    </div>
+  </div>
+  <div class="totals">
+    <div class="tot old">
+      <span class="lbl">Hoje · por ano</span>
+      <span class="big num" id="tOld">—</span>
+      <span class="sub" id="tOldSub"></span>
+    </div>
+    <div class="tot new">
+      <span class="lbl">Novo site · por ano</span>
+      <span class="big num" id="tNew">—</span>
+      <span class="sub" id="tNewSub"></span>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-cmp">
+  <h2 id="h-cmp">Antes e depois, serviço a serviço</h2>
+  <div class="tbl"><table class="cmp">
+    <thead><tr><th>Serviço</th><th>Hoje</th><th class="r">€/ano</th><th>Novo site</th><th class="r">€/ano</th><th class="r">Diferença</th></tr></thead>
+    <tbody id="cmpRows"></tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="h-gain">
+  <h2 id="h-gain">O que muda para o Museu</h2>
+  <div class="two gain">
+    <div>
+      <h3>Deixa de pagar</h3>
+      <ul class="ticks out">
+        <li><strong>Comissões do Regiondo:</strong> 0,39 € por bilhete mais 4 % do preço. Com a ifthenpay paga-se só o pagamento, cerca de 0,20 € por bilhete.</li>
+        <li><strong>Alojamento cPanel:</strong> 116,75 € por ano. O site novo fica no Vercel e o email passa para o Microsoft 365, grátis para associações.</li>
+        <li><strong>Software de faturação atual:</strong> 320 € por ano, trocado pelo Vendus, que custa metade.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Passa a ter, sem custo extra</h3>
+      <ul class="ticks in">
+        <li><strong>Bilheteira própria</strong> no site, com MB WAY, Multibanco e cartão. Os dados dos visitantes ficam com o Museu.</li>
+        <li><strong>Loja do Museu online</strong>, com stock gerido no backoffice.</li>
+        <li><strong>Inscrição e quotas de sócios online</strong>, com lembretes por email.</li>
+        <li><strong>Faturas automáticas:</strong> cada venda no site cria a fatura no Vendus.</li>
+        <li><strong>Backoffice</strong> para destaques, visitas escolares, equipa e documentos.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-vol">
+  <h2 id="h-vol">A poupança cresce com cada bilhete vendido</h2>
+  <p class="muted" style="max-width:70ch;margin-top:0">Custo por ano, hoje e com o novo site, para vários volumes de venda online. Os outros valores são os do cenário abaixo.</p>
+  <div class="vchart" id="vchart"></div>
+</section>
+
+<section aria-labelledby="h-cen">
+  <h2 id="h-cen">Cenário</h2>
+  <div class="controls">
+    <div class="field span2">
+      <label for="nTickets">Bilhetes vendidos online por ano</label>
+      <input id="nTickets" type="range" min="0" max="3000" step="10" value="500">
+      <div class="presets" id="presets">
+        <button type="button" data-v="36">36 (ritmo da nota de crédito)</button>
+        <button type="button" data-v="250">250</button>
+        <button type="button" data-v="500">500</button>
+        <button type="button" data-v="1000">1000</button>
+        <button type="button" data-v="2000">2000</button>
+      </div>
+      <small><span class="num" id="nTicketsOut">500</span> bilhetes. O número real tira-se dos relatórios do Regiondo do último ano.</small>
+    </div>
+    <div class="field">
+      <label for="avgPrice">Preço médio por bilhete (€)</label>
+      <input id="avgPrice" type="number" min="0" step="0.1" value="7.60">
+      <small>7,60 € na nota de crédito (22,80 € ÷ 3 bilhetes).</small>
+    </div>
+    <div class="field">
+      <label for="perOrder">Bilhetes por compra</label>
+      <input id="perOrder" type="number" min="1" step="0.1" value="1.5">
+      <small>A ifthenpay cobra por pagamento, não por bilhete. Uma família compra vários de uma vez.</small>
+    </div>
+    <div class="field">
+      <label for="mbwayShare">Pagamentos por MB WAY (%)</label>
+      <input id="mbwayShare" type="number" min="0" max="100" step="5" value="60">
+      <small>O resto paga por Multibanco ou cartão, que é mais caro.</small>
+    </div>
+    <div class="field">
+      <label for="regSub">Mensalidade do Regiondo (€/mês)</label>
+      <input id="regSub" type="number" min="0" step="1" value="0">
+      <small>A nota de crédito só mostra comissões. Se houver mensalidade, ponha-a aqui.</small>
+    </div>
+    <div class="field">
+      <label for="posNew">Vendus, POS e faturação (€/ano)</label>
+      <input id="posNew" type="number" min="0" step="0.01" value="159.85">
+      <small>Plano Flex anual: 10,83 €/mês + IVA. O Pro (utilizadores ilimitados) dá 233,65 €/ano.</small>
+    </div>
+    <div class="field">
+      <label for="vercelMo">Vercel Pro (€/mês)</label>
+      <input id="vercelMo" type="number" min="0" step="0.5" value="18">
+      <small>20 USD/mês; em euros depende do câmbio.</small>
+    </div>
+    <div class="field">
+      <label for="wpOther">Licenças do WordPress atual (€/ano)</label>
+      <input id="wpOther" type="number" min="0" step="1" value="0">
+      <small>Plugins ou serviços pagos do site atual, se houver. Deixam de ser precisos.</small>
+    </div>
+    <div class="field span2">
+      <label for="mailSvc">Email @museulourinha.org (hoje está no cPanel)</label>
+      <select id="mailSvc">
+        <option value="m365" selected>Microsoft 365 Business Basic para associações: grátis</option>
+        <option value="zoho">Zoho Mail Lite: cerca de 1 € por caixa por mês</option>
+        <option value="cpanel">Manter o cPanel só para o email: 116,75 € por ano</option>
+      </select>
+      <small>O Microsoft 365 é gratuito para associações sem fins lucrativos (até 300 caixas), depois de a Microsoft aprovar o GEAL.</small>
+    </div>
+    <div class="field">
+      <label for="mailboxes">Caixas de email</label>
+      <input id="mailboxes" type="number" min="1" step="1" value="5">
+      <small>Só conta no Zoho, que cobra por caixa.</small>
+    </div>
+  </div>
+</section>
+
+
+<section aria-labelledby="h-bil">
+  <h2 id="h-bil">Quanto fica de cada bilhete para o Regiondo e para a ifthenpay</h2>
+  <p class="muted" style="max-width:70ch;margin-top:0">Comissão por bilhete, com os preços atuais. Na ifthenpay o custo é por pagamento; aqui está dividido pelos bilhetes dessa compra.</p>
+  <div class="bars" id="bars"></div>
+</section>
+
+<section aria-labelledby="h-nota">
+  <h2 id="h-nota">De onde vêm as comissões do Regiondo</h2>
+  <p class="muted" style="max-width:70ch;margin-top:0">Nota de crédito n.º 41063/251111, de 01/12/2026. Por cada bilhete, o Regiondo cobra <strong>0,39 € fixos</strong> mais <strong>2 % de comissão de sistema</strong> e <strong>2 % de comissão de pagamento</strong>, calculados sobre o preço com IVA.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Bilhete</th><th class="r">Qtd.</th><th class="r">Vendas</th><th class="r">Taxa fixa</th><th class="r">Sistema 2 %</th><th class="r">Pagamento 2 %</th><th class="r">Recebido</th><th class="r">Custo por bilhete</th></tr></thead>
+    <tbody>
+      <tr><td>Visita Simples · Adulto (+12 anos)</td><td class="r">2</td><td class="r">10,00 €</td><td class="r">0,78 €</td><td class="r">0,20 €</td><td class="r">0,20 €</td><td class="r">8,82 €</td><td class="r">0,59 € <span class="note">11,8 % do preço</span></td></tr>
+      <tr><td>Visita Simples · Família (2 adultos + 2 crianças)</td><td class="r">1</td><td class="r">12,80 €</td><td class="r">0,39 €</td><td class="r">0,26 €</td><td class="r">0,26 €</td><td class="r">11,90 €</td><td class="r">0,91 € <span class="note">7,1 % do preço</span></td></tr>
+      <tr class="total"><td>Total</td><td class="r">3</td><td class="r">22,80 €</td><td class="r">1,17 €</td><td class="r">0,46 €</td><td class="r">0,46 €</td><td class="r">20,72 €</td><td class="r">0,69 € <span class="note">9,1 % das vendas</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="h-notas">
+  <h2 id="h-notas">Notas</h2>
+  <ol class="notes">
+    <li><strong>O novo site inclui mais do que o atual:</strong> bilheteira, loja do museu, inscrição e quotas de sócios, destaques, visitas escolares e o backoffice para gerir tudo. Tudo isto corre no mesmo Vercel Pro, sem custo extra por funcionalidade.</li>
+    <li><strong>Base de dados (Neon) e emails (Resend):</strong> planos gratuitos. O Resend gratuito envia até 3000 emails por mês (100 por dia), que chega para os bilhetes e as quotas. Se um dia passar disso, o plano pago custa cerca de 20 USD/mês.</li>
+    <li><strong>Vercel Pro:</strong> 20 USD por mês por utilizador com acesso ao painel do Vercel. A equipa do Museu entra no backoffice do site, não no Vercel, por isso chega um utilizador. O plano gratuito não serve porque não permite uso comercial, e vender bilhetes é uso comercial.</li>
+    <li><strong>Taxas da ifthenpay</strong> (sem mensalidade nem adesão): MB WAY 0,07 € + 0,7 %; Multibanco e cartão 0,20 € + 1,5 %. A página soma-lhes 23 % de IVA. São os valores publicados em sites de comparação; <strong>confirmar no contrato com a ifthenpay</strong>.</li>
+    <li><strong>IVA:</strong> os valores são os que se pagam, com IVA quando o fornecedor é português (alojamento, Vendus, ifthenpay). O Regiondo (alemão) e o Vercel (americano) faturam sem IVA, em autoliquidação. Se o Museu deduz o IVA, o lado novo fica ainda um pouco mais barato do que aqui aparece.</li>
+    <li><strong>Email:</strong> hoje o email @museulourinha.org está no mesmo alojamento do site, por isso tem de mudar antes de se cancelar o cPanel. A proposta é o <strong>Microsoft 365 Business Basic</strong>, gratuito para associações sem fins lucrativos (até 300 caixas, Outlook na web e no telemóvel, 50 GB por caixa). O GEAL pede-o no Microsoft Nonprofit Hub; a aprovação pode levar algumas semanas. Se não for aprovado, o Zoho Mail Lite custa cerca de 1 € por caixa por mês. A mudança copia as mensagens antigas e troca os registos do domínio, sem perder email; faz-se uma vez, num fim de semana.</li>
+    <li><strong>Vendus:</strong> substitui o software atual de faturação e POS. É certificado pela AT, faturas ilimitadas, funciona no browser, tablet ou telemóvel, e tem API: cada bilhete ou encomenda paga no site pode gerar a fatura sozinha. O plano Flex inclui 5 utilizadores e 1 POS; o Pro tem utilizadores ilimitados. A gestão de sócios, que hoje está no software atual, passa para o backoffice do site, sem custo. O contabilista deve aprovar a mudança, porque recebe o SAF-T.</li>
+    <li><strong>Valores atuais:</strong> alojamento 116,75 €/ano com IVA (plano cPanel PRO), domínio 17,94 €/ano, faturação/POS com gestão de sócios 320 €/ano. Preços do Vendus de vendus.pt/planos-precos, dezembro de 2026.</li>
+  </ol>
+</section>
+
+<footer>Valores de dezembro de 2026. <span class="pill conf">Fatura</span> vem de um documento do Museu. <span class="pill est">Estimativa</span> depende do cenário ou de preços públicos. <span class="pill todo">A confirmar</span> falta um valor.</footer>
+
+</div>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var eur = function(v, d){ d = d == null ? 2 : d; return v.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d}) + ' €'; };
+  var pill = function(k){ return k ? ' <span class="pill ' + k + '">' + ({conf:'Fatura',est:'Estimativa',todo:'A confirmar'})[k] + '</span>' : ''; };
+
+  // Regiondo: 0,39 € fixos + 2 % sistema + 2 % pagamento, por bilhete, sobre o preço com IVA.
+  function regiondoPerTicket(p){ return 0.39 + 0.04 * p; }
+  // ifthenpay, por pagamento (sem IVA).
+  function ifpPerOrder(amount, mbwayShare){
+    var mbway = 0.07 + 0.007 * amount, other = 0.20 + 0.015 * amount;
+    return (mbwayShare * mbway + (1 - mbwayShare) * other) * 1.23; // + IVA 23 %
+  }
+  function mailCost(s){ return s.mail === 'cpanel' ? 116.75 : s.mail === 'zoho' ? s.mailboxes * 12 * 1 : 0; }
+  function mailName(s){ return ({m365:'Microsoft 365 (associações)', zoho:'Zoho Mail Lite', cpanel:'cPanel mantido só para o email'})[s.mail] || 'Email'; }
+  function mailNote(s){ return s.mail === 'zoho' ? s.mailboxes + ' caixas × 1 € × 12' : s.mail === 'm365' ? 'grátis até 300 caixas' : 'Hosting Portugal'; }
+  window.__calc = function(s){
+    var orders = s.n / s.perOrder;
+    var regFees = s.n * regiondoPerTicket(s.price);
+    var regSubYr = s.regSub * 12;
+    var oldRows = [
+      ['Alojamento cPanel PRO','Hosting Portugal', 116.75, 'conf'],
+      ['Domínio museulourinha.org','', 17.94, 'conf'],
+      ['Faturação / POS e sócios','software atual', 320, 'conf'],
+      ['Regiondo: comissões', s.n + ' bilhetes × ' + eur(regiondoPerTicket(s.price)), regFees, 'est'],
+    ];
+    if (s.wpOther > 0) oldRows.push(['Licenças do WordPress','plugins e serviços pagos', s.wpOther, 'todo']);
+    if (s.regSub > 0) oldRows.push(['Regiondo: mensalidade', eur(s.regSub) + ' × 12', regSubYr, 'todo']);
+    var ifp = orders * ifpPerOrder(s.price * s.perOrder, s.mbway);
+    var newRows = [
+      ['Vercel Pro (alojamento)', eur(s.vercel) + ' × 12', s.vercel * 12, 'est'],
+      ['Base de dados Neon','plano gratuito', 0, ''],
+      ['Emails Resend','plano gratuito, até 3000/mês', 0, ''],
+      ['Domínio museulourinha.org','igual ao atual', 17.94, 'conf'],
+      ['Vendus (POS e faturação)','sócios passam para o backoffice do site', s.posNew, 'est'],
+      ['ifthenpay: comissões', Math.round(orders) + ' pagamentos', ifp, 'est'],
+    ];
+    newRows.splice(1, 0, [mailName(s), mailNote(s), mailCost(s), s.mail === 'cpanel' ? 'conf' : 'est']);
+    var sum = function(rows){ return rows.reduce(function(a,r){ return a + r[2]; }, 0); };
+    return { oldRows: oldRows, newRows: newRows, oldTotal: sum(oldRows), newTotal: sum(newRows),
+      perTicketOld: regiondoPerTicket(s.price), perTicketNew: ifpPerOrder(s.price * s.perOrder, s.mbway) / s.perOrder };
+  };
+
+  function state(){
+    var num = function(id, d){ var v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+    return { n: num('nTickets',0), price: Math.max(0, num('avgPrice',7.6)), perOrder: Math.max(1, num('perOrder',1.5)),
+      mbway: Math.min(100, Math.max(0, num('mbwayShare',60))) / 100, regSub: Math.max(0, num('regSub',0)),
+      posNew: Math.max(0, num('posNew',159.85)), wpOther: Math.max(0, num('wpOther',0)), vercel: Math.max(0, num('vercelMo',18)), mail: $('mailSvc').value, mailboxes: Math.max(1, Math.round(num('mailboxes',5))) };
+  }
+
+  function rowsHtml(rows, total){
+    return rows.map(function(r){
+      return '<tr><td>' + r[0] + pill(r[3]) + (r[1] ? '<span class="note">' + r[1] + '</span>' : '') + '</td><td class="r">' + eur(r[2]) + '</td></tr>';
+    }).join('') + '<tr class="total"><td>Total por ano</td><td class="r">' + eur(total) + '</td></tr>';
+  }
+
+  function cmpHtml(s, r){
+    var regFees = s.n * regiondoPerTicket(s.price);
+    var ifp = (s.n / s.perOrder) * ifpPerOrder(s.price * s.perOrder, s.mbway);
+    var rows = [
+      ['Alojamento do site', 'cPanel PRO (Hosting Portugal), com o email', 116.75, 'Vercel Pro', s.vercel * 12],
+      ['Email @museulourinha.org', 'Incluído no cPanel', 0, mailName(s), mailCost(s)],
+      ['Domínio museulourinha.org', 'Domínio', 17.94, 'O mesmo domínio', 17.94],
+      ['POS e faturação', 'Software atual (inclui sócios)', 320, 'Vendus', s.posNew],
+      ['Gestão de sócios', 'No software atual', 0, 'Backoffice do site', 0],
+      ['Venda de bilhetes online', 'Regiondo: 0,39 € + 4 % por bilhete', regFees, 'ifthenpay: só o pagamento', ifp],
+    ];
+    if (s.regSub > 0) rows.push(['Mensalidade da bilheteira', 'Regiondo', s.regSub * 12, 'Não existe', 0]);
+    if (s.wpOther > 0) rows.push(['Licenças de plugins', 'WordPress', s.wpOther, 'Não são precisas', 0]);
+    rows.push(['Base de dados e emails automáticos', 'Incluído no alojamento', 0, 'Neon e Resend, planos gratuitos', 0]);
+    var d = function(v){ var x = Math.round(v * 100) / 100; return x === 0 ? '<span class="muted">igual</span>' : '<span class="' + (x > 0 ? 'dg' : 'db') + '">' + (x > 0 ? '−' : '+') + eur(Math.abs(x)) + '</span>'; };
+    var money = function(v, who){ return v === 0 && /software|Backoffice|Incluído|gratuitos|No software/.test(who) ? '<span class="muted">incluído</span>' : eur(v); };
+    return rows.map(function(x){
+      return '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td><td class="r">' + money(x[2], x[1]) + '</td><td>' + x[3] + '</td><td class="r">' + money(x[4], x[3]) + '</td><td class="r">' + d(x[2] - x[4]) + '</td></tr>';
+    }).join('') + '<tr class="total"><th scope="row">Total por ano</th><td></td><td class="r">' + eur(r.oldTotal) + '</td><td></td><td class="r">' + eur(r.newTotal) + '</td><td class="r">' + d(r.oldTotal - r.newTotal) + '</td></tr>';
+  }
+
+  function bar(cls, label, v, max){
+    return '<div class="bar ' + cls + '"><span>' + label + '</span><span class="track"><span class="fill" style="width:' + (max ? v / max * 100 : 0).toFixed(1) + '%"></span></span><span class="v">' + eur(v) + '</span></div>';
+  }
+
+  function render(){
+    var s = state(), r = window.__calc(s);
+    $('nTicketsOut').textContent = s.n.toLocaleString('pt-PT');
+    document.querySelectorAll('#presets button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.v === s.n)); });
+    $('tOld').textContent = eur(r.oldTotal, 0);
+    $('tNew').textContent = eur(r.newTotal, 0);
+    $('tOldSub').textContent = eur(r.oldTotal / 12) + ' por mês';
+    $('tNewSub').textContent = eur(r.newTotal / 12) + ' por mês';
+    $('cmpRows').innerHTML = cmpHtml(s, r);
+
+    var diff = r.oldTotal - r.newTotal;
+    var saving = r.perTicketOld - r.perTicketNew;
+    var fixedOld = r.oldTotal - s.n * r.perTicketOld;
+    var fixedNew = r.newTotal - s.n * r.perTicketNew;
+    var be = saving > 0 ? Math.ceil((fixedNew - fixedOld) / saving) : null;
+    var v = $('verdict');
+    v.className = 'verdict' + (diff < 0 ? ' worse' : '');
+    var msg = diff >= 0
+      ? '<strong>Poupa ' + eur(diff, 0) + ' por ano</strong> com ' + s.n.toLocaleString('pt-PT') + ' bilhetes online.'
+      : '<strong>Custa mais ' + eur(-diff, 0) + ' por ano</strong> com ' + s.n.toLocaleString('pt-PT') + ' bilhetes online.';
+    msg += ' Cada bilhete paga ' + eur(saving) + ' a menos de comissão.';
+    if (be !== null && be > 0) msg += ' A partir de <strong class="num">' + be.toLocaleString('pt-PT') + '</strong> bilhetes por ano o novo site fica mais barato.';
+    else if (be !== null) msg += ' Com estes valores, o novo site fica mais barato com qualquer número de bilhetes.';
+    v.innerHTML = msg;
+
+    // Savings hero
+    $('save').className = 'save' + (diff < 0 ? ' worse' : '');
+    $('sYear').textContent = (diff >= 0 ? '' : '−') + eur(Math.abs(diff), 0);
+    $('sPct').textContent = r.oldTotal > 0
+      ? (diff >= 0 ? Math.round(diff / r.oldTotal * 100) + ' % menos do que hoje, com ' : Math.round(-diff / r.oldTotal * 100) + ' % mais do que hoje, com ') + s.n.toLocaleString('pt-PT') + ' bilhetes online por ano.'
+      : '';
+    $('s5').textContent = eur(diff * 5, 0);
+    $('sTicket').textContent = eur(saving);
+
+    // Volume chart
+    var vols = [36, 250, 500, 1000, 2000];
+    if (vols.indexOf(s.n) < 0) { vols.push(s.n); vols.sort(function(a,b){ return a - b; }); }
+    var rs = vols.map(function(n){ var c = window.__calc(Object.assign({}, s, { n: n })); return { n: n, o: c.oldTotal, w: c.newTotal }; });
+    var vmax = Math.max.apply(null, rs.map(function(x){ return Math.max(x.o, x.w); }));
+    $('vchart').innerHTML = '<div class="vlegend"><span><i></i>Hoje</span><span><i class="n"></i>Novo site</span><span>Poupança à direita</span></div>' +
+      rs.map(function(x){
+        return '<div class="vrow' + (x.n === s.n ? ' cur' : '') + '"><span class="num">' + x.n.toLocaleString('pt-PT') + ' bilhetes</span>' +
+          '<span class="vb"><span class="b" style="width:' + (x.o / vmax * 100).toFixed(1) + '%" title="Hoje: ' + eur(x.o, 0) + '"></span>' +
+          '<span class="b n" style="width:' + (x.w / vmax * 100).toFixed(1) + '%" title="Novo: ' + eur(x.w, 0) + '"></span></span>' +
+          '<span class="d">' + (x.o - x.w >= 0 ? '−' : '+') + eur(Math.abs(x.o - x.w), 0) + '</span></div>';
+      }).join('');
+
+    var p = s.price, adult = 5, fam = 12.8;
+    var vals = [
+      ['old','Regiondo · Adulto 5 €', regiondoPerTicket(adult)],
+      ['ifp','ifthenpay · Adulto 5 €', ifpPerOrder(adult, s.mbway)],
+      ['old','Regiondo · Família 12,80 €', regiondoPerTicket(fam)],
+      ['ifp','ifthenpay · Família 12,80 €', ifpPerOrder(fam, s.mbway)],
+      ['old','Regiondo · média ' + eur(p), r.perTicketOld],
+      ['ifp','ifthenpay · média ' + eur(p), r.perTicketNew],
+    ];
+    var max = Math.max.apply(null, vals.map(function(x){ return x[2]; }));
+    $('bars').innerHTML = vals.map(function(x){ return bar(x[0], x[1], x[2], max); }).join('') +
+      '<small class="muted">ifthenpay com ' + Math.round(s.mbway * 100) + ' % dos pagamentos por MB WAY. Um bilhete por pagamento no adulto e na família.</small>';
+  }
+
+  ['nTickets','avgPrice','perOrder','mbwayShare','regSub','posNew','wpOther','vercelMo','mailSvc','mailboxes'].forEach(function(id){
+    $(id).addEventListener('input', render); $(id).addEventListener('change', render);
+  });
+  document.querySelectorAll('#presets button').forEach(function(b){
+    b.addEventListener('click', function(){ $('nTickets').value = b.dataset.v; render(); });
+  });
+  render();
+})();
+</script>
