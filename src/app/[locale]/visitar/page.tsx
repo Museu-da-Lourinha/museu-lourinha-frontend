@@ -35,7 +35,7 @@ const SCHOOL_EXPS = [
   { key: "campo", img: "/img/escolas-guiada-campo.jpg" },
 ];
 
-const MAP_IMG = "/img/assets/visitar/mapa-museu-lourinha.png";
+const MAP_IMG = "/img/assets/visitar/planta-museu-lourinha.webp";
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
