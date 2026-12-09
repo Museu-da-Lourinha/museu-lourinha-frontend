@@ -12,6 +12,7 @@ const subscribe = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 import type { NavGroup } from "@/lib/backoffice/nav";
+import { NotificationBell, useTasks } from "@/components/backoffice/NotificationBell";
 
 type Props = {
   groups: NavGroup[];
@@ -23,6 +24,7 @@ type Props = {
 export function Sidebar({ groups, user, signOut }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const tasks = useTasks();
   // No telemóvel, o menu fechado fica inerte (fora do ecrã, não deve receber o Tab).
   const mobile = useSyncExternalStore(
     subscribe,
@@ -45,6 +47,7 @@ export function Sidebar({ groups, user, signOut }: Props) {
         <Link className="bo-brand" href="/backoffice">
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={96} />
         </Link>
+        <NotificationBell tasks={tasks} />
         <button
           aria-controls="bo-side"
           aria-expanded={open}
@@ -67,6 +70,7 @@ export function Sidebar({ groups, user, signOut }: Props) {
           <img alt="Museu da Lourinhã" src="/img/logo-branco.png" width={120} />
           <span>Backoffice</span>
         </Link>
+        {!mobile && <NotificationBell tasks={tasks} />}
         <nav aria-label="Backoffice">
           <Link
             aria-current={path === "/backoffice" ? "page" : undefined}

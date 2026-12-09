@@ -4,6 +4,7 @@ import { lisbonToday } from "@/lib/bilheteira/availability";
 import { dateLong } from "@/lib/backoffice/format";
 import { ACTIVITIES } from "@/lib/school-visits";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
+import { pendingTasks } from "@/lib/backoffice/tasks";
 
 export const metadata = { title: "Início" };
 
@@ -13,6 +14,7 @@ export default async function InicioPage() {
   const today = lisbonToday().date;
   const [y, m, d] = today.split("-").map(Number);
   const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  const tasks = await pendingTasks(staff.isAdmin);
 
   return (
     <>
@@ -36,6 +38,26 @@ export default async function InicioPage() {
           <span>Validar bilhetes à entrada</span>
         </Link>
       </div>
+
+      <section aria-labelledby="todo-h" className="bo-todo">
+        <h2 className="bo-bell-head" id="todo-h">
+          Por fazer
+        </h2>
+        {tasks.length === 0 ? (
+          <p className="bo-bell-empty">Está tudo em dia.</p>
+        ) : (
+          <ul>
+            {tasks.map((t) => (
+              <li key={t.key}>
+                <Link className={t.urgent ? "urgent" : undefined} href={t.href}>
+                  <strong>{t.title}</strong>
+                  {t.detail && <span>{t.detail}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   );
 }

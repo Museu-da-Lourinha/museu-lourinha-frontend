@@ -807,6 +807,142 @@
   .bo-side-backdrop {
     display: none;
   }
+
+  /* Sino "Por fazer": no topo do menu lateral (no telemóvel, na barra de cima). */
+  .bo-bell {
+    position: relative;
+  }
+  .bo-side > .bo-bell {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+  }
+  .bo-bell-btn,
+  .bo-mobilebar .bo-bell-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+  .bo-bell-btn:hover,
+  .bo-mobilebar .bo-bell-btn:hover,
+  .bo-bell-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+  .bo-bell-btn:focus-visible {
+    outline: 2px solid var(--lima);
+    outline-offset: -2px;
+  }
+  .bo-bell-n {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--lima);
+    color: var(--azulao);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .bo-bell-n.urgent {
+    background: var(--laranja);
+    color: #fff;
+  }
+  .bo-bell-panel {
+    position: fixed;
+    top: 16px;
+    left: 256px;
+    z-index: 60;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: #fff;
+    color: var(--ink);
+    border-top: 4px solid var(--lima);
+    box-shadow: 0 24px 48px -16px rgba(15, 23, 51, 0.45);
+  }
+  .bo-bell-panel[hidden] {
+    display: none;
+  }
+  .bo-bell-head {
+    padding: 14px 18px 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--azulao);
+    border-bottom: 1px solid var(--line);
+  }
+  .bo-todo {
+    max-width: 900px;
+    margin-top: 32px;
+    background: #fff;
+    border-top: 4px solid var(--lima);
+  }
+  .bo-bell-panel ul,
+  .bo-todo ul {
+    list-style: none;
+  }
+  .bo-todo li + li,
+  .bo-bell-panel li + li {
+    border-top: 1px solid var(--line);
+  }
+  .bo-bell-panel a,
+  .bo-todo a {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 18px 13px 14px;
+    border-left: 4px solid var(--azulao);
+    transition: background 0.15s;
+  }
+  .bo-bell-panel a.urgent,
+  .bo-todo a.urgent {
+    border-left-color: var(--laranja);
+  }
+  .bo-bell-panel a:hover,
+  .bo-bell-panel a:focus-visible,
+  .bo-todo a:hover,
+  .bo-todo a:focus-visible {
+    background: var(--paper);
+    outline: none;
+  }
+  .bo-bell-panel strong,
+  .bo-todo strong {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .bo-bell-panel a span,
+  .bo-todo a span {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .bo-bell-panel a.urgent span,
+  .bo-todo a.urgent span {
+    color: var(--laranja);
+  }
+  .bo-bell-empty {
+    padding: 16px 18px 18px;
+    color: var(--muted);
+  }
   .bo-home-groups {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1484,6 +1620,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: var(--azulao);
       padding: 10px 16px;
       position: sticky;
@@ -1500,6 +1637,16 @@
     }
     .bo-side.open {
       transform: none;
+    }
+    .bo-mobilebar .bo-bell {
+      margin-left: auto;
+    }
+    .bo-bell-panel {
+      top: 62px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-height: calc(100vh - 80px);
     }
     .bo-side-backdrop {
       display: block;
