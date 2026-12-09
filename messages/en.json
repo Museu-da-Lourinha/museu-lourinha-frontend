@@ -99,7 +99,7 @@
         "serVoluntario": "Volunteer"
       }
     },
-    "shopLink": "Online Shop",
+    "shopLink": "Museum Shop",
     "proto": "Prototype · redesign",
     "destaque": {
       "close": "Close",
@@ -1074,10 +1074,10 @@
     }
   },
   "LojaPage": {
-    "meta": "Online Shop",
-    "crumb": "Online Shop",
+    "meta": "Museum Shop",
+    "crumb": "Museum Shop",
     "eyebrow": "Take home a piece of the museum",
-    "title": "Online Shop",
+    "title": "Museum Shop",
     "lead": "A selection of souvenirs, books and local products inspired by the museum.",
     "note": "Photos and prices coming soon.",
     "cats": [

@@ -99,7 +99,7 @@
         "serVoluntario": "Ser Voluntário"
       }
     },
-    "shopLink": "Loja Online",
+    "shopLink": "Loja do Museu",
     "proto": "Protótipo · redesign",
     "destaque": {
       "close": "Fechar",
@@ -1078,10 +1078,10 @@
     }
   },
   "LojaPage": {
-    "meta": "Loja Online",
-    "crumb": "Loja Online",
+    "meta": "Loja do Museu",
+    "crumb": "Loja do Museu",
     "eyebrow": "Leve um pedacinho do museu",
-    "title": "Loja Online",
+    "title": "Loja do Museu",
     "lead": "Uma seleção de recordações, livros e produtos locais inspirados no museu.",
     "note": "Fotografias e preços brevemente disponíveis.",
     "cats": [

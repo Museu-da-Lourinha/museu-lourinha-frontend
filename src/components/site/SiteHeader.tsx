@@ -132,6 +132,7 @@ export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
               <SearchBar locale={locale as SearchLocale} />
               {shopOpen && (
                 <Link className="nav-shop" href={ROUTES.loja}>
+                  <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16"><path d="M6 8h12l-1 12H7L6 8Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="2" /><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></svg>
                   {t("shopLink")}
                 </Link>
               )}
@@ -200,6 +201,7 @@ export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
         <div className="mm-foot">
           {shopOpen ? (
             <Link className="nav-shop" href={ROUTES.loja} onClick={() => setMenuOpen(false)}>
+              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16"><path d="M6 8h12l-1 12H7L6 8Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="2" /><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></svg>
               {t("shopLink")}
             </Link>
           ) : (

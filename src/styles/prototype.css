@@ -40,6 +40,10 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .nav-right{display:flex;flex-direction:column;align-items:flex-end;gap:22px}
 .nav-top{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500}
 .nav-top a{opacity:.85}
+/* Loja do Museu: botão lima no topo, para se destacar. */
+.nav-shop{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;background:var(--lima);color:var(--azulao);font-weight:700;font-size:14px;transition:background .2s}
+.nav-top a.nav-shop{opacity:1}
+.nav-shop:hover{background:#fff}
 .nav-top .srch{width:40px;height:40px;display:grid;place-items:center}
 .lang{display:flex;border:1px solid rgba(255,255,255,.6)}
 .lang span,.lang a{width:44px;height:24px;display:grid;place-items:center;font-size:14px;font-weight:500}
