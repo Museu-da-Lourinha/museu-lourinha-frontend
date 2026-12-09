@@ -9,8 +9,8 @@ const STORAGE_KEY = "destaqueFechado";
 
 /**
  * Pop-up de destaque. Conteúdo editado no backoffice (Site → Destaques),
- * servido por /api/site/destaque. Só aparece depois de o visitante passar o
- * hero (não tapa a primeira imagem do site), num cartão vertical no canto.
+ * servido por /api/site/destaque. Aparece pouco depois de a página abrir,
+ * num cartão vertical no canto.
  * Fechado uma vez, esse destaque não volta a aparecer na mesma sessão (um
  * destaque novo aparece).
  */
@@ -19,6 +19,7 @@ export function Destaque() {
   const locale = useLocale();
   const [data, setData] = useState<PublicHighlight | null>(null);
   const [shown, setShown] = useState(false);
+  const [closed, setClosed] = useState(false);
   const titleId = useId();
 
   useEffect(() => {
@@ -34,21 +35,18 @@ export function Destaque() {
       .catch(() => {});
   }, [locale]);
 
-  // Mostra quando o visitante já passou boa parte do hero.
+  // Aparece pouco depois de a página abrir. Depois de fechado não volta.
   useEffect(() => {
-    if (!data || shown) return;
-    const check = () => {
-      if (window.scrollY > window.innerHeight * 0.6) setShown(true);
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, [data, shown]);
+    if (!data || closed) return;
+    const timer = window.setTimeout(() => setShown(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [data, closed]);
 
   const close = () => {
     // O foco estava no pop-up (que fica inerte): passa para o conteúdo.
     if (document.activeElement?.closest("#destaque")) document.getElementById("main")?.focus();
     setShown(false);
+    setClosed(true);
     try {
       if (data) sessionStorage.setItem(STORAGE_KEY, data.id);
     } catch {}
