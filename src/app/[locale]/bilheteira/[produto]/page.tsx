@@ -11,6 +11,7 @@ import { PageMotion } from "@/components/site/SiteMotion";
 import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
 import { excerpt, pageMetadata } from "@/lib/seo";
 import { BookingPanel } from "@/components/bilheteira/BookingPanel";
+import { invoicingEnabled } from "@/lib/bilheteira/invoice.server";
 import { SchoolVisitDialog } from "@/components/visitar/SchoolForm";
 import { OWN_SHOP, formatDuration, formatPrice, tx } from "@/lib/bilheteira/catalog";
 import { getProduct } from "@/lib/bilheteira/catalog.server";
@@ -184,7 +185,7 @@ export default async function ProdutoPage({ params }: Props) {
                 </div>
               </div>
             ) : (
-              <BookingPanel product={p} />
+              <BookingPanel autoInvoice={invoicingEnabled()} product={p} />
             )}
           </aside>
         </div>

@@ -824,6 +824,7 @@
         "email": "Email",
         "nif": "NIF (opcional)",
         "nifHint": "A fatura é emitida na receção do Museu, no dia da visita, com este número.",
+        "nifHintAuto": "A fatura é emitida com este número e enviada por email logo após o pagamento.",
         "terms": "Li e aceito os termos e condições de venda e a política de privacidade.",
         "noTickets": "Ainda não escolheu bilhetes.",
         "total": "Total",
@@ -881,7 +882,8 @@
             "text": "O prazo para pagar esta encomenda terminou e os lugares foram libertados."
           }
         },
-        "invoice": "A fatura é emitida na receção do Museu, no dia da visita."
+        "invoice": "A fatura é emitida na receção do Museu, no dia da visita.",
+        "invoiceAuto": "A fatura é enviada por email logo após o pagamento."
       }
     }
   },
@@ -1518,6 +1520,7 @@
     "showQr": "Mostre o QR de cada bilhete na receção do Museu, no telemóvel ou impresso.",
     "total": "Total",
     "statement": "O pagamento aparece no extrato como ifthenpay. A fatura é emitida na receção do Museu, no dia da visita.",
+    "statementAuto": "O pagamento aparece no extrato como ifthenpay. A fatura é enviada num email à parte.",
     "viewOrder": "Ver a encomenda",
     "questions": "Dúvidas ou alterações? Fale connosco:"
   },

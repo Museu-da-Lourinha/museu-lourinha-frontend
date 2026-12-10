@@ -820,6 +820,7 @@
         "email": "Email",
         "nif": "Tax number (optional)",
         "nifHint": "Portuguese tax number (NIF). The invoice is issued at the Museum reception on the day of your visit.",
+        "nifHintAuto": "Portuguese tax number (NIF). The invoice is issued with this number and sent by email right after payment.",
         "terms": "I have read and accept the terms and conditions of sale and the privacy policy.",
         "noTickets": "No tickets chosen yet.",
         "total": "Total",
@@ -877,7 +878,8 @@
             "text": "The time to pay for this order has ended and the places were released."
           }
         },
-        "invoice": "The invoice is issued at the Museum reception on the day of your visit."
+        "invoice": "The invoice is issued at the Museum reception on the day of your visit.",
+        "invoiceAuto": "The invoice is sent by email right after payment."
       }
     }
   },
@@ -1227,6 +1229,7 @@
     "showQr": "Show each ticket's QR code at the Museum reception, on your phone or printed.",
     "total": "Total",
     "statement": "The payment shows on your statement as ifthenpay. The invoice is issued at the Museum reception on the day of your visit.",
+    "statementAuto": "The payment shows on your statement as ifthenpay. The invoice is sent in a separate email.",
     "viewOrder": "View order",
     "questions": "Questions or changes? Contact us:"
   },

@@ -10,6 +10,7 @@ import { PageMotion } from "@/components/site/SiteMotion";
 import { AutoRefresh } from "@/components/bilheteira/AutoRefresh";
 import { OWN_SHOP, formatPrice } from "@/lib/bilheteira/catalog";
 import { getOrderForPage } from "@/lib/bilheteira/orders.server";
+import { invoicingEnabled } from "@/lib/bilheteira/invoice.server";
 import { qrSvg } from "@/lib/bilheteira/qr";
 
 type Props = {
@@ -100,7 +101,7 @@ export default async function EncomendaPage({ params, searchParams }: Props) {
                     ))}
                   </ul>
                   <p className="bk-hint">{t("ticketsHint")}</p>
-                  <p className="bk-hint">{t("invoice")}</p>
+                  {order.totalCents > 0 && <p className="bk-hint">{t(invoicingEnabled() ? "invoiceAuto" : "invoice")}</p>}
                 </div>
               )}
               {state === "closed" && (

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { Order, OrderLine } from "@/lib/db/schema";
 import { formatPrice } from "../catalog";
 import { qrPng } from "../qr";
+import { invoicingEnabled } from "../invoice.server";
 import type { Mail } from "./send";
 
 type TicketRow = { id: string; code: string; orderLineId: string };
@@ -87,7 +88,7 @@ export async function ticketEmail(o: Order, lines: OrderLine[], tickets: TicketR
         <tr><td style="${font}padding-top:10px;border-top:2px solid #e4e4e4;font-size:14px;font-weight:bold;color:${azul};text-transform:uppercase;letter-spacing:1px">${esc(t("total"))}</td>
         <td align="right" style="${font}padding-top:10px;border-top:2px solid #e4e4e4;font-size:20px;font-weight:bold;color:${azul}">${formatPrice(o.totalCents, o.locale)}</td></tr>
       </table>
-      ${o.totalCents > 0 ? `<p style="${font}font-size:13px;color:#5d6475;margin:10px 0 0">${esc(t("statement"))}</p>` : ""}
+      ${o.totalCents > 0 ? `<p style="${font}font-size:13px;color:#5d6475;margin:10px 0 0">${esc(t(invoicingEnabled() ? "statementAuto" : "statement"))}</p>` : ""}
     </td></tr></table>
   </td></tr>
   <tr><td style="padding:0 30px 26px">

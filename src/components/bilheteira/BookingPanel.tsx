@@ -30,7 +30,8 @@ const noopSubscribe = () => () => {};
  * Só desenha depois de montar: as datas dependem do dia de hoje, e a página é
  * gerada no build (o HTML estático teria o "hoje" do dia do build).
  */
-export function BookingPanel({ product }: { product: Product }) {
+/** autoInvoice: fatura emitida automaticamente no Vendus e enviada por email. */
+export function BookingPanel({ product, autoInvoice = false }: { product: Product; autoInvoice?: boolean }) {
   const t = useTranslations("BilheteiraPage.shop.booking");
   const locale = useLocale();
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -292,7 +293,7 @@ export function BookingPanel({ product }: { product: Product }) {
                 type="text"
                 value={buyer.nif}
               />
-              <small>{t("nifHint")}</small>
+              <small>{t(autoInvoice ? "nifHintAuto" : "nifHint")}</small>
             </label>
           </div>
           <label className="bk-check">
