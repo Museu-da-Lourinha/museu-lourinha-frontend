@@ -253,7 +253,7 @@ export function CalendarDialog({
                   <dl className="bo-cal-cond">
                     <div className="bo-cal-cond-tide">
                       <dt>
-                        <Wave /> Maré baixa
+                        <Wave /> Maré baixa e ondas
                       </dt>
                       <dd>
                         {sel.tides.length
@@ -263,6 +263,14 @@ export function CalendarDialog({
                               </span>
                             ))
                           : "Sem maré baixa durante o dia"}
+                        {!sel.weather?.waves && sel.date >= today && <span className="bo-muted">Ondas: previsão só para os próximos 10 dias</span>}
+                        {sel.weather?.waves && (
+                          <span className="bo-cal-waves">
+                            Ondas {String(sel.weather.waves.height).replace(".", ",")} m
+                            {sel.weather.waves.period != null && ` · período ${sel.weather.waves.period} s`}
+                            {sel.weather.waves.from && ` · de ${sel.weather.waves.from}`}
+                          </span>
+                        )}
                       </dd>
                     </div>
                     <div className="bo-cal-cond-wx">

@@ -1,5 +1,5 @@
 /**
- * Previsão do tempo para a Lourinhã (Open-Meteo, sem chave; dados CC BY 4.0).
+ * Previsão do tempo e da ondulação para a Lourinhã (Open-Meteo, sem chave; dados CC BY 4.0).
  * Usada no calendário do backoffice para planear as visitas de campo.
  * Só há previsão para os próximos 16 dias; fora disso, ou se o serviço falhar,
  * não aparece nada.
@@ -9,6 +9,18 @@
 const LAT = 39.2417;
 const LON = -9.3125;
 const DAYS = 16;
+/** Ponto no mar ao largo das praias (o mesmo do ajuste das marés). */
+const SEA_LAT = 39.27;
+const SEA_LON = -9.37;
+
+export type DayWaves = {
+  /** Altura máxima das ondas (m). */
+  height: number;
+  /** Período máximo (s). */
+  period: number | null;
+  /** Direção de onde vem a ondulação (N, NO…). */
+  from: string | null;
+};
 
 /** Ícone a mostrar, por grupo de códigos WMO. */
 export type WeatherIcon = "sun" | "partly" | "cloud" | "fog" | "drizzle" | "rain" | "snow" | "storm";
@@ -26,6 +38,8 @@ export type DayWeather = {
   /** Vento máximo e rajadas (km/h). */
   wind: number | null;
   gusts: number | null;
+  /** Ondulação (cerca de 10 dias de previsão; null depois disso). */
+  waves: DayWaves | null;
 };
 
 /** Códigos WMO usados pelo Open-Meteo. */
@@ -84,8 +98,40 @@ type Daily = {
 
 const round = (n: number | null | undefined) => (n == null ? null : Math.round(n));
 
+const COMPASS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+
+/** Ondulação por dia. Vazio se o serviço falhar (o tempo aparece na mesma). */
+async function wavesForecast(): Promise<Record<string, DayWaves>> {
+  const url =
+    `https://marine-api.open-meteo.com/v1/marine?latitude=${SEA_LAT}&longitude=${SEA_LON}` +
+    `&daily=wave_height_max,wave_period_max,wave_direction_dominant&timezone=Europe%2FLisbon&forecast_days=${DAYS}`;
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`Open-Meteo marine ${res.status}`);
+    const { daily } = (await res.json()) as {
+      daily: { time: string[]; wave_height_max: (number | null)[]; wave_period_max: (number | null)[]; wave_direction_dominant: (number | null)[] };
+    };
+    const out: Record<string, DayWaves> = {};
+    daily.time.forEach((date, i) => {
+      const h = daily.wave_height_max[i];
+      if (h == null) return;
+      const dir = daily.wave_direction_dominant[i];
+      out[date] = {
+        height: Math.round(h * 10) / 10,
+        period: round(daily.wave_period_max[i]),
+        from: dir == null ? null : COMPASS[Math.round(dir / 45) % 8],
+      };
+    });
+    return out;
+  } catch (err) {
+    console.error("[calendário] Previsão da ondulação falhou", err);
+    return {};
+  }
+}
+
 /** Previsão por dia (AAAA-MM-DD, hora de Lisboa). Vazio se o serviço falhar. */
 export async function weatherForecast(): Promise<Record<string, DayWeather>> {
+  const wavesP = wavesForecast();
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max" +
@@ -94,6 +140,7 @@ export async function weatherForecast(): Promise<Record<string, DayWeather>> {
     const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
     const { daily } = (await res.json()) as { daily: Daily };
+    const waves = await wavesP;
     const out: Record<string, DayWeather> = {};
     daily.time.forEach((date, i) => {
       const code = daily.weather_code[i];
@@ -109,6 +156,7 @@ export async function weatherForecast(): Promise<Record<string, DayWeather>> {
         rain: daily.precipitation_sum[i] == null ? null : Math.round(daily.precipitation_sum[i]! * 10) / 10,
         wind: round(daily.wind_speed_10m_max[i]),
         gusts: round(daily.wind_gusts_10m_max[i]),
+        waves: waves[date] ?? null,
       };
     });
     return out;

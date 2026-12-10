@@ -2913,6 +2913,10 @@
   .wx-icon .wx-bolt {
     stroke: #e0a526;
   }
+  .bo-cal-waves {
+    margin-top: 4px;
+    color: #1d6f8f;
+  }
   .bo-cal-cond small {
     color: var(--muted);
     font-size: 12.5px;
