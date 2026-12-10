@@ -3315,3 +3315,14 @@
     color: #fff;
   }
 }
+
+/* Textos legais (Política de Privacidade, Cookies, App): texto do Museu tal como estava. */
+.legal-text{max-width:72ch}
+.legal-text ol,.legal-text ul{margin:0 0 16px;padding-left:1.4em}
+.legal-text ol{list-style:decimal}
+.legal-text ul{list-style:disc}
+.legal-text li{margin-bottom:8px}
+.legal-text li::marker{color:var(--muted)}
+.legal-text strong{font-weight:600}
+.legal-text a{color:var(--azulao);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.legal-note{max-width:72ch;margin-bottom:28px;padding:12px 16px;border-left:3px solid var(--azulao);background:rgba(37,64,143,.06);font-size:15px}

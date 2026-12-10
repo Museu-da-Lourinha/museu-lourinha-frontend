@@ -5,6 +5,7 @@ import { OWN_SHOP } from "@/lib/bilheteira/catalog";
 import { SITE_V2 } from "@/lib/features";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { absUrl } from "@/lib/seo";
+import { LEGAL_PATHS } from "@/data/legal";
 
 /** Gerado a cada pedido: os produtos da bilheteira mudam no backoffice. */
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ const PAGES: Page[] = [
   { path: ROUTES.guardioes, changeFrequency: "monthly", priority: 0.6 },
   { path: ROUTES.apoiar, changeFrequency: "monthly", priority: 0.6 },
   ...(SITE_V2 ? [{ path: ROUTES.loja, changeFrequency: "monthly", priority: 0.5 } as Page] : []),
+  ...Object.values(LEGAL_PATHS).map((path): Page => ({ path, changeFrequency: "monthly", priority: 0.2 })),
 ];
 
 /** Produtos ativos da bilheteira própria. Se a base de dados falhar, o sitemap sai sem eles. */

@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { NAV, ROUTES } from "@/data/navigation";
+import { LEGAL_PATHS } from "@/data/legal";
 
 const PARTNERS = [
   { key: "geoparque", src: "/img/parceiros/geoparque.svg" },
@@ -128,6 +129,8 @@ export function SiteFooter({ shopOpen = false }: { shopOpen?: boolean }) {
             <a href="/ficheiros/estagios-profissionais.pdf" rel="noopener" target="_blank">
               {f("internships")}
             </a>
+            <Link href={LEGAL_PATHS.privacidade}>{f("privacy")}</Link>
+            <Link href={LEGAL_PATHS.cookies}>{f("cookies")}</Link>
           </div>
           <span>{f("copyright")}</span>
         </div>

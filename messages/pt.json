@@ -137,6 +137,8 @@
       "complaintsAlt": "Livro de Reclamações",
       "internships": "Estágios Profissionais",
       "conduct": "Código de Conduta e Ética",
+      "privacy": "Política de Privacidade",
+      "cookies": "Política de Cookies",
       "regulations": "Regulamento do Museu",
       "copyright": "© 2026 Museu da Lourinhã. Todos os direitos reservados."
     },
@@ -1738,6 +1740,18 @@
       "text": "Recebemos o pagamento da sua quota de {year} ({amount}).",
       "area": "Na sua área de sócio pode consultar as quotas pagas e os seus dados.",
       "cta": "Ir para a área de sócio"
+    }
+  },
+  "LegalPage": {
+    "eyebrow": "Informação legal",
+    "privacidade": {
+      "title": "Política de Privacidade"
+    },
+    "cookies": {
+      "title": "Política de Cookies"
+    },
+    "app": {
+      "title": "Política de Privacidade da Aplicação “Museu”"
     }
   }
 }

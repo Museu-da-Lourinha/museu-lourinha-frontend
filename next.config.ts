@@ -7,49 +7,107 @@ const STRAPI_URL = new URL(
   process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337"
 );
 
+/** Loja online ligada (site v2). Igual a SITE_V2 em src/lib/features.ts. */
+const SHOP_OPEN = process.env.NEXT_PUBLIC_BILHETEIRA === "propria";
+
 /**
- * Redirects permanentes de URLs antigos para as rotas novas:
- * - site WordPress atual (museulourinha.org), sem prefixo de idioma → versão PT;
- * - rotas de versões anteriores deste projeto Next.js.
- * Só entram os mapeamentos claros; o resto (notícias, CIID, peças da exposição…) dá 404.
+ * Redirects permanentes do site WordPress atual (museulourinha.org) para as rotas novas.
+ * Cada linha é [caminho antigo, rota nova], ambos sem idioma ("" = página inicial).
+ * Geram-se duas versões: o caminho em português (sem prefixo) vai para /pt, e o mesmo
+ * caminho com /en (TranslatePress) vai para /en. A primeira regra que corresponde ganha,
+ * por isso as mais específicas vêm primeiro.
+ * Conteúdo que o site novo não tem (notícias, arquivo, eventos, CIID…) vai para a página
+ * mais próxima ou para a inicial, para não se perderem as visitas nem os links de fora.
  */
-const OLD_SITE_REDIRECTS: [string, string][] = [
-  ["/home", "/pt"],
-  ["/home-2", "/pt"],
-  ["/homepage", "/pt"],
-  ["/museu/o-museu", "/pt/museu#sobre-nos"],
-  ["/museu/a-equipa", "/pt/museu#equipa"],
-  ["/museu/voluntariado", "/pt/apoiar#ser-voluntario"],
-  ["/museu/doacoes-de-pecas", "/pt/apoiar"],
-  ["/museu/investigacao/:path*", "/pt/investigacao-cientifica"],
-  ["/laboratorio-de-preparacao-e-conservacao", "/pt/investigacao-cientifica#laboratorio"],
-  ["/laboratorio-de-processamento-de-imagem", "/pt/investigacao-cientifica#laboratorio"],
-  ["/geal/o-geal/estatutos", "/pt/geal#estatutos"],
-  ["/geal/o-geal/:path*", "/pt/geal"],
-  ["/geal/orgaos-sociais/mesa-da-assembleia-geral/:path*", "/pt/geal#assembleia-geral"],
-  ["/geal/orgaos-sociais/:path*", "/pt/geal#orgaos-sociais"],
-  ["/geal/conselho-cientifico", "/pt/geal#orgaos-sociais"],
-  ["/fundadores-do-geal", "/pt/geal#historia-fundadores"],
-  ["/exposicoes/:path+", "/pt/exposicoes"],
-  ["/informacoes/visita/escolas", "/pt/visitar#visitas-escolares"],
-  ["/informacoes/visita/onde-estamos", "/pt/visitar#onde-estamos"],
-  ["/informacoes/visita/horario", "/pt/visitar#horario"],
-  ["/informacoes/visita/visitas-guiadas", "/pt/visitar#planear-visita"],
-  ["/informacoes/visita/precario", "/pt/bilheteira"],
-  ["/informacoes/visita", "/pt/visitar"],
-  ["/informacoes", "/pt/visitar"],
-  ["/informacoes/contactos", "/pt/visitar#onde-estamos"],
-  ["/contacts", "/pt/visitar#onde-estamos"],
-  ["/loja/:path*", "/pt/loja-online"],
-  // Rotas antigas deste projeto (com idioma).
+const OLD_SITE: [string, string][] = [
+  ["/home", ""],
+  ["/home-2", ""],
+  ["/homepage", ""],
+  // Museu
+  ["/museu/o-museu", "/museu#sobre-nos"],
+  ["/museu/a-equipa", "/museu#equipa"],
+  ["/team/:path*", "/museu#equipa"],
+  ["/team_designation/:path*", "/museu#equipa"],
+  ["/museu/voluntariado", "/apoiar#ser-voluntario"],
+  ["/museu/doacoes-de-pecas", "/apoiar"],
+  ["/museu/colaboracoes", "/geal#colaboracoes"],
+  ["/informacoes/emprego", "/museu"],
+  // Investigação
+  ["/museu/investigacao/:path*", "/investigacao-cientifica"],
+  ["/laboratorio-de-preparacao-e-conservacao", "/investigacao-cientifica#laboratorio"],
+  ["/laboratorio-de-processamento-de-imagem", "/investigacao-cientifica#laboratorio"],
+  ["/ciid-concurso-de-ilustracao/:path*", "/investigacao-cientifica#projectos-de-investigacao"],
+  ["/aviso-de-abertura-de-candidaturas-para-o-piihm", "/investigacao-cientifica"],
+  ["/documentos-piihm", "/investigacao-cientifica"],
+  ["/piihm-2019", "/investigacao-cientifica"],
+  // GEAL
+  ["/geal/o-geal/estatutos", "/geal#estatutos"],
+  ["/geal/o-geal/:path*", "/geal"],
+  ["/geal/orgaos-sociais/mesa-da-assembleia-geral/:path*", "/geal#assembleia-geral"],
+  ["/geal/orgaos-sociais/:path*", "/geal#orgaos-sociais"],
+  ["/geal/conselho-cientifico", "/geal#orgaos-sociais"],
+  ["/fundadores-do-geal", "/geal#historia-fundadores"],
+  // Exposições
+  ["/exposicoes/atlantico/arqueologia/:path*", "/exposicoes#arqueologia"],
+  ["/exposicoes/atlantico/paleontologia/:path*", "/exposicoes#paleontologia"],
+  ["/exposicoes/dinossauros-da-lourinha", "/exposicoes#paleontologia"],
+  ["/exposicoes/etnografia/:path*", "/exposicoes#etnografia"],
+  ["/exposicoes/:path+", "/exposicoes"],
+  ["/exposicao-o-coleccionismo-uma-pequena-homenagem-aos-doadores-do-museu-da-lourinha", "/exposicoes"],
+  // Visitar
+  ["/informacoes/visita/escolas", "/visitar#visitas-escolares"],
+  ["/informacoes/visita/onde-estamos", "/visitar#onde-estamos"],
+  ["/informacoes/visita/horario", "/visitar#horario"],
+  ["/informacoes/visita/visitas-guiadas", "/visitar#planear-visita"],
+  ["/informacoes/visita/precario", "/bilheteira"],
+  ["/informacoes/visita/:path*", "/visitar"],
+  ["/visitas-com-sabores", "/visitar"],
+  ["/informacoes/contactos", "/visitar#onde-estamos"],
+  ["/contacts", "/visitar#onde-estamos"],
+  ["/informacoes/arquivo/:path*", ""],
+  ["/informacoes", "/visitar"],
+  // Textos legais (o URL da app está publicado nas lojas de aplicações)
+  ["/politica-de-privacidade-rgpd/app-politica-de-privacidade", "/politica-de-privacidade-app"],
+  ["/politica-de-privacidade-rgpd", "/politica-de-privacidade"],
+  ["/cookie-policy", "/politica-de-cookies"],
+  // Loja (escondida enquanto o site v2 não estiver ligado)
+  ["/loja/:path*", SHOP_OPEN ? "/loja-online" : ""],
+  ["/category/loja", SHOP_OPEN ? "/loja-online" : ""],
+  ["/category/lojanovidades", SHOP_OPEN ? "/loja-online" : ""],
+  ["/category/lojapromocoes", SHOP_OPEN ? "/loja-online" : ""],
+  // Notícias, categorias e páginas técnicas do WordPress
+  ["/category/lista-dinosauros-pt/:path*", "/exposicoes#paleontologia"],
+  ["/category/paleontologia", "/exposicoes#paleontologia"],
+  ["/category/arqueologia", "/exposicoes#arqueologia"],
+  ["/category/ciid", "/investigacao-cientifica#projectos-de-investigacao"],
+  ["/category/:path*", ""],
+  ["/noticias", ""],
+  ["/events/:path*", ""],
+  ["/site-map", ""],
+  ["/mapa_website", ""],
+  ["/test-speed", ""],
+  // Notícias datadas (/2017/04/05/titulo/)
+  ["/:year(\\d{4})/:path*", ""],
+];
+
+/** Rotas de versões anteriores deste projeto Next.js (já com idioma). */
+const OLD_APP_REDIRECTS: [string, string][] = [
   ["/:locale(pt|en)/sobre-nos", "/:locale/museu"],
   ["/:locale(pt|en)/sobre", "/:locale/museu"],
   ["/:locale(pt|en)/visita", "/:locale/visitar"],
   ["/:locale(pt|en)/educacao", "/:locale/visitar#visitas-escolares"],
   ["/:locale(pt|en)/contactos", "/:locale/visitar#onde-estamos"],
   ["/:locale(pt|en)/guardiao-do-museu", "/:locale/guardioes"],
-  ["/:locale(pt|en)/loja", "/:locale/loja-online"],
+  ["/:locale(pt|en)/loja", SHOP_OPEN ? "/:locale/loja-online" : "/:locale"],
   ["/:locale(pt|en)/investigacao", "/:locale/investigacao-cientifica"],
+];
+
+const REDIRECTS: [string, string][] = [
+  ...OLD_SITE.flatMap(([source, dest]): [string, string][] => [
+    [source, `/pt${dest}`],
+    [`/en${source}`, `/en${dest}`],
+  ]),
+  ...OLD_APP_REDIRECTS,
 ];
 
 /** Páginas que nunca se indexam, mesmo que alguém as ligue de fora. */
@@ -82,7 +140,7 @@ const BACKOFFICE_CSP = [
 
 const nextConfig: NextConfig = {
   redirects: async () =>
-    OLD_SITE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+    REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
   experimental: {
     // Fotografias carregadas no backoffice (são reduzidas no servidor antes de guardar).
     serverActions: { bodySizeLimit: "12mb" },

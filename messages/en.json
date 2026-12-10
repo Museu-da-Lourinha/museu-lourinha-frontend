@@ -137,6 +137,8 @@
       "complaintsAlt": "Complaints Book",
       "internships": "Professional Internships",
       "conduct": "Code of Conduct and Ethics",
+      "privacy": "Privacy Policy",
+      "cookies": "Cookie Policy",
       "regulations": "Museum Regulations",
       "copyright": "© 2026 Museu da Lourinhã. All rights reserved."
     },
@@ -1447,6 +1449,19 @@
       "text": "We have received the payment of your {year} membership fee ({amount}).",
       "area": "In your members' area you can see the fees you've paid and your details.",
       "cta": "Go to the members' area"
+    }
+  },
+  "LegalPage": {
+    "eyebrow": "Legal information",
+    "ptOnly": "This policy is currently only available in Portuguese.",
+    "privacidade": {
+      "title": "Privacy Policy"
+    },
+    "cookies": {
+      "title": "Cookie Policy"
+    },
+    "app": {
+      "title": "“Museu” App Privacy Policy"
     }
   }
 }
