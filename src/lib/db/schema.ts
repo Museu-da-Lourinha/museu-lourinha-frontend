@@ -161,9 +161,18 @@ export const orders = pgTable(
     /** Email com os bilhetes: enviado em / tentativas (a tarefa agendada repete as falhas). */
     emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
     emailAttempts: integer("email_attempts").notNull().default(0),
-    /** Fatura emitida à mão na receção: n.º do documento e quando (backoffice). */
+    /**
+     * Fatura: n.º do documento e quando. Emitida automaticamente no Vendus quando a
+     * encomenda é paga (ver lib/vendus) ou registada à mão no backoffice.
+     */
     invoiceRef: text("invoice_ref"),
     invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
+    /** Id do documento no Vendus (para abrir o PDF a partir do backoffice). */
+    vendusDocumentId: bigint("vendus_document_id", { mode: "number" }),
+    /** Emissão automática: tentativas, último erro e trinco contra emissões em paralelo. */
+    invoiceAttempts: integer("invoice_attempts").notNull().default(0),
+    invoiceError: text("invoice_error"),
+    invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
     /** Pago depois de expirar e já sem lugar: o backoffice tem de resolver (reembolso). */
     needsAttention: boolean("needs_attention").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })

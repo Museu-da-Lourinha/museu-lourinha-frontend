@@ -9,6 +9,7 @@ import { requireAdmin, requireStaff, type Staff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, orderLines, orders, tickets } from "@/lib/db/schema";
 import { sendTicketsEmail } from "@/lib/bilheteira/orders.server";
+import { invoiceOrder } from "@/lib/bilheteira/invoice.server";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 
 /** Ações do backoffice. Cada uma verifica a sessão e fica registada no audit_log. */
@@ -126,6 +127,14 @@ export async function markInvoiced(orderId: string, form: FormData) {
   if (!ref) return;
   await getDb().update(orders).set({ invoiceRef: ref, invoicedAt: new Date() }).where(eq(orders.id, orderId));
   await audit(staff, "invoice", orderId, { ref });
+  revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
+}
+
+/** Emite já a fatura no Vendus (quando a emissão automática falhou). */
+export async function issueInvoice(orderId: string) {
+  const staff = await requireStaff();
+  const result = await invoiceOrder(orderId);
+  await audit(staff, "invoice-vendus", orderId, { result });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 

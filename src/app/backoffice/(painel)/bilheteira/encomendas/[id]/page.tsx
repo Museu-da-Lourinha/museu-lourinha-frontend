@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/session";
 import { orderDetail } from "@/lib/backoffice/queries";
 import { METHOD, STATUS, dateLong, dateTime, eur } from "@/lib/backoffice/format";
-import { markInvoiced, refundOrder, resendTicketEmail, resolveAttention, undoCheckIn } from "@/lib/backoffice/actions";
+import { issueInvoice, markInvoiced, refundOrder, resendTicketEmail, resolveAttention, undoCheckIn } from "@/lib/backoffice/actions";
+import { invoicingEnabled } from "@/lib/bilheteira/invoice.server";
 
 export const metadata = { title: "Encomenda" };
 
@@ -11,6 +12,7 @@ const ACTION: Record<string, string> = {
   checkin: "Check-in",
   "checkin-undo": "Check-in anulado",
   invoice: "Fatura registada",
+  "invoice-vendus": "Fatura pedida ao Vendus",
   "email-resend": "Email reenviado",
   refund: "Reembolso / anulação",
   "attention-resolved": "Alerta resolvido",
@@ -25,6 +27,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
   if (!d) notFound();
   const { order: o, lines, tickets, events, audit } = d;
   const st = STATUS[o.status];
+  const vendus = invoicingEnabled();
   const lineName = (lid: string) => lines.find((l) => l.id === lid)?.ticketName ?? "";
 
   return (
@@ -143,19 +146,44 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
             {o.invoiceRef ? (
               <p>
                 Emitida: <strong>{o.invoiceRef}</strong> ({dateTime(o.invoicedAt)})
+                {o.vendusDocumentId && (
+                  <>
+                    {" · "}
+                    <a href={`/api/backoffice/bilheteira/fatura/${o.id}`} rel="noopener" target="_blank">
+                      Ver PDF
+                    </a>
+                  </>
+                )}
               </p>
+            ) : vendus && o.totalCents > 0 ? (
+              <>
+                {o.invoiceError ? (
+                  <p className="bo-msg warn">
+                    O Vendus não emitiu a fatura ({o.invoiceAttempts}×): {o.invoiceError}
+                  </p>
+                ) : (
+                  <p className="bo-muted">A fatura é emitida automaticamente no Vendus{o.buyerNif ? ` com o NIF ${o.buyerNif}` : ""}.</p>
+                )}
+                <form action={issueInvoice.bind(null, o.id)} style={{ marginTop: 10 }}>
+                  <button className="bo-btn-sm" type="submit">
+                    Emitir fatura agora
+                  </button>
+                </form>
+              </>
             ) : (
               <p className="bo-muted">Ainda não registada. A fatura é emitida à mão na receção{o.buyerNif ? ` com o NIF ${o.buyerNif}` : ""}.</p>
             )}
-            <form action={markInvoiced.bind(null, o.id)} className="bo-form-row" style={{ marginTop: 10 }}>
-              <label>
-                N.º da fatura
-                <input defaultValue={o.invoiceRef ?? ""} name="invoiceRef" placeholder="FR 2026/123" required />
-              </label>
-              <button className="btn btn-az" type="submit">
-                Guardar
-              </button>
-            </form>
+            {!o.vendusDocumentId && (
+              <form action={markInvoiced.bind(null, o.id)} className="bo-form-row" style={{ marginTop: 10 }}>
+                <label>
+                  N.º da fatura{vendus ? " (emitida à mão)" : ""}
+                  <input defaultValue={o.invoiceRef ?? ""} name="invoiceRef" placeholder="FR 2026/123" required />
+                </label>
+                <button className="btn btn-az" type="submit">
+                  Guardar
+                </button>
+              </form>
+            )}
           </div>
           <div className="bo-section">
             <h2 className="bo-h2">Ações</h2>
@@ -173,6 +201,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
                   <p className="bo-msg warn">
                     Os bilhetes ficam anulados e os lugares libertados. O dinheiro devolve-se no backoffice da ifthenpay (MB WAY e cartão)
                     ou por transferência (Multibanco).
+                    {o.vendusDocumentId ? " A fatura tem de ser anulada no Vendus com uma nota de crédito." : ""}
                   </p>
                   <label>
                     Motivo

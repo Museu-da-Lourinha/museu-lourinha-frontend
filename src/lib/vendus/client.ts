@@ -1,0 +1,147 @@
+/**
+ * Cliente mínimo da API do Vendus (v1.1), só servidor. Sem dependências: fetch + Basic auth
+ * (a chave da API é o utilizador, sem palavra-passe).
+ *
+ * Variáveis de ambiente:
+ * - VENDUS_API_KEY       chave da API (Vendus → Configuração → Integrações → API)
+ * - VENDUS_REGISTER_ID   id da caixa do tipo "API" (ex.: "Loja online")
+ * - VENDUS_MODE          "tests" (por omissão: documentos sem valor fiscal) ou "normal"
+ * - VENDUS_TICKET_TAX    IVA dos bilhetes: NOR, INT, RED, ISE:<motivo> (ex.: ISE:M07).
+ *                        Obrigatória em modo normal (a confirmar com a contabilidade).
+ * - VENDUS_PAYMENT_IDS   ids dos métodos de pagamento do Vendus por método da ifthenpay,
+ *                        ex.: "MBWAY=123,MB=124,CCARD=125,*=124" ("*" = qualquer outro).
+ *
+ * Sem VENDUS_API_KEY ou VENDUS_REGISTER_ID a faturação automática fica desligada.
+ */
+
+const BASE = "https://www.vendus.pt/ws/v1.1";
+
+export type VendusMode = "tests" | "normal";
+
+export type VendusConfig = {
+  key: string;
+  registerId: number;
+  mode: VendusMode;
+  tax: { id: string; exemption?: string } | null;
+  paymentIds: Record<string, number>;
+};
+
+export function vendusConfig(): VendusConfig | null {
+  const key = process.env.VENDUS_API_KEY;
+  const registerId = Number(process.env.VENDUS_REGISTER_ID);
+  if (!key || !registerId) return null;
+  const mode: VendusMode = process.env.VENDUS_MODE === "normal" ? "normal" : "tests";
+  const rawTax = process.env.VENDUS_TICKET_TAX?.trim() || (mode === "tests" ? "NOR" : "");
+  const [taxId, exemption] = rawTax.split(":");
+  const paymentIds: Record<string, number> = {};
+  for (const pair of (process.env.VENDUS_PAYMENT_IDS ?? "").split(",")) {
+    const [k, v] = pair.split("=").map((x) => x.trim());
+    if (k && Number(v)) paymentIds[k] = Number(v);
+  }
+  return {
+    key,
+    registerId,
+    mode,
+    tax: taxId ? { id: taxId.toUpperCase(), exemption: exemption?.toUpperCase() } : null,
+    paymentIds,
+  };
+}
+
+export class VendusError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(cfg: VendusConfig, path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${cfg.key}:`).toString("base64")}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    signal: AbortSignal.timeout(20_000),
+    cache: "no-store",
+  });
+  const text = await res.text();
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    /* resposta não JSON */
+  }
+  if (!res.ok) {
+    const errs = (body as { errors?: { code?: string; message?: unknown }[] } | null)?.errors;
+    const msg = errs?.length
+      ? errs.map((e) => `${e.code ?? ""} ${typeof e.message === "string" ? e.message : JSON.stringify(e.message)}`.trim()).join("; ")
+      : `HTTP ${res.status} ${text.slice(0, 200)}`;
+    throw new VendusError(msg, res.status);
+  }
+  return body as T;
+}
+
+export type VendusItem = {
+  reference: string;
+  title: string;
+  qty: number;
+  gross_price: number;
+  type_id: "P" | "S" | "O";
+  tax_id: string;
+  tax_exemption?: string;
+};
+
+export type VendusDocumentInput = {
+  type: "FR";
+  external_reference: string;
+  tx_id: string;
+  items: VendusItem[];
+  payments?: { id: number; amount: number }[];
+  client?: { name?: string; fiscal_id?: string; email?: string; send_email: "yes" | "no" };
+};
+
+export type VendusDocument = {
+  id: number;
+  number: string;
+  type?: string;
+  atcud?: string;
+  amount_gross?: string | number;
+  external_reference?: string;
+  output?: string;
+};
+
+export function createDocument(cfg: VendusConfig, doc: VendusDocumentInput): Promise<VendusDocument> {
+  return call<VendusDocument>(cfg, "/documents/", {
+    method: "POST",
+    body: JSON.stringify({
+      ...doc,
+      register_id: cfg.registerId,
+      mode: cfg.mode,
+      output: "pdf_url",
+      errors_full: "yes",
+    }),
+  });
+}
+
+/** Documento já emitido com esta referência externa (n.º da encomenda), se existir. */
+export async function findDocument(cfg: VendusConfig, externalReference: string): Promise<VendusDocument | null> {
+  try {
+    const list = await call<VendusDocument[]>(
+      cfg,
+      `/documents/?external_reference=${encodeURIComponent(externalReference)}&mode=${cfg.mode}`,
+    );
+    return (Array.isArray(list) ? list : []).find((d) => d.external_reference === externalReference) ?? null;
+  } catch (e) {
+    if (e instanceof VendusError && e.status === 404) return null; // "No data"
+    throw e;
+  }
+}
+
+/** Ligação temporária para o PDF do documento. */
+export async function documentPdfUrl(cfg: VendusConfig, id: number): Promise<string | null> {
+  const d = await call<VendusDocument>(cfg, `/documents/${id}/?output=pdf_url&mode=${cfg.mode}`);
+  return d.output && /^https:\/\//.test(d.output) ? d.output : null;
+}

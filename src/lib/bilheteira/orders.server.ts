@@ -10,6 +10,7 @@ import { getPaymentProvider } from "./payments";
 import type { ConfirmedPayment } from "./payments/types";
 import { sendMail } from "./email/send";
 import { ticketEmail } from "./email/ticket-email";
+import { invoiceOrder } from "./invoice.server";
 
 /**
  * Encomendas da bilheteira (só servidor).
@@ -169,7 +170,7 @@ export async function createOrder(input: CreateOrderInput, site: string): Promis
   // Bilhetes gratuitos (ex.: Jornalistas): sem pagamento.
   if (order.totalCents === 0) {
     await markPaid({ orderNumber: order.number, amountCents: 0, method: "FREE", paidAtRaw: null }, "free");
-    await sendTicketsEmail(order.id);
+    await afterOrderPaid(order.id);
     return { order, redirectUrl: orderPage };
   }
 
@@ -290,10 +291,19 @@ export async function applyReconciliation(payments: ConfirmedPayment[]): Promise
     const r = await markPaid(p, "reconciliation");
     if (r.outcome === "paid" && r.orderId) {
       n++;
-      await sendTicketsEmail(r.orderId);
+      await afterOrderPaid(r.orderId);
     }
   }
   return n;
+}
+
+/**
+ * Depois de uma encomenda ficar paga: fatura no Vendus (se estiver ligado) e email com os
+ * bilhetes. A fatura vem primeiro para o n.º já existir quando o email sai. Nunca lança.
+ */
+export async function afterOrderPaid(orderId: string): Promise<void> {
+  await invoiceOrder(orderId);
+  await sendTicketsEmail(orderId);
 }
 
 /**

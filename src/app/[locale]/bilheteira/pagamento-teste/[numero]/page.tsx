@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { NOINDEX } from "@/lib/seo";
-import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
+import { afterOrderPaid, markPaid } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { formatPrice } from "@/lib/bilheteira/catalog";
 import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
@@ -46,7 +46,7 @@ export default async function PagamentoTestePage({ params, searchParams }: Props
       { orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null },
       "mock",
     );
-    if (r.outcome === "paid" && r.orderId) await sendTicketsEmail(r.orderId);
+    if (r.outcome === "paid" && r.orderId) await afterOrderPaid(r.orderId);
     redirect(okUrl);
   }
 

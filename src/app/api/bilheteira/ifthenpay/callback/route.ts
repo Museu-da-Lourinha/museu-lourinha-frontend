@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { markPaid, sendTicketsEmail } from "@/lib/bilheteira/orders.server";
+import { afterOrderPaid, markPaid } from "@/lib/bilheteira/orders.server";
 import { parseCallback, validAntiPhishingKey } from "@/lib/bilheteira/payments/ifthenpay";
 import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
 
@@ -32,8 +32,8 @@ export async function GET(req: Request) {
   }
 
   const { outcome, orderId } = await markPaid(payment, "ifthenpay-callback");
-  // Email depois da resposta (a ifthenpay não fica à espera).
-  if (outcome === "paid" && orderId) after(() => sendTicketsEmail(orderId));
+  // Fatura e email depois da resposta (a ifthenpay não fica à espera).
+  if (outcome === "paid" && orderId) after(() => afterOrderPaid(orderId));
   switch (outcome) {
     case "paid":
     case "already-paid":
