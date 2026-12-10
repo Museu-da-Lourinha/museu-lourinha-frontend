@@ -6,7 +6,8 @@ import { getDb } from "@/lib/db";
 import { memberPayments, memberQuotas, members } from "@/lib/db/schema";
 import { dateLong, dateTime, eur, METHOD } from "@/lib/backoffice/format";
 import { lisbonToday } from "@/lib/bilheteira/availability";
-import { deleteMember, voidQuota } from "@/lib/backoffice/socios-actions";
+import { deleteMember, issueQuotaInvoice, voidQuota } from "@/lib/backoffice/socios-actions";
+import { quotaInvoicingEnabled } from "@/lib/socios/invoice.server";
 import { MEMBER_STATUS_LABEL, QUOTA_METHOD_LABEL, TIER_LABEL, TIER_PRICE, currentYear } from "@/lib/socios/tiers";
 import { MemberForm } from "@/components/backoffice/socios/MemberForm";
 import { QuotaForm } from "@/components/backoffice/socios/QuotaForm";
@@ -36,6 +37,7 @@ export default async function SocioPage({ params, searchParams }: Props) {
   const paidYears = new Set(quotas.filter((q) => q.status === "paga").map((q) => q.year));
   const nextYear = paidYears.has(year) ? year + 1 : year;
   const price = TIER_PRICE[m.tier];
+  const vendus = quotaInvoicingEnabled();
 
   return (
     <>
@@ -152,6 +154,7 @@ export default async function SocioPage({ params, searchParams }: Props) {
                       <th className="num">Valor</th>
                       <th>Estado</th>
                       <th>Data</th>
+                      <th>Fatura</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -165,6 +168,32 @@ export default async function SocioPage({ params, searchParams }: Props) {
                           {p.paymentMethod && <div className="bo-muted">{METHOD[p.paymentMethod] ?? p.paymentMethod}</div>}
                         </td>
                         <td className="bo-muted">{dateTime(p.paidAt ?? p.createdAt)}</td>
+                        <td>
+                          {p.invoiceRef ? (
+                            p.vendusDocumentId ? (
+                              <a href={`/api/backoffice/socios/fatura/${p.id}`} rel="noopener" target="_blank">
+                                {p.invoiceRef}
+                              </a>
+                            ) : (
+                              p.invoiceRef
+                            )
+                          ) : vendus && p.status === "paid" ? (
+                            <>
+                              {p.invoiceError && (
+                                <div className="bo-muted" title={p.invoiceError}>
+                                  falhou ({p.invoiceAttempts}×)
+                                </div>
+                              )}
+                              <form action={issueQuotaInvoice.bind(null, m.id, p.id)}>
+                                <button className="bo-btn-sm" type="submit">
+                                  Emitir
+                                </button>
+                              </form>
+                            </>
+                          ) : (
+                            <span className="bo-muted">—</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

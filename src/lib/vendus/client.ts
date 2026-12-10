@@ -8,6 +8,8 @@
  * - VENDUS_MODE          "tests" (por omissão: documentos sem valor fiscal) ou "normal"
  * - VENDUS_TICKET_TAX    IVA dos bilhetes: NOR, INT, RED, ISE:<motivo> (ex.: ISE:M07).
  *                        Obrigatória em modo normal (a confirmar com a contabilidade).
+ * - VENDUS_QUOTA_TAX     IVA das quotas de sócio, no mesmo formato. Sem ele, em modo normal,
+ *                        as quotas não são faturadas (a contabilidade decide).
  * - VENDUS_PAYMENT_IDS   ids dos métodos de pagamento do Vendus por método da ifthenpay,
  *                        ex.: "MBWAY=123,MB=124,CCARD=125,*=124" ("*" = qualquer outro).
  *
@@ -18,11 +20,22 @@ const BASE = "https://www.vendus.pt/ws/v1.1";
 
 export type VendusMode = "tests" | "normal";
 
+export type VendusTax = { id: string; exemption?: string };
+
+/** "NOR", "ISE:M07"… → { id, exemption }. Em modo de testes, sem valor, usa NOR. */
+function parseTax(raw: string | undefined, mode: VendusMode): VendusTax | null {
+  const v = raw?.trim() || (mode === "tests" ? "NOR" : "");
+  if (!v) return null;
+  const [id, exemption] = v.split(":");
+  return { id: id.toUpperCase(), exemption: exemption?.toUpperCase() };
+}
+
 export type VendusConfig = {
   key: string;
   registerId: number;
   mode: VendusMode;
-  tax: { id: string; exemption?: string } | null;
+  tax: VendusTax | null;
+  quotaTax: VendusTax | null;
   paymentIds: Record<string, number>;
 };
 
@@ -31,8 +44,6 @@ export function vendusConfig(): VendusConfig | null {
   const registerId = Number(process.env.VENDUS_REGISTER_ID);
   if (!key || !registerId) return null;
   const mode: VendusMode = process.env.VENDUS_MODE === "normal" ? "normal" : "tests";
-  const rawTax = process.env.VENDUS_TICKET_TAX?.trim() || (mode === "tests" ? "NOR" : "");
-  const [taxId, exemption] = rawTax.split(":");
   const paymentIds: Record<string, number> = {};
   for (const pair of (process.env.VENDUS_PAYMENT_IDS ?? "").split(",")) {
     const [k, v] = pair.split("=").map((x) => x.trim());
@@ -42,7 +53,8 @@ export function vendusConfig(): VendusConfig | null {
     key,
     registerId,
     mode,
-    tax: taxId ? { id: taxId.toUpperCase(), exemption: exemption?.toUpperCase() } : null,
+    tax: parseTax(process.env.VENDUS_TICKET_TAX, mode),
+    quotaTax: parseTax(process.env.VENDUS_QUOTA_TAX, mode),
     paymentIds,
   };
 }

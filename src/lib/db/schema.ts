@@ -869,6 +869,13 @@ export const memberPayments = pgTable(
     paymentMethod: text("payment_method"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** Fatura-Recibo emitida automaticamente no Vendus (ver lib/socios/invoice.server.ts). */
+    invoiceRef: text("invoice_ref"),
+    invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
+    vendusDocumentId: bigint("vendus_document_id", { mode: "number" }),
+    invoiceAttempts: integer("invoice_attempts").notNull().default(0),
+    invoiceError: text("invoice_error"),
+    invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("member_payments_member_idx").on(t.memberId, t.createdAt)],

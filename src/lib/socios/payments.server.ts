@@ -7,6 +7,7 @@ import { siteUrl } from "@/lib/bilheteira/site-url";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { TIER_LABEL, TIER_PRICE } from "./tiers";
 import { sendQuotaPaidEmail } from "./emails";
+import { invoiceQuotaPayment } from "./invoice.server";
 
 /**
  * Pagamento online das quotas (ifthenpay Pay by Link, a mesma conta da bilheteira).
@@ -49,7 +50,7 @@ export async function startQuotaPayment(m: Member, year: number): Promise<string
 export type QuotaPaidOutcome = "paid" | "already-paid" | "unknown-order" | "amount-mismatch";
 
 /** Marca um pagamento de quota como pago (callback, reconciliação ou teste). */
-export async function markQuotaPaid(p: ConfirmedPayment, source: string): Promise<{ outcome: QuotaPaidOutcome; memberId?: string; welcome?: boolean; year?: number; amountCents?: number }> {
+export async function markQuotaPaid(p: ConfirmedPayment, source: string): Promise<{ outcome: QuotaPaidOutcome; memberId?: string; paymentId?: string; welcome?: boolean; year?: number; amountCents?: number }> {
   const db = getDb();
   return db.transaction(async (t) => {
     const log = (outcome: string) => t.insert(paymentEvents).values({ orderId: null, source: `quota:${source}`, outcome, payload: p });
@@ -84,13 +85,14 @@ export async function markQuotaPaid(p: ConfirmedPayment, source: string): Promis
       welcome = true;
     }
     await log("paid");
-    return { outcome: "paid", memberId: pay.memberId, welcome, year: pay.year, amountCents: pay.amountCents };
+    return { outcome: "paid", memberId: pay.memberId, paymentId: pay.id, welcome, year: pay.year, amountCents: pay.amountCents };
   });
 }
 
-/** Depois de pago: email ao sócio. Nunca lança. */
+/** Depois de pago: fatura no Vendus (se estiver ligado) e email ao sócio. Nunca lança. */
 export async function afterQuotaPaid(r: Awaited<ReturnType<typeof markQuotaPaid>>) {
   if (r.outcome !== "paid" || !r.memberId) return;
+  if (r.paymentId) await invoiceQuotaPayment(r.paymentId);
   try {
     const [m] = await getDb().select().from(members).where(eq(members.id, r.memberId));
     if (m) await sendQuotaPaidEmail(m, r.year!, r.amountCents!, Boolean(r.welcome));

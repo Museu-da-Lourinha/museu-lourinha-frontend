@@ -4,6 +4,7 @@ import { and, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireStaff } from "@/lib/auth/session";
+import { invoiceQuotaPayment } from "@/lib/socios/invoice.server";
 import { getDb } from "@/lib/db";
 import { auditLog, memberQuotas, members, type Member } from "@/lib/db/schema";
 import { lisbonToday } from "@/lib/bilheteira/availability";
@@ -324,4 +325,12 @@ export async function previewImport(_: ImportPreview, f: FormData): Promise<Impo
     unknownColumns: p.unknownColumns,
     rows: p.rows.map((r) => ({ line: r.line, number: r.number, name: r.name, email: r.email, tier: r.tier, status: r.status, years: r.years, errors: r.errors })),
   };
+}
+
+/** Emite já a fatura de um pagamento online de quota no Vendus (quando a automática falhou). */
+export async function issueQuotaInvoice(memberId: string, paymentId: string) {
+  const staff = await requireStaff();
+  const result = await invoiceQuotaPayment(paymentId);
+  await audit(staff, "quota-invoice-vendus", { memberId, paymentId, result });
+  revalidatePath(`/backoffice/socios/${memberId}`);
 }

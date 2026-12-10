@@ -4,6 +4,7 @@ import { retryInvoices } from "@/lib/bilheteira/invoice.server";
 import { listPayments } from "@/lib/bilheteira/payments/ifthenpay";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { expireQuotaPayments, reconcileQuotaPayments } from "@/lib/socios/payments.server";
+import { retryQuotaInvoices } from "@/lib/socios/invoice.server";
 
 /**
  * GET /api/bilheteira/cron — tarefa agendada (Vercel Cron, ver vercel.json):
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
   }
   const expired = await expireOrders();
   await expireQuotaPayments();
-  const invoices = await retryInvoices();
+  const invoices = (await retryInvoices()) + (await retryQuotaInvoices());
   const emails = await retryTicketEmails();
   return NextResponse.json({ reconciled, expired, invoices, emails, reconcileError });
 }

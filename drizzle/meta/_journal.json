@@ -113,6 +113,13 @@
       "when": 1796924596872,
       "tag": "0015_vendus_faturas",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796925486835,
+      "tag": "0016_quotas_faturas",
+      "breakpoints": true
     }
   ]
 }
