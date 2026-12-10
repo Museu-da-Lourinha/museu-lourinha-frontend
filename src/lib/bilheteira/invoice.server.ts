@@ -86,8 +86,11 @@ export async function invoiceOrder(orderId: string): Promise<InvoiceResult> {
           ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
         })),
         ...(pid ? { payments: [{ id: pid, amount: euros(o.totalCents) }] } : {}),
-        // Sem NIF válido: fatura a consumidor final (sem cliente).
-        ...(nif ? { client: { name: o.buyerName, fiscal_id: nif, email: o.buyerEmail, send_email: "no" as const } } : {}),
+        // O Vendus envia a fatura por email ao comprador. Sem NIF válido: consumidor final
+        // (só o email, para o envio).
+        client: nif
+          ? { name: o.buyerName, fiscal_id: nif, email: o.buyerEmail, send_email: "yes" }
+          : { email: o.buyerEmail, send_email: "yes" },
       });
     }
 
