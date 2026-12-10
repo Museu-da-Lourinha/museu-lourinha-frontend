@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { loadCalendarMonth, type CalendarDay, type CalendarMonth } from "@/lib/backoffice/calendar-actions";
+import type { WeatherIcon as WeatherIconKind } from "@/lib/weather";
 import { SchoolPrebookingForm } from "@/components/backoffice/SchoolPrebookingForm";
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
@@ -30,6 +31,66 @@ const Wave = () => (
     <path d="M1 5c2-3 4-3 6 0s4 3 6 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 );
+
+/** Nuvem (24×24), deslocada na vertical por `dy`. */
+const cloud = (dy = 0) => `M7 ${17 + dy}h10.5a3.5 3.5 0 0 0 .4-6.98A5.5 5.5 0 0 0 7.3 ${9.6 + dy}A3.75 3.75 0 0 0 7 ${17 + dy}z`;
+
+/** Ícones do tempo, desenhados a traço (cor do texto; o sol em amarelo). */
+function WeatherIcon({ kind }: { kind: WeatherIconKind }) {
+  const sun = (cx: number, cy: number, r: number, ray: number) => (
+    <g className="wx-sun">
+      <circle cx={cx} cy={cy} r={r} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4;
+        const [c, s] = [Math.cos(a), Math.sin(a)];
+        return <path key={i} d={`M${cx + c * (r + 2)} ${cy + s * (r + 2)}L${cx + c * (r + 2 + ray)} ${cy + s * (r + 2 + ray)}`} />;
+      })}
+    </g>
+  );
+  const drops = (lines: string) => <path className="wx-wet" d={lines} />;
+  return (
+    <svg className={`wx-icon wx-${kind}`} aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {kind === "sun" && sun(12, 12, 4, 2.5)}
+      {kind === "partly" && (
+        <>
+          {sun(8.5, 8, 2.8, 1.6)}
+          <path d={cloud(2)} fill="var(--wx-bg, #fff)" />
+        </>
+      )}
+      {kind === "cloud" && <path d={cloud()} />}
+      {kind === "fog" && (
+        <>
+          <path d={cloud(-3)} />
+          <path d="M5 17.5h14M7 20.5h10" />
+        </>
+      )}
+      {kind === "drizzle" && (
+        <>
+          <path d={cloud(-3)} />
+          {drops("M8.5 17.5v1M12 18.5v1M15.5 17.5v1M10 21v.5M14 21v.5")}
+        </>
+      )}
+      {kind === "rain" && (
+        <>
+          <path d={cloud(-3)} />
+          {drops("M8.5 17l-1 3M12.5 17l-1 3.5M16.5 17l-1 3")}
+        </>
+      )}
+      {kind === "snow" && (
+        <>
+          <path d={cloud(-3)} />
+          {drops("M8.5 18.5h.01M12 17.5h.01M15.5 18.5h.01M10 21h.01M14 21h.01")}
+        </>
+      )}
+      {kind === "storm" && (
+        <>
+          <path d={cloud(-3)} />
+          <path className="wx-bolt" d="M12.5 15.5l-2 3.5h3l-2 3.5" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 /**
  * "Marcar pré-reserva": abre o calendário num modal com as visitas escolares, as
@@ -208,17 +269,24 @@ export function CalendarDialog({
                       <dt>Tempo</dt>
                       <dd>
                         {sel.weather ? (
-                          <>
-                            <span>
-                              {sel.weather.label} · {sel.weather.min}–{sel.weather.max} °C
-                            </span>
-                            <span>
-                              {sel.weather.rainChance != null && `Chuva ${sel.weather.rainChance}%`}
-                              {sel.weather.rain ? ` (${String(sel.weather.rain).replace(".", ",")} mm)` : ""}
-                              {sel.weather.wind != null && ` · Vento ${sel.weather.wind} km/h`}
-                              {sel.weather.gusts != null && `, rajadas ${sel.weather.gusts}`}
-                            </span>
-                          </>
+                          <div className="bo-cal-wx">
+                            <WeatherIcon kind={sel.weather.icon} />
+                            <div>
+                              <span>
+                                {sel.weather.label} · {sel.weather.min}–{sel.weather.max} °C
+                              </span>
+                              {sel.weather.rainChance != null && (
+                                <span>
+                                  Chuva {sel.weather.rainChance}%{sel.weather.rain ? ` (${String(sel.weather.rain).replace(".", ",")} mm)` : ""}
+                                </span>
+                              )}
+                              {sel.weather.wind != null && (
+                                <span>
+                                  Vento {sel.weather.wind} km/h{sel.weather.gusts != null && `, rajadas ${sel.weather.gusts} km/h`}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         ) : (
                           <span className="bo-muted">{sel.date < today ? "—" : "Previsão disponível só para os próximos 16 dias"}</span>
                         )}

@@ -2887,6 +2887,32 @@
     display: grid;
     font-variant-numeric: tabular-nums;
   }
+  .bo-cal-wx {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bo-cal-wx > div {
+    display: grid;
+  }
+  .wx-icon {
+    flex: none;
+    color: var(--ink);
+  }
+  .wx-icon .wx-sun {
+    color: #e0a526;
+    stroke: #e0a526;
+  }
+  .wx-icon .wx-wet {
+    stroke: #1d6f8f;
+  }
+  .wx-icon.wx-snow .wx-wet {
+    stroke: #6b8fb5;
+    stroke-width: 2.4;
+  }
+  .wx-icon .wx-bolt {
+    stroke: #e0a526;
+  }
   .bo-cal-cond small {
     color: var(--muted);
     font-size: 12.5px;

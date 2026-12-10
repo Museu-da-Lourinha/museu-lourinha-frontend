@@ -10,9 +10,13 @@ const LAT = 39.2417;
 const LON = -9.3125;
 const DAYS = 16;
 
+/** Ícone a mostrar, por grupo de códigos WMO. */
+export type WeatherIcon = "sun" | "partly" | "cloud" | "fog" | "drizzle" | "rain" | "snow" | "storm";
+
 export type DayWeather = {
   /** Descrição curta (código WMO traduzido). */
   label: string;
+  icon: WeatherIcon;
   min: number;
   max: number;
   /** Probabilidade máxima de chuva no dia (%). */
@@ -56,6 +60,17 @@ const WMO: Record<number, string> = {
   99: "Trovoada com granizo forte",
 };
 
+const iconFor = (code: number): WeatherIcon => {
+  if (code === 0) return "sun";
+  if (code <= 2) return "partly";
+  if (code === 3) return "cloud";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 51 && code <= 57) return "drizzle";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if (code >= 95) return "storm";
+  return "rain";
+};
+
 type Daily = {
   time: string[];
   weather_code: (number | null)[];
@@ -87,6 +102,7 @@ export async function weatherForecast(): Promise<Record<string, DayWeather>> {
       if (code == null || max == null || min == null) return;
       out[date] = {
         label: WMO[code] ?? "—",
+        icon: iconFor(code),
         min: Math.round(min),
         max: Math.round(max),
         rainChance: round(daily.precipitation_probability_max[i]),
