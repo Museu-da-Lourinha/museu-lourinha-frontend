@@ -151,7 +151,8 @@ export function CalendarDialog({
   const [y, m] = month.split("-").map(Number);
   const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // segunda = 0
   const today = todayLisbon();
-  const sel: CalendarDay | undefined = days?.find((d) => d.date === selected);
+  /** Dia mostrado no painel: o do formulário aberto ou, sem formulário, o selecionado. */
+  const sel: CalendarDay | undefined = days?.find((d) => d.date === (formDate ?? selected));
   const bookable = (date: string) => date >= minDate;
 
   return (
@@ -177,6 +178,8 @@ export function CalendarDialog({
                 className="bo-btn-sm"
                 onClick={() => {
                   setSelected(today);
+                  setFormDate(null);
+                  setDone(null);
                   go(today.slice(0, 7));
                 }}
               >
@@ -246,10 +249,16 @@ export function CalendarDialog({
             </div>
 
             <aside className="bo-cal-side" aria-label={formDate ? "Nova pré-reserva" : sel ? dayLabel(sel.date) : "Dia"}>
+              {formDate ? (
+                <>
+                  <h3>Nova pré-reserva</h3>
+                  <p className="bo-cal-side-date">{dayLabel(formDate)}</p>
+                </>
+              ) : (
+                sel && <h3>{dayLabel(sel.date)}</h3>
+              )}
               {sel && (
                 <>
-                  <h3>{formDate ? "Nova pré-reserva" : dayLabel(sel.date)}</h3>
-                  {formDate && <p className="bo-cal-side-date">{dayLabel(sel.date)}</p>}
                   <dl className="bo-cal-cond">
                     <div className="bo-cal-cond-tide">
                       <dt>
