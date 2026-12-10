@@ -31,9 +31,9 @@ const Wave = () => (
 
 /**
  * "Marcar pré-reserva": abre o calendário num modal com as visitas escolares, as
- * pré-reservas, os eventos do Outlook (quando ligado) e as janelas de maré baixa de
- * cada dia. Ao passar por cima de um dia aparece "Pré-reservar"; o formulário abre
- * no painel à direita, com a data desse dia.
+ * pré-reservas e os eventos do Outlook (quando ligado). Ao clicar num dia, o painel à
+ * direita mostra a maré baixa, a previsão do tempo, as marcações e o botão
+ * "Pré-reservar este dia", que abre o formulário nesse painel.
  */
 export function CalendarDialog({
   activities,
@@ -129,12 +129,6 @@ export function CalendarDialog({
 
           <ul className="bo-cal-legend">
             <li>
-              <span className="bo-cal-tide">
-                <Wave />
-              </span>
-              Maré baixa (2 h antes e depois da baixa-mar)
-            </li>
-            <li>
               <i className="k-visit" /> Visita escolar
             </li>
             <li>
@@ -158,7 +152,7 @@ export function CalendarDialog({
               {Array.from({ length: lead }, (_, i) => (
                 <div key={`l${i}`} className="bo-cal-cell empty" />
               ))}
-              {(days ?? Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => ({ date: `${month}-${String(i + 1).padStart(2, "0")}`, tides: [], items: [] }))).map(
+              {(days ?? Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => ({ date: `${month}-${String(i + 1).padStart(2, "0")}`, tides: [], weather: null, items: [] }))).map(
                 (d) => (
                   <div
                     key={d.date}
@@ -176,12 +170,6 @@ export function CalendarDialog({
                       }}
                     />
                     <span className="bo-cal-n">{Number(d.date.slice(8))}</span>
-                    {d.tides.map((t) => (
-                      <span key={t.low} className="bo-cal-tide">
-                        <Wave />
-                        {t.from}–{t.to}
-                      </span>
-                    ))}
                     {d.items.slice(0, 3).map((it) => (
                       <span key={it.kind + it.id} className={`bo-cal-chip k-${it.kind}`}>
                         {"time" in it && it.time ? `${it.time.slice(0, 5)} ` : ""}
@@ -189,11 +177,6 @@ export function CalendarDialog({
                       </span>
                     ))}
                     {d.items.length > 3 && <span className="bo-cal-more">+{d.items.length - 3}</span>}
-                    {bookable(d.date) && (
-                      <button type="button" className="bo-cal-pre" aria-label={`Pré-reservar ${dayLabel(d.date)}`} onClick={() => startForm(d.date)}>
-                        Pré-reservar
-                      </button>
-                    )}
                   </div>
                 ),
               )}
@@ -204,9 +187,42 @@ export function CalendarDialog({
                 <>
                   <h3>{formDate ? "Nova pré-reserva" : dayLabel(sel.date)}</h3>
                   {formDate && <p className="bo-cal-side-date">{dayLabel(sel.date)}</p>}
-                  <p className="bo-cal-tides">
-                    <strong>Maré baixa:</strong> {sel.tides.length ? sel.tides.map((t) => `das ${t.from} às ${t.to}`).join(" · ") : "—"}
-                  </p>
+                  <dl className="bo-cal-cond">
+                    <div className="bo-cal-cond-tide">
+                      <dt>
+                        <Wave /> Maré baixa
+                      </dt>
+                      <dd>
+                        {sel.tides.length
+                          ? sel.tides.map((t) => (
+                              <span key={t.low}>
+                                das {t.from} às {t.to} <small>(baixa-mar {t.low})</small>
+                              </span>
+                            ))
+                          : "Sem maré baixa durante o dia"}
+                      </dd>
+                    </div>
+                    <div className="bo-cal-cond-wx">
+                      <dt>Tempo</dt>
+                      <dd>
+                        {sel.weather ? (
+                          <>
+                            <span>
+                              {sel.weather.label} · {sel.weather.min}–{sel.weather.max} °C
+                            </span>
+                            <span>
+                              {sel.weather.rainChance != null && `Chuva ${sel.weather.rainChance}%`}
+                              {sel.weather.rain ? ` (${String(sel.weather.rain).replace(".", ",")} mm)` : ""}
+                              {sel.weather.wind != null && ` · Vento ${sel.weather.wind} km/h`}
+                              {sel.weather.gusts != null && `, rajadas ${sel.weather.gusts}`}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="bo-muted">{sel.date < today ? "—" : "Previsão disponível só para os próximos 16 dias"}</span>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
                 </>
               )}
               {done && (

@@ -6,18 +6,20 @@ import { getDb } from "@/lib/db";
 import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
 import { outlookConfigured, outlookEvents, type OutlookEvent } from "@/lib/outlook";
+import { weatherForecast, type DayWeather } from "@/lib/weather";
 
 export type CalendarItem =
   | { kind: "visit"; id: string; title: string; time: string; status: string; activity: string; students: number }
   | { kind: "pre"; id: string; title: string; activity: string; students: number }
   | { kind: "outlook"; id: string; title: string; time: string | null; location: string | null };
 
-export type CalendarDay = { date: string; tides: LowTideWindow[]; items: CalendarItem[] };
+/** `weather` só existe nos próximos 16 dias (previsão do Open-Meteo). */
+export type CalendarDay = { date: string; tides: LowTideWindow[]; weather: DayWeather | null; items: CalendarItem[] };
 export type CalendarMonth = { month: string; days: CalendarDay[]; outlook: "on" | "off" | "error" };
 
 /**
  * Um mês do calendário do backoffice: visitas escolares, pré-reservas,
- * eventos do Outlook (se ligado) e janelas de maré baixa de cada dia.
+ * eventos do Outlook (se ligado), janelas de maré baixa e previsão do tempo de cada dia.
  */
 export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   await requireStaff();
@@ -28,7 +30,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   const to = `${month}-${String(last).padStart(2, "0")}`;
   const db = getDb();
 
-  const [visits, pres, outlook] = await Promise.all([
+  const [visits, pres, outlook, weather] = await Promise.all([
     db
       .select()
       .from(schoolVisits)
@@ -46,6 +48,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
           },
         )
       : Promise.resolve([] as OutlookEvent[]),
+    weatherForecast(),
   ]);
 
   const days: CalendarDay[] = [];
@@ -63,7 +66,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
         .map((p) => ({ kind: "pre" as const, id: p.id, title: p.email, activity: p.activity, students: p.students })),
     ];
     items.sort((a, b) => ("time" in a && a.time ? a.time : "99").localeCompare("time" in b && b.time ? b.time : "99"));
-    days.push({ date, tides: lowTideWindows(date), items });
+    days.push({ date, tides: lowTideWindows(date), weather: weather[date] ?? null, items });
   }
   return { month, days, outlook: !outlookConfigured() ? "off" : outlook ? "on" : "error" };
 }
