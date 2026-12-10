@@ -21,6 +21,8 @@ const shift = (month: string, n: number) => {
   const d = new Date(Date.UTC(y, m - 1 + n, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 };
+/** Sábado ou domingo (AAAA-MM-DD). */
+const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
 const todayLisbon = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(new Date());
 
 const Wave = () => (
@@ -145,7 +147,7 @@ export function CalendarDialog({
           <div className="bo-cal-body">
             <div className="bo-cal" aria-busy={!days}>
               {WEEKDAYS.map((w) => (
-                <div key={w} className="bo-cal-wd">
+                <div key={w} className={`bo-cal-wd${w === "Sáb" || w === "Dom" ? " we" : ""}`}>
                   {w}
                 </div>
               ))}
@@ -156,7 +158,7 @@ export function CalendarDialog({
                 (d) => (
                   <div
                     key={d.date}
-                    className={`bo-cal-cell${d.date === selected ? " on" : ""}${d.date === today ? " today" : ""}${d.date < today ? " past" : ""}${d.date === formDate ? " form" : ""}`}
+                    className={`bo-cal-cell${isWeekend(d.date) ? " we" : ""}${d.date === selected ? " on" : ""}${d.date === today ? " today" : ""}${d.date < today ? " past" : ""}${d.date === formDate ? " form" : ""}`}
                   >
                     <button
                       type="button"

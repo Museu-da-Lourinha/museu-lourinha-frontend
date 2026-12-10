@@ -2791,6 +2791,12 @@
     cursor: pointer;
     min-width: 0;
   }
+  .bo-cal-cell.we {
+    background: #e6e9f4;
+  }
+  .bo-cal-wd.we {
+    color: var(--azulao);
+  }
   .bo-cal-cell.empty {
     background: none;
     cursor: default;
