@@ -10,7 +10,9 @@ import {
   shopStockMovements,
   shopVariants,
   tickets,
+  tillSessions,
   type PosSale,
+  type PosSaleLine,
 } from "@/lib/db/schema";
 import type { Staff } from "@/lib/auth/session";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
@@ -18,7 +20,7 @@ import { addDays, isMuseumHoliday, lisbonToday, weekday } from "@/lib/bilheteira
 import { lockSession, seatsTaken, ticketCode } from "@/lib/bilheteira/orders.server";
 import { validNif } from "@/lib/bilheteira/invoice.server";
 import { saleActive } from "@/lib/shop/catalog";
-import { createDocument, findDocument, taxForRate, vendusConfig, type VendusDocument, type VendusItem } from "@/lib/vendus/client";
+import { createDocument, findDocument, taxForRate, vendusConfig, type VendusConfig, type VendusDocument, type VendusItem } from "@/lib/vendus/client";
 
 /**
  * Caixa da receção (backoffice): catálogo do dia, registo da venda e Fatura-Recibo no Vendus.
@@ -160,6 +162,10 @@ export async function createPosSale(input: PosSaleInput, staff: Staff): Promise<
   const db = getDb();
 
   const sale = await db.transaction(async (t) => {
+    // Não se vende com a caixa fechada; a venda fica ligada à abertura de caixa.
+    const [till] = await t.select({ id: tillSessions.id }).from(tillSessions).where(eq(tillSessions.status, "aberta")).for("share");
+    if (!till) throw new PosSaleRejected("A caixa está fechada. Abra a caixa antes de vender.");
+
     type Line = { kind: "bilhete" | "loja"; refId: string; variantId: string | null; title: string; sku: string | null; qty: number; unitCents: number; vatRate: number | null; group?: string };
     const out: Line[] = [];
 
@@ -228,6 +234,7 @@ export async function createPosSale(input: PosSaleInput, staff: Staff): Promise<
         buyerEmail: email,
         staffId: staff.id,
         staffEmail: staff.email,
+        tillSessionId: till.id,
       })
       .returning();
 
@@ -329,6 +336,25 @@ export function posInvoicingEnabled(): boolean {
   return vendusConfig() !== null;
 }
 
+/** Linhas da venda que entram na fatura, pela ordem da fatura (a NC usa esta ordem). */
+export const invoicedPosLines = <L extends { unitCents: number; sort: number }>(lines: L[]) =>
+  [...lines].sort((a, b) => a.sort - b.sort).filter((l) => l.unitCents > 0);
+
+/** Linha da venda como artigo do Vendus (FR e NC). */
+export function posVendusItem(cfg: VendusConfig, l: PosSaleLine, qty = l.qty): VendusItem {
+  const tax = l.kind === "bilhete" ? cfg.tax : taxForRate(l.vatRate ?? 23);
+  if (!tax) throw new Error("VENDUS_TICKET_TAX não está definido (obrigatório em modo normal)");
+  return {
+    reference: (l.kind === "bilhete" ? `bilhete-${l.refId}` : l.sku || `loja-${(l.variantId ?? l.refId).slice(0, 8)}`).slice(0, 30),
+    title: l.title.slice(0, 120),
+    qty,
+    gross_price: euros(l.unitCents),
+    type_id: l.kind === "bilhete" ? "S" : "P",
+    tax_id: tax.id,
+    ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
+  };
+}
+
 /** Emite (ou recupera) a FR da venda. Nunca lança. */
 export async function invoicePosSale(saleId: string): Promise<"issued" | "skipped" | "failed"> {
   const cfg = vendusConfig();
@@ -352,21 +378,7 @@ export async function invoicePosSale(saleId: string): Promise<"issued" | "skippe
   const ref = `C${s.number}`;
   try {
     const lines = await db.select().from(posSaleLines).where(eq(posSaleLines.saleId, s.id)).orderBy(asc(posSaleLines.sort));
-    const items: VendusItem[] = lines
-      .filter((l) => l.unitCents > 0)
-      .map((l) => {
-        const tax = l.kind === "bilhete" ? cfg.tax : taxForRate(l.vatRate ?? 23);
-        if (!tax) throw new Error("VENDUS_TICKET_TAX não está definido (obrigatório em modo normal)");
-        return {
-          reference: (l.kind === "bilhete" ? `bilhete-${l.refId}` : l.sku || `loja-${(l.variantId ?? l.refId).slice(0, 8)}`).slice(0, 30),
-          title: l.title.slice(0, 120),
-          qty: l.qty,
-          gross_price: euros(l.unitCents),
-          type_id: l.kind === "bilhete" ? "S" : "P",
-          tax_id: tax.id,
-          ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
-        };
-      });
+    const items: VendusItem[] = invoicedPosLines(lines).map((l) => posVendusItem(cfg, l));
 
     let doc: VendusDocument | null = s.invoiceAttempts > 0 ? await findDocument(cfg, ref) : null;
     if (!doc) {

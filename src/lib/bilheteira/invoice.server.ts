@@ -1,7 +1,7 @@
-import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { orderLines, orders } from "@/lib/db/schema";
-import { createDocument, findDocument, vendusConfig, type VendusConfig, type VendusDocument } from "@/lib/vendus/client";
+import { orderLines, orders, type Order, type OrderLine } from "@/lib/db/schema";
+import { createDocument, findDocument, vendusConfig, type VendusConfig, type VendusDocument, type VendusItem, type VendusTax } from "@/lib/vendus/client";
 
 /**
  * Fatura-Recibo automática no Vendus para as encomendas pagas da bilheteira.
@@ -36,6 +36,28 @@ function paymentId(cfg: VendusConfig, method: string | null): number | undefined
   return (method && cfg.paymentIds[method]) || cfg.paymentIds["*"];
 }
 
+/**
+ * Linhas da encomenda pela ordem em que entram na fatura. A nota de crédito usa a mesma
+ * ordem para indicar a linha da fatura que credita (document_row).
+ */
+export function invoiceLines(orderId: string) {
+  return getDb().select().from(orderLines).where(eq(orderLines.orderId, orderId)).orderBy(asc(orderLines.ticketTypeId), asc(orderLines.id));
+}
+
+/** Linha da encomenda como artigo do Vendus (FR e NC). */
+export function orderVendusItem(tax: VendusTax, o: Order, l: OrderLine, qty = l.qty): VendusItem {
+  const [y, m, d] = o.visitDate.split("-");
+  return {
+    reference: `bilhete-${l.ticketTypeId}`.slice(0, 30),
+    title: `${o.productName} · ${l.ticketName} · ${d}/${m}/${y} ${o.sessionStart}`.slice(0, 120),
+    qty,
+    gross_price: euros(l.unitCents),
+    type_id: "S",
+    tax_id: tax.id,
+    ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
+  };
+}
+
 export type InvoiceResult = "issued" | "skipped" | "failed";
 
 export async function invoiceOrder(orderId: string): Promise<InvoiceResult> {
@@ -64,7 +86,7 @@ export async function invoiceOrder(orderId: string): Promise<InvoiceResult> {
   try {
     const tax = cfg.tax;
     if (!tax) throw new Error("VENDUS_TICKET_TAX não está definido (obrigatório em modo normal)");
-    const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, o.id));
+    const lines = await invoiceLines(o.id);
     if (!lines.length) throw new Error("encomenda sem linhas");
 
     // Uma tentativa anterior pode ter criado o documento sem termos recebido a resposta.
@@ -72,20 +94,11 @@ export async function invoiceOrder(orderId: string): Promise<InvoiceResult> {
     if (!doc) {
       const pid = paymentId(cfg, o.paymentMethod);
       const nif = validNif(o.buyerNif) ? o.buyerNif : undefined;
-      const [y, m, d] = o.visitDate.split("-");
       doc = await createDocument(cfg, {
         type: "FR",
         external_reference: ref,
         tx_id: `bilheteira-${ref}`,
-        items: lines.map((l) => ({
-          reference: `bilhete-${l.ticketTypeId}`.slice(0, 30),
-          title: `${o.productName} · ${l.ticketName} · ${d}/${m}/${y} ${o.sessionStart}`.slice(0, 120),
-          qty: l.qty,
-          gross_price: euros(l.unitCents),
-          type_id: "S",
-          tax_id: tax.id,
-          ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
-        })),
+        items: lines.map((l) => orderVendusItem(tax, o, l)),
         ...(pid ? { payments: [{ id: pid, amount: euros(o.totalCents) }] } : {}),
         // O Vendus envia a fatura por email ao comprador. Sem NIF válido: consumidor final
         // (nome e email; o Vendus recusa um cliente só com email).

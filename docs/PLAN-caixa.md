@@ -1,6 +1,6 @@
 # Caixa (POS) no backoffice
 
-**Estado:** fase 1 feita (10/12/2026) · fases 2 e 3 por fazer · decisões tomadas com o João.
+**Estado:** fases 1, 2 e 3 feitas (10–11/12/2026) · decisões tomadas com o João.
 
 A receção passa a vender no backoffice (bilhetes e loja), como na loja online. O Vendus fica só
 como motor fiscal: emite os documentos pela API e comunica-os à AT. A app POS do Vendus fica
@@ -75,3 +75,18 @@ instalada na receção como **reserva** (funciona sem internet).
 - Loja: o stock desce com um movimento "Caixa · venda n.º N".
 - Fatura-Recibo no Vendus (`C<n.º>`), talão 80 mm (HTML do Vendus, 2.ª via) ou PDF A4; falhas repetidas pela tarefa agendada.
 - Sem Vendus ligado, a venda fica registada sem fatura (aviso na caixa).
+
+## Fases 2 e 3 · o que ficou feito
+
+- **Abertura e fecho** (`/backoffice/caixa/sessao`, histórico em `/backoffice/caixa/sessoes`), toda a equipa:
+  - abrir com o fundo de caixa; só uma caixa aberta de cada vez; sem caixa aberta não se vende;
+  - entradas e saídas de numerário com motivo (a saída não pode passar do numerário na gaveta);
+  - fecho com contagem: esperado = fundo + vendas em numerário + entradas − saídas − devoluções em numerário; diferença guardada;
+  - relatório imprimível; abertura, fecho, entradas e saídas registadas também no Vendus (sem bloquear se falhar).
+- **Devoluções** (só administração), na página da venda: por linhas ou tudo; numerário (sai da caixa aberta), cartão (TPA) ou MB WAY.
+  - Loja: o stock volta (movimento "devolucao"). Bilhetes: anulados e lugares libertados.
+  - Nota de crédito (NC) no Vendus a referir a FR original e a linha. Se a FR ainda não existe, a NC fica pendente e sai depois dela (tarefa agendada).
+  - Venda anulada por inteiro antes de ter fatura: não há FR nem NC.
+- **Encomendas online:** "Anular e reembolsar" passa a emitir a NC no Vendus automaticamente. As encomendas da receção reembolsam-se na venda.
+- Migração 0018: `till_sessions`, `till_movements`, `credit_notes`, `pos_sales.till_session_id`, `pos_sale_lines.refunded_qty`.
+- Por testar com o Vendus (bloqueado pelo ATCUD): emissão real da NC e dos movimentos de caixa.

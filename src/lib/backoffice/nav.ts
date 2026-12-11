@@ -40,7 +40,9 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     label: "Caixa",
     items: [
       { href: "/backoffice/caixa", label: "Vender" },
+      { href: "/backoffice/caixa/sessao", label: "Abertura e fecho" },
       { href: "/backoffice/caixa/vendas", label: "Vendas da receção" },
+      { href: "/backoffice/caixa/sessoes", label: "Histórico de caixa" },
     ],
   },
   {

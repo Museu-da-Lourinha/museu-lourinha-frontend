@@ -127,6 +127,13 @@
       "when": 1796931357845,
       "tag": "0017_caixa",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796991693928,
+      "tag": "0018_caixa_fecho_reembolsos",
+      "breakpoints": true
     }
   ]
 }

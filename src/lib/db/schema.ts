@@ -936,9 +936,11 @@ export const posSales = pgTable(
     invoiceAttempts: integer("invoice_attempts").notNull().default(0),
     invoiceError: text("invoice_error"),
     invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
+    /** Abertura de caixa em que a venda foi feita. */
+    tillSessionId: uuid("till_session_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("pos_sales_created_idx").on(t.createdAt)],
+  (t) => [index("pos_sales_created_idx").on(t.createdAt), index("pos_sales_till_idx").on(t.tillSessionId)],
 );
 
 /** Linha de uma venda na receção. `kind` bilhete: ligada à encomenda criada para a sessão. */
@@ -964,9 +966,98 @@ export const posSaleLines = pgTable(
     totalCents: integer("total_cents").notNull(),
     /** IVA em %; null = o dos bilhetes (VENDUS_TICKET_TAX). */
     vatRate: integer("vat_rate"),
+    /** Unidades já devolvidas (notas de crédito). */
+    refundedQty: integer("refunded_qty").notNull().default(0),
   },
   (t) => [index("pos_sale_lines_sale_idx").on(t.saleId)],
 );
 
 export type PosSale = typeof posSales.$inferSelect;
 export type PosSaleLine = typeof posSaleLines.$inferSelect;
+
+/* ---------- Caixa: abertura, fecho e movimentos de dinheiro ---------- */
+
+export const tillStatus = pgEnum("till_status", ["aberta", "fechada"]);
+
+/** Uma abertura de caixa da receção (só pode haver uma aberta). */
+export const tillSessions = pgTable(
+  "till_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: bigint("number", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 1 }).notNull().unique(),
+    status: tillStatus("status").notNull().default("aberta"),
+    /** Fundo de caixa (numerário) na abertura. */
+    openingFloatCents: integer("opening_float_cents").notNull(),
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull().defaultNow(),
+    openedBy: text("opened_by").notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedBy: text("closed_by"),
+    /** Numerário contado no fecho, o esperado e a diferença (contado − esperado). */
+    countedCents: integer("counted_cents"),
+    expectedCents: integer("expected_cents"),
+    differenceCents: integer("difference_cents"),
+    /** Resumo no fecho (totais por forma de pagamento, reembolsos, entradas e saídas). */
+    totals: jsonb("totals"),
+    note: text("note"),
+    /** Último erro ao registar a abertura/fecho/movimentos no Vendus (não impede nada). */
+    vendusError: text("vendus_error"),
+  },
+  (t) => [uniqueIndex("till_sessions_one_open_idx").on(t.status).where(sql`status = 'aberta'`)],
+);
+
+export const tillMovementKind = pgEnum("till_movement_kind", ["entrada", "saida", "reembolso"]);
+
+/** Entradas e saídas de numerário na caixa (reembolso = devolução em numerário). */
+export const tillMovements = pgTable(
+  "till_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => tillSessions.id, { onDelete: "cascade" }),
+    kind: tillMovementKind("kind").notNull(),
+    /** Sempre positivo; o sentido vem do tipo. */
+    amountCents: integer("amount_cents").notNull(),
+    reason: text("reason").notNull(),
+    creditNoteId: uuid("credit_note_id"),
+    staffEmail: text("staff_email").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("till_movements_session_idx").on(t.sessionId)],
+);
+
+/* ---------- Notas de crédito (reembolsos) ---------- */
+
+/** pendente: falta a NC no Vendus · emitida · sem-documento: a venda nunca foi faturada. */
+export const creditNoteStatus = pgEnum("credit_note_status", ["pendente", "emitida", "sem-documento"]);
+
+/** Reembolso (total ou parcial) de uma venda da receção ou de uma encomenda online. */
+export const creditNotes = pgTable(
+  "credit_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: bigint("number", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 1 }).notNull().unique(),
+    posSaleId: uuid("pos_sale_id"),
+    orderId: uuid("order_id"),
+    status: creditNoteStatus("status").notNull().default("pendente"),
+    amountCents: integer("amount_cents").notNull(),
+    reason: text("reason").notNull(),
+    /** numerario · cartao · mbway (receção) · ifthenpay · transferencia (online). */
+    refundMethod: text("refund_method").notNull(),
+    /** Linhas devolvidas: [{ lineId, qty, title, unitCents }] (linha da venda ou da encomenda). */
+    lines: jsonb("lines").notNull(),
+    tillSessionId: uuid("till_session_id"),
+    staffEmail: text("staff_email").notNull(),
+    documentRef: text("document_ref"),
+    vendusDocumentId: bigint("vendus_document_id", { mode: "number" }),
+    attempts: integer("attempts").notNull().default(0),
+    error: text("error"),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("credit_notes_sale_idx").on(t.posSaleId), index("credit_notes_order_idx").on(t.orderId)],
+);
+
+export type TillSession = typeof tillSessions.$inferSelect;
+export type TillMovement = typeof tillMovements.$inferSelect;
+export type CreditNote = typeof creditNotes.$inferSelect;

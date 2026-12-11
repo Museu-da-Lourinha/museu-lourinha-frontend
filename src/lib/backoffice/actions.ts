@@ -11,6 +11,7 @@ import { auditLog, orderLines, orders, tickets } from "@/lib/db/schema";
 import { sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { invoiceOrder } from "@/lib/bilheteira/invoice.server";
 import { lisbonToday } from "@/lib/bilheteira/availability";
+import { creditOrder } from "@/lib/caixa/refunds.server";
 
 /** Ações do backoffice. Cada uma verifica a sessão e fica registada no audit_log. */
 
@@ -160,19 +161,32 @@ export async function resolveAttention(orderId: string) {
 
 /**
  * Anula uma encomenda paga (reembolso). Os bilhetes ficam anulados e os lugares
- * libertados. O dinheiro devolve-se no backoffice da ifthenpay (MB WAY/cartão)
- * ou por transferência (Multibanco); quando houver chaves, passa a chamar a API Refund.
+ * libertados e, se havia fatura, é emitida a nota de crédito no Vendus. O dinheiro
+ * devolve-se no backoffice da ifthenpay (MB WAY/cartão) ou por transferência (Multibanco);
+ * quando houver chaves, passa a chamar a API Refund.
  */
 export async function refundOrder(orderId: string, form: FormData) {
   const staff = await requireAdmin();
   const reason = String(form.get("reason") ?? "").trim().slice(0, 300);
   if (!reason) return;
   const db = getDb();
-  await db.transaction(async (t) => {
-    await t.update(orders).set({ status: "refunded", needsAttention: false }).where(and(eq(orders.id, orderId), eq(orders.status, "paid")));
+  // Vendas da receção: reembolsam-se na própria venda (por linhas, com o stock e a caixa).
+  const [o] = await db.select({ posSaleId: orders.posSaleId }).from(orders).where(eq(orders.id, orderId));
+  if (!o || o.posSaleId) return;
+  const done = await db.transaction(async (t) => {
+    const [r] = await t
+      .update(orders)
+      .set({ status: "refunded", needsAttention: false })
+      .where(and(eq(orders.id, orderId), eq(orders.status, "paid")))
+      .returning({ id: orders.id });
+    if (!r) return false;
     await t.update(tickets).set({ status: "void" }).where(and(eq(tickets.orderId, orderId), eq(tickets.status, "valid")));
+    return true;
   });
-  await audit(staff, "refund", orderId, { reason });
+  if (!done) return;
+  // Nota de crédito no Vendus, se a encomenda foi faturada.
+  const note = await creditOrder(orderId, reason, staff);
+  await audit(staff, "refund", orderId, { reason, creditNote: note?.number ?? null });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 

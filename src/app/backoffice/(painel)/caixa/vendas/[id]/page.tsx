@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/session";
 import { posInvoicingEnabled, posSaleDetail } from "@/lib/caixa/sales.server";
 import { retryPosInvoice } from "@/lib/caixa/actions";
+import { creditNotesFor } from "@/lib/caixa/refunds.server";
+import { openTill } from "@/lib/caixa/till.server";
+import { CreditNotes } from "@/components/backoffice/caixa/CreditNotes";
+import { RefundForm } from "@/components/backoffice/caixa/RefundForm";
 import { dateTime, eur } from "@/lib/backoffice/format";
 
 export const metadata = { title: "Venda na receção" };
@@ -13,13 +17,15 @@ const METHOD_LABEL: Record<string, string> = { numerario: "Numerário", cartao: 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ nova?: string }> };
 
 export default async function VendaCaixaPage({ params, searchParams }: Props) {
-  await requireStaff();
+  const staff = await requireStaff();
   const { id } = await params;
   const { nova } = await searchParams;
   const d = await posSaleDetail(id);
   if (!d) notFound();
   const { sale: s, lines } = d;
   const vendus = posInvoicingEnabled();
+  const [notes, till] = await Promise.all([creditNotesFor({ posSaleId: s.id }), openTill()]);
+  const refundable = lines.filter((l) => l.qty > l.refundedQty).map((l) => ({ id: l.id, title: l.title, unitCents: l.unitCents, left: l.qty - l.refundedQty }));
 
   return (
     <>
@@ -50,6 +56,7 @@ export default async function VendaCaixaPage({ params, searchParams }: Props) {
                 <tr key={l.id}>
                   <td>
                     {l.qty} × {l.title}
+                    {l.refundedQty > 0 && <span className="bo-badge bad"> {l.refundedQty} devolvido{l.refundedQty > 1 ? "s" : ""}</span>}
                   </td>
                   <td className="num">{eur(l.unitCents)}</td>
                   <td className="num">{eur(l.totalCents)}</td>
@@ -127,6 +134,25 @@ export default async function VendaCaixaPage({ params, searchParams }: Props) {
           </div>
         </div>
       </div>
+
+      <CreditNotes back={`/backoffice/caixa/vendas/${s.id}`} isAdmin={staff.isAdmin} notes={notes} vendus={vendus} />
+
+      {staff.isAdmin && refundable.length > 0 && (
+        <div className="bo-section">
+          <details>
+            <summary className="bo-btn-sm bad" style={{ display: "inline-block", cursor: "pointer" }}>
+              Devolver / anular…
+            </summary>
+            <div style={{ marginTop: 12 }}>
+              <p className="bo-msg warn">
+                Os produtos voltam ao stock e os bilhetes ficam anulados (os lugares ficam livres).
+                {s.invoiceRef ? " É emitida uma nota de crédito no Vendus." : " A venda ainda não tem fatura: se for anulada por inteiro, a fatura já não é emitida."}
+              </p>
+              <RefundForm lines={refundable} saleId={s.id} saleMethod={s.method} tillOpen={!!till} />
+            </div>
+          </details>
+        </div>
+      )}
     </>
   );
 }

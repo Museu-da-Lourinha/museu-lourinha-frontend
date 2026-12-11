@@ -5,6 +5,8 @@ import { orderDetail } from "@/lib/backoffice/queries";
 import { METHOD, STATUS, dateLong, dateTime, eur } from "@/lib/backoffice/format";
 import { issueInvoice, markInvoiced, refundOrder, resendTicketEmail, resolveAttention, undoCheckIn } from "@/lib/backoffice/actions";
 import { invoicingEnabled } from "@/lib/bilheteira/invoice.server";
+import { creditNotesFor } from "@/lib/caixa/refunds.server";
+import { CreditNotes } from "@/components/backoffice/caixa/CreditNotes";
 
 export const metadata = { title: "Encomenda" };
 
@@ -28,6 +30,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
   const { order: o, lines, tickets, events, audit } = d;
   const st = STATUS[o.status];
   const vendus = invoicingEnabled();
+  const notes = await creditNotesFor({ orderId: o.id });
   const lineName = (lid: string) => lines.find((l) => l.id === lid)?.ticketName ?? "";
 
   return (
@@ -192,7 +195,11 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
                 Reenviar email com os bilhetes
               </button>
             </form>
-            {staff.isAdmin && (
+            {o.posSaleId ? (
+              <p className="bo-muted">
+                Venda na receção: as devoluções fazem-se na <Link href={`/backoffice/caixa/vendas/${o.posSaleId}`}>venda</Link>.
+              </p>
+            ) : staff.isAdmin && o.status === "paid" && (
               <details>
                 <summary className="bo-btn-sm bad" style={{ display: "inline-block", cursor: "pointer" }}>
                   Anular e reembolsar…
@@ -201,7 +208,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
                   <p className="bo-msg warn">
                     Os bilhetes ficam anulados e os lugares libertados. O dinheiro devolve-se no backoffice da ifthenpay (MB WAY e cartão)
                     ou por transferência (Multibanco).
-                    {o.vendusDocumentId ? " A fatura tem de ser anulada no Vendus com uma nota de crédito." : ""}
+                    {o.invoiceRef ? " É emitida uma nota de crédito no Vendus." : ""}
                   </p>
                   <label>
                     Motivo
@@ -216,6 +223,8 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
           </div>
         </div>
       )}
+
+      <CreditNotes back={`/backoffice/bilheteira/encomendas/${o.id}`} isAdmin={staff.isAdmin} notes={notes} vendus={vendus} />
 
       <div className="bo-section" style={{ marginTop: 20 }}>
         <h2 className="bo-h2">Histórico</h2>

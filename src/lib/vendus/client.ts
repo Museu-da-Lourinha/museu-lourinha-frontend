@@ -108,10 +108,14 @@ export type VendusItem = {
   type_id: "P" | "S" | "O";
   tax_id: string;
   tax_exemption?: string;
+  /** Nota de crédito: a linha da fatura original que se credita (linha 1 = primeira). */
+  reference_document?: { document_number: string; document_row: number };
 };
 
 export type VendusDocumentInput = {
-  type: "FR";
+  type: "FR" | "NC";
+  /** Nota de crédito: motivo. */
+  notes?: string;
   /** O stock é gerido no backoffice: o Vendus não mexe no seu. */
   stock_operation?: "in" | "out" | "none";
   external_reference: string;
@@ -183,4 +187,27 @@ export function taxForRate(rate: number): VendusTax {
   if (rate >= 13) return { id: "INT" };
   if (rate >= 6) return { id: "RED" };
   return { id: "ISE", exemption: (process.env.VENDUS_SHOP_EXEMPTION || "M07").toUpperCase() };
+}
+
+export type TillOperation = "open" | "close" | "in" | "out";
+
+/**
+ * Movimento de caixa no Vendus (abertura, fecho, entrada ou saída de numerário).
+ * Só para o registo do Vendus: o backoffice é a referência.
+ */
+export async function registerMovement(
+  cfg: VendusConfig,
+  operation: TillOperation,
+  amountCents: number,
+  description?: string,
+): Promise<void> {
+  await call(cfg, `/registers/${cfg.posRegisterId}/movements/`, {
+    method: "POST",
+    body: JSON.stringify({
+      operation,
+      type: "NU",
+      amount: Math.round(amountCents) / 100,
+      ...(description ? { description: description.slice(0, 120) } : {}),
+    }),
+  });
 }
