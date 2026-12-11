@@ -173,6 +173,11 @@ export const orders = pgTable(
     invoiceAttempts: integer("invoice_attempts").notNull().default(0),
     invoiceError: text("invoice_error"),
     invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
+    /**
+     * Venda feita na receção (caixa do backoffice): a fatura é a da venda e não há email.
+     * Fica de fora da faturação automática e dos emails de bilhetes.
+     */
+    posSaleId: uuid("pos_sale_id"),
     /** Pago depois de expirar e já sem lugar: o backoffice tem de resolver (reembolso). */
     needsAttention: boolean("needs_attention").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -900,3 +905,68 @@ export * from "./auth-schema";
 
 export type Order = typeof orders.$inferSelect;
 export type OrderLine = typeof orderLines.$inferSelect;
+
+/* ---------- Caixa (vendas na receção) ---------- */
+
+/** Forma de pagamento na receção. O TPA não está integrado: o valor escreve-se no terminal. */
+export const posMethod = pgEnum("pos_method", ["numerario", "cartao", "mbway"]);
+export const posSaleStatus = pgEnum("pos_sale_status", ["paga", "anulada"]);
+
+/** Venda na receção: bilhetes e/ou produtos da loja, com Fatura-Recibo no Vendus. */
+export const posSales = pgTable(
+  "pos_sales",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: bigint("number", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 1 }).notNull().unique(),
+    status: posSaleStatus("status").notNull().default("paga"),
+    method: posMethod("method").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    /** Numerário: valor entregue e troco. */
+    cashGivenCents: integer("cash_given_cents"),
+    changeCents: integer("change_cents"),
+    buyerName: text("buyer_name"),
+    buyerNif: text("buyer_nif"),
+    buyerEmail: text("buyer_email"),
+    staffId: text("staff_id").notNull(),
+    staffEmail: text("staff_email").notNull(),
+    /** Fatura-Recibo no Vendus (caixa "Receção"). */
+    invoiceRef: text("invoice_ref"),
+    invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
+    vendusDocumentId: bigint("vendus_document_id", { mode: "number" }),
+    invoiceAttempts: integer("invoice_attempts").notNull().default(0),
+    invoiceError: text("invoice_error"),
+    invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("pos_sales_created_idx").on(t.createdAt)],
+);
+
+/** Linha de uma venda na receção. `kind` bilhete: ligada à encomenda criada para a sessão. */
+export const posSaleLines = pgTable(
+  "pos_sale_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    saleId: uuid("sale_id")
+      .notNull()
+      .references(() => posSales.id, { onDelete: "cascade" }),
+    sort: integer("sort").notNull().default(0),
+    /** bilhete | loja */
+    kind: text("kind").notNull(),
+    /** Bilhete: id do tipo de bilhete; loja: id do produto. */
+    refId: text("ref_id").notNull(),
+    variantId: uuid("variant_id"),
+    orderId: uuid("order_id"),
+    /** Texto da linha no momento da venda (vai para a fatura). */
+    title: text("title").notNull(),
+    sku: text("sku"),
+    qty: integer("qty").notNull(),
+    unitCents: integer("unit_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    /** IVA em %; null = o dos bilhetes (VENDUS_TICKET_TAX). */
+    vatRate: integer("vat_rate"),
+  },
+  (t) => [index("pos_sale_lines_sale_idx").on(t.saleId)],
+);
+
+export type PosSale = typeof posSales.$inferSelect;
+export type PosSaleLine = typeof posSaleLines.$inferSelect;

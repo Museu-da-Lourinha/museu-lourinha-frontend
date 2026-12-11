@@ -3326,3 +3326,231 @@
 .legal-text strong{font-weight:600}
 .legal-text a{color:var(--azulao);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .legal-note{max-width:72ch;margin-bottom:28px;padding:12px 16px;border-left:3px solid var(--azulao);background:rgba(37,64,143,.06);font-size:15px}
+
+/* Backoffice: caixa da receção (components/backoffice/caixa/PosTerminal.tsx). */
+@layer components {
+  .bo-pos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 20px;
+    align-items: start;
+  }
+  .bo-pos-catalog {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .bo-pos .bo-btn-sm.on {
+    background: var(--azulao);
+    color: #fff;
+  }
+  .bo-pos-sessions {
+    display: grid;
+    gap: 12px;
+  }
+  .bo-pos-session {
+    background: #fff;
+    padding: 14px 16px;
+    border-left: 4px solid var(--azulao);
+  }
+  .bo-pos-session-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+  .bo-pos-session-head span {
+    font-family: var(--display);
+    font-weight: 700;
+  }
+  .bo-pos-session-head em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .bo-pos-session-head em.bad,
+  .bo-pos-btn small.bad,
+  .bo-pos output.bad {
+    color: #9a3a1c;
+  }
+  .bo-pos-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bo-pos-buttons.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+  .bo-pos-btn {
+    display: grid;
+    gap: 2px;
+    min-height: 64px;
+    padding: 10px 12px;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .bo-pos-session .bo-pos-btn {
+    background: var(--paper);
+  }
+  .bo-pos-btn b {
+    font-family: var(--display);
+    font-size: 16px;
+    color: var(--azulao);
+  }
+  .bo-pos-btn small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .bo-pos-btn:hover:not(:disabled),
+  .bo-pos-btn:focus-visible {
+    border-color: var(--azulao);
+  }
+  .bo-pos-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .bo-pos-search {
+    width: 100%;
+  }
+  .bo-pos-cart {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 14px;
+    background: #fff;
+    padding: 18px;
+  }
+  .bo-pos-lines {
+    display: grid;
+    gap: 8px;
+    max-height: 40vh;
+    overflow: auto;
+  }
+  .bo-pos-lines li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bo-pos-lines .t {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+  .bo-pos-lines .q {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bo-pos-lines .q b {
+    min-width: 22px;
+    text-align: center;
+  }
+  .bo-pos-lines .v {
+    align-self: center;
+    font-weight: 600;
+  }
+  .bo-pos-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .bo-pos-total strong {
+    font-size: 28px;
+    color: var(--azulao);
+  }
+  .bo-pos-methods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .bo-pos-methods legend {
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .bo-pos-methods label {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 6px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid var(--line);
+    cursor: pointer;
+  }
+  .bo-pos-methods label.on {
+    border-color: var(--azulao);
+    background: rgba(37, 64, 143, 0.08);
+    color: var(--azulao);
+  }
+  .bo-pos-methods input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .bo-pos-methods label:has(input:focus-visible) {
+    outline: 2px solid var(--azulao);
+    outline-offset: 2px;
+  }
+  .bo-pos output {
+    display: block;
+    padding: 8px 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .bo-pos-buyer {
+    display: grid;
+    gap: 10px;
+  }
+  .bo-pos-buyer summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--azulao);
+  }
+  .bo-pos-buyer[open] summary {
+    margin-bottom: 10px;
+  }
+  .bo-pos-buyer label {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .bo-pos-submit {
+    width: 100%;
+    justify-content: center;
+    min-height: 52px;
+  }
+  @media (max-width: 1100px) {
+    .bo-pos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bo-pos-cart {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .bo-pos-methods {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* Talão da caixa: só a fatura na impressão. */
+@media print {
+  .bo-print-hide {
+    display: none !important;
+  }
+}

@@ -19,4 +19,4 @@ export const STATUS: Record<string, { label: string; tone: string }> = {
   refunded: { label: "Reembolsada", tone: "bad" },
 };
 
-export const METHOD: Record<string, string> = { MBWAY: "MB WAY", MB: "Multibanco", CCARD: "Cartão", FREE: "Gratuito", "—": "—" };
+export const METHOD: Record<string, string> = { MBWAY: "MB WAY", MB: "Multibanco", CCARD: "Cartão", FREE: "Gratuito", "POS-numerario": "Numerário (receção)", "POS-cartao": "Cartão (receção)", "POS-mbway": "MB WAY (receção)", "—": "—" };

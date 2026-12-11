@@ -1,6 +1,6 @@
 # Caixa (POS) no backoffice
 
-**Estado:** plano · 10/12/2026 · decisões tomadas com o João.
+**Estado:** fase 1 feita (10/12/2026) · fases 2 e 3 por fazer · decisões tomadas com o João.
 
 A receção passa a vender no backoffice (bilhetes e loja), como na loja online. O Vendus fica só
 como motor fiscal: emite os documentos pela API e comunica-os à AT. A app POS do Vendus fica
@@ -15,7 +15,10 @@ instalada na receção como **reserva** (funciona sem internet).
 | Sem internet | Vende-se na app POS do Vendus (reserva). Depois, essas vendas não entram no stock do backoffice: ajuste manual. |
 | Abertura e fecho de caixa | Sim, no backoffice: fundo de caixa, entradas e saídas de dinheiro, contagem e relatório do dia. |
 | Reembolsos | Notas de crédito emitidas no backoffice pela API (bilheteira, loja e caixa). |
-| Caixa no Vendus | Segunda caixa do tipo API, "Receção", separada da "Loja online". |
+| Caixa no Vendus | Segunda caixa do tipo API, "Receção", separada da "Loja online" (`VENDUS_POS_REGISTER_ID`). |
+| IVA da loja | 23% (taxa por produto em `shop_products.vat_rate`; 0% = isento com `VENDUS_SHOP_EXEMPTION`, por omissão M07). |
+| Descontos na receção | Não, por agora. |
+| Reembolsos: quem | Só a administração. Toda a equipa abre a caixa e vende. |
 
 ## O que a API do Vendus permite (v1.1, verificado na documentação)
 
@@ -61,6 +64,14 @@ instalada na receção como **reserva** (funciona sem internet).
 
 ## A confirmar com o Museu
 
-- IVA dos produtos da loja (por produto: `shop_products.vat_rate` já existe) e dos bilhetes (provável M07).
-- Descontos na receção (ex.: sócios, professores)? Por agora não.
-- Quem pode fazer fecho de caixa e reembolsos: proposta, toda a equipa abre e vende; só a administração reembolsa.
+- IVA dos bilhetes (provável M07, `VENDUS_TICKET_TAX`).
+- Quem pode fazer o fecho de caixa (proposta: toda a equipa).
+
+## Fase 1 · o que ficou feito
+
+- Backoffice → Caixa → **Vender** (`/backoffice/caixa`) e **Vendas da receção** (`/backoffice/caixa/vendas`).
+- Tabelas `pos_sales` e `pos_sale_lines`; `orders.pos_sale_id` liga os bilhetes vendidos na receção (migração 0017).
+- Bilhetes de hoje: contam para a lotação, ficam já usados, não recebem email nem fatura da loja online.
+- Loja: o stock desce com um movimento "Caixa · venda n.º N".
+- Fatura-Recibo no Vendus (`C<n.º>`), talão 80 mm (HTML do Vendus, 2.ª via) ou PDF A4; falhas repetidas pela tarefa agendada.
+- Sem Vendus ligado, a venda fica registada sem fatura (aviso na caixa).

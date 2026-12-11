@@ -35,6 +35,15 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     ],
   },
   {
+    key: "caixa",
+    v2: true,
+    label: "Caixa",
+    items: [
+      { href: "/backoffice/caixa", label: "Vender" },
+      { href: "/backoffice/caixa/vendas", label: "Vendas da receção" },
+    ],
+  },
+  {
     key: "bilheteira",
     v2: true,
     label: "Bilheteira",

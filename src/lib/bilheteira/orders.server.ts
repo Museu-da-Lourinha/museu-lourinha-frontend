@@ -52,12 +52,12 @@ export class OrderRejected extends Error {
   }
 }
 
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
 const token = () => randomBytes(24).toString("base64url");
 
 /** Código de bilhete: 10 caracteres sem ambíguos (0/O, 1/I/L). */
-function ticketCode(): string {
+export function ticketCode(): string {
   const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const bytes = randomBytes(10);
   return Array.from(bytes, (b) => abc[b % abc.length]).join("");
@@ -68,7 +68,7 @@ function lisbonDate(d: Date): string {
 }
 
 /** Lugares ocupados numa sessão (pagos + pendentes ainda válidos). Chamar dentro do lock. */
-async function seatsTaken(t: Tx, product: string, date: string, session: string, exceptId?: string) {
+export async function seatsTaken(t: Tx | ReturnType<typeof getDb>, product: string, date: string, session: string, exceptId?: string) {
   const [row] = await t
     .select({ n: sql<number>`coalesce(sum(${orders.seats}), 0)::int` })
     .from(orders)
@@ -84,7 +84,7 @@ async function seatsTaken(t: Tx, product: string, date: string, session: string,
   return row?.n ?? 0;
 }
 
-async function lockSession(t: Tx, product: string, date: string, session: string) {
+export async function lockSession(t: Tx, product: string, date: string, session: string) {
   await t.execute(sql`select pg_advisory_xact_lock(hashtext(${`${product}|${date}|${session}`}))`);
 }
 
@@ -314,6 +314,8 @@ export async function sendTicketsEmail(orderId: string, opts: { force?: boolean 
   const db = getDb();
   const [o] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!o || o.status !== "paid" || (o.emailSentAt && !opts.force)) return false;
+  // Venda na receção sem email do cliente: nada a enviar.
+  if (o.posSaleId && !o.buyerEmail) return false;
   try {
     const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, o.id));
     const tks = await db.select().from(tickets).where(eq(tickets.orderId, o.id));
@@ -337,6 +339,7 @@ export async function retryTicketEmails(): Promise<number> {
       and(
         eq(orders.status, "paid"),
         isNull(orders.emailSentAt),
+        isNull(orders.posSaleId),
         lt(orders.emailAttempts, 5),
         lt(orders.paidAt, sql`now() - interval '2 minutes'`),
       ),

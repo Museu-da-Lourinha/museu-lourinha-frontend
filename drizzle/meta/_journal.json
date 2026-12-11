@@ -120,6 +120,13 @@
       "when": 1796925486835,
       "tag": "0016_quotas_faturas",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796931357845,
+      "tag": "0017_caixa",
+      "breakpoints": true
     }
   ]
 }

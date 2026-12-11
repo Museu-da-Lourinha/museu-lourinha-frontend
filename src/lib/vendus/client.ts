@@ -10,6 +10,8 @@
  *                        Obrigatória em modo normal (a confirmar com a contabilidade).
  * - VENDUS_QUOTA_TAX     IVA das quotas de sócio, no mesmo formato. Sem ele, em modo normal,
  *                        as quotas não são faturadas (a contabilidade decide).
+ * - VENDUS_POS_REGISTER_ID  caixa do tipo API para as vendas da receção ("Receção"); sem ela,
+ *                        usa VENDUS_REGISTER_ID.
  * - VENDUS_PAYMENT_IDS   ids dos métodos de pagamento do Vendus por método da ifthenpay,
  *                        ex.: "MBWAY=123,MB=124,CCARD=125,*=124" ("*" = qualquer outro).
  *
@@ -33,6 +35,7 @@ function parseTax(raw: string | undefined, mode: VendusMode): VendusTax | null {
 export type VendusConfig = {
   key: string;
   registerId: number;
+  posRegisterId: number;
   mode: VendusMode;
   tax: VendusTax | null;
   quotaTax: VendusTax | null;
@@ -52,6 +55,7 @@ export function vendusConfig(): VendusConfig | null {
   return {
     key,
     registerId,
+    posRegisterId: Number(process.env.VENDUS_POS_REGISTER_ID) || registerId,
     mode,
     tax: parseTax(process.env.VENDUS_TICKET_TAX, mode),
     quotaTax: parseTax(process.env.VENDUS_QUOTA_TAX, mode),
@@ -108,6 +112,8 @@ export type VendusItem = {
 
 export type VendusDocumentInput = {
   type: "FR";
+  /** O stock é gerido no backoffice: o Vendus não mexe no seu. */
+  stock_operation?: "in" | "out" | "none";
   external_reference: string;
   tx_id: string;
   items: VendusItem[];
@@ -125,12 +131,16 @@ export type VendusDocument = {
   output?: string;
 };
 
-export function createDocument(cfg: VendusConfig, doc: VendusDocumentInput): Promise<VendusDocument> {
+export function createDocument(
+  cfg: VendusConfig,
+  doc: VendusDocumentInput,
+  opts: { registerId?: number } = {},
+): Promise<VendusDocument> {
   return call<VendusDocument>(cfg, "/documents/", {
     method: "POST",
     body: JSON.stringify({
       ...doc,
-      register_id: cfg.registerId,
+      register_id: opts.registerId ?? cfg.registerId,
       mode: cfg.mode,
       output: "pdf_url",
       errors_full: "yes",
@@ -156,4 +166,21 @@ export async function findDocument(cfg: VendusConfig, externalReference: string)
 export async function documentPdfUrl(cfg: VendusConfig, id: number): Promise<string | null> {
   const d = await call<VendusDocument>(cfg, `/documents/${id}/?output=pdf_url&mode=${cfg.mode}`);
   return d.output && /^https:\/\//.test(d.output) ? d.output : null;
+}
+
+/** Talão para impressão no browser (HTML do modelo da caixa; impressora de 80 mm). */
+export async function documentHtml(cfg: VendusConfig, id: number, second = false): Promise<string | null> {
+  const d = await call<VendusDocument>(
+    cfg,
+    `/documents/${id}/?output=html&mode=${cfg.mode}${second ? "&output_version=SECOND" : ""}`,
+  );
+  return typeof d.output === "string" && d.output.length > 0 ? d.output : null;
+}
+
+/** IVA de um produto da loja (taxa em %) no formato do Vendus. 0% = isento (motivo em VENDUS_SHOP_EXEMPTION, por omissão M07). */
+export function taxForRate(rate: number): VendusTax {
+  if (rate >= 23) return { id: "NOR" };
+  if (rate >= 13) return { id: "INT" };
+  if (rate >= 6) return { id: "RED" };
+  return { id: "ISE", exemption: (process.env.VENDUS_SHOP_EXEMPTION || "M07").toUpperCase() };
 }

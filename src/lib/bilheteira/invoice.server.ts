@@ -53,6 +53,7 @@ export async function invoiceOrder(orderId: string): Promise<InvoiceResult> {
         eq(orders.status, "paid"),
         gt(orders.totalCents, 0),
         isNull(orders.invoiceRef),
+        isNull(orders.posSaleId),
         or(isNull(orders.invoiceLockedAt), lt(orders.invoiceLockedAt, sql`now() - make_interval(mins => ${LOCK_MINUTES})`)),
       ),
     )
@@ -131,6 +132,7 @@ export async function retryInvoices(): Promise<number> {
         eq(orders.status, "paid"),
         gt(orders.totalCents, 0),
         isNull(orders.invoiceRef),
+        isNull(orders.posSaleId),
         lt(orders.invoiceAttempts, MAX_ATTEMPTS),
         lt(orders.paidAt, sql`now() - interval '2 minutes'`),
         gt(orders.paidAt, sql`now() - interval '7 days'`),
