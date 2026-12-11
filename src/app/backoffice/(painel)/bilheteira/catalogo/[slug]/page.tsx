@@ -13,6 +13,8 @@ export default async function EditarVisitaPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const p = await getProduct(slug, { includeInactive: true });
   if (!p) notFound();
+  // Bilhetes individuais (não são pacote nem grupo): base dos pacotes e do preço de grupo.
+  const singles = p.tickets.filter((t) => !t.covers && !t.groupOf).map((t) => ({ id: t.id, name: t.name.pt }));
   return (
     <>
       <p className="bo-muted">
@@ -41,10 +43,10 @@ export default async function EditarVisitaPage({ params }: { params: Promise<{ s
           Preços com IVA. Um bilhete com vendas não se apaga: fica desativado.
         </p>
         {p.tickets.map((t, i) => (
-          <TicketForm key={t.id} productSlug={p.slug} sort={i} ticket={t} />
+          <TicketForm key={t.id} others={singles.filter((o) => o.id !== t.id)} productSlug={p.slug} sort={i} ticket={t} />
         ))}
         <h3 className="bo-h3">Novo bilhete</h3>
-        <TicketForm productSlug={p.slug} sort={p.tickets.length} />
+        <TicketForm others={singles} productSlug={p.slug} sort={p.tickets.length} />
       </div>
     </>
   );

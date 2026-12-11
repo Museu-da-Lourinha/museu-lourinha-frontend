@@ -121,6 +121,16 @@ export async function saveTicket(productSlug: string, id: string | null, _: Form
   if (!Number.isFinite(price) || price < 0) return { error: "Preço inválido." };
   if (![minQty, maxQty, seats].every((n) => Number.isInteger(n) && n >= 1) || maxQty < minQty)
     return { error: "Mínimo, máximo e pessoas: inteiros ≥ 1, máximo ≥ mínimo." };
+  // Escolha automática: pacote (quantidades por bilhete individual) ou preço de grupo.
+  const covers: Record<string, number> = {};
+  for (const [k, v] of f.entries())
+    if (k.startsWith("cover_") && id !== k.slice(6)) {
+      const n = Number(v);
+      if (Number.isInteger(n) && n > 0) covers[k.slice(6)] = Math.min(n, 20);
+    }
+  const groupOf = f.get("isGroup") === "on" ? f.getAll("groupOf").map(String).filter((x) => x && x !== id) : [];
+  if (Object.keys(covers).length && groupOf.length) return { error: "Um bilhete é pacote ou preço de grupo, não as duas coisas." };
+  if (f.get("isGroup") === "on" && !groupOf.length) return { error: "Escolha a que bilhetes se aplica o preço de grupo." };
   const values = {
     namePt,
     nameEn: str(f, "nameEn") || null,
@@ -132,6 +142,9 @@ export async function saveTicket(productSlug: string, id: string | null, _: Form
     seats,
     sort: Number(str(f, "sort")) || 0,
     active: f.get("active") === "on",
+    requiresId: f.get("requiresId") === "on",
+    covers: Object.keys(covers).length ? covers : null,
+    groupOf: groupOf.length ? groupOf : null,
   };
   const db = getDb();
   if (id) await db.update(ticketTypes).set(values).where(and(eq(ticketTypes.id, id), eq(ticketTypes.productSlug, productSlug)));

@@ -95,6 +95,15 @@ export const ticketTypes = pgTable(
     minQty: integer("min_qty").notNull().default(1),
     maxQty: integer("max_qty").notNull().default(20),
     seats: integer("seats").notNull().default(1),
+    /**
+     * Pacote (ex.: família): que bilhetes individuais substitui, { idDoBilhete: quantidade }.
+     * Com pacotes ou preço de grupo, o cliente escolhe só quem vem e o site escolhe os bilhetes.
+     */
+    covers: jsonb("covers").$type<Record<string, number> | null>(),
+    /** Preço de grupo: bilhetes individuais que pode substituir (a partir de minQty pessoas). */
+    groupOf: jsonb("group_of").$type<string[] | null>(),
+    /** Pede comprovativo na receção (sénior, estudante, jornalista…). */
+    requiresId: boolean("requires_id").notNull().default(false),
   },
   (t) => [index("ticket_types_product_idx").on(t.productSlug)],
 );

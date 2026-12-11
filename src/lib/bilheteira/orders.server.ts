@@ -5,6 +5,7 @@ import { orderLines, orders, paymentEvents, tickets, type Order } from "@/lib/db
 import { tx } from "./catalog";
 import { getProduct } from "./catalog.server";
 import { siteUrl } from "./site-url";
+import { allocate, isSmart } from "./allocate";
 import { quote, type OrderError } from "./order";
 import { getPaymentProvider } from "./payments";
 import type { ConfirmedPayment } from "./payments/types";
@@ -39,6 +40,8 @@ export type CreateOrderInput = {
   date: string;
   session: string;
   quantities: Record<string, number>;
+  /** Escolha automática (visitas com pacotes/grupo): quem vem, por bilhete individual. */
+  people?: Record<string, number>;
   buyer: { name: string; email: string; nif?: string };
   locale: string;
   clientIp?: string | null;
@@ -92,7 +95,9 @@ export async function createOrder(input: CreateOrderInput, site: string): Promis
   const product = await getProduct(input.product);
   if (!product || product.group !== "publico") throw new OrderRejected([{ code: "unknown-product" }]);
 
-  const q = quote(product, { date: input.date, session: input.session, quantities: input.quantities });
+  // Visitas com pacotes ou grupo: o servidor escolhe os bilhetes a partir de quem vem.
+  const quantities = input.people && isSmart(product) ? allocate(product, input.people).quantities : input.quantities;
+  const q = quote(product, { date: input.date, session: input.session, quantities });
   if (q.errors.length) throw new OrderRejected(q.errors);
 
   const db = getDb();

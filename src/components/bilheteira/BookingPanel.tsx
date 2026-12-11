@@ -15,6 +15,7 @@ import {
 } from "@/lib/bilheteira/availability";
 import { formatPrice, tx } from "@/lib/bilheteira/catalog";
 import { quote, type OrderError } from "@/lib/bilheteira/order";
+import { allocate, isSmart, personTickets } from "@/lib/bilheteira/allocate";
 import { Calendar } from "./Calendar";
 
 const NIF_RE = /^\d{9}$/;
@@ -45,10 +46,16 @@ export function BookingPanel({ product, autoInvoice = false }: { product: Produc
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const sessions = useMemo(() => (date ? sessionsOn(product, date) : []), [product, date]);
+  // Visitas com pacotes/grupo: o cliente escolhe quem vem (qty = pessoas por bilhete
+  // individual) e os bilhetes mais vantajosos são escolhidos aqui e no servidor.
+  const smart = isSmart(product);
+  const alloc = useMemo(() => (smart ? allocate(product, qty) : null), [smart, product, qty]);
+  const quantities = alloc ? alloc.quantities : qty;
   const q = useMemo(
-    () => quote(product, { date: date ?? "", session: session ?? "", quantities: qty }),
-    [product, date, session, qty],
+    () => quote(product, { date: date ?? "", session: session ?? "", quantities }),
+    [product, date, session, quantities],
   );
+  const choices = smart ? personTickets(product) : product.tickets;
 
   if (!mounted) return <div aria-busy className="bk bk-loading" />;
 
@@ -139,7 +146,8 @@ export function BookingPanel({ product, autoInvoice = false }: { product: Produc
           product: product.slug,
           date,
           session,
-          quantities: qty,
+          quantities,
+          ...(smart ? { people: qty } : {}),
           buyer: { name: buyer.name, email: buyer.email, nif: buyer.nif },
           terms: buyer.terms,
           locale,
@@ -222,10 +230,11 @@ export function BookingPanel({ product, autoInvoice = false }: { product: Produc
 
         <fieldset className="bk-step">
           <legend className="bk-label">
-            <span>3</span> {t("tickets")}
+            <span>3</span> {t(smart ? "people" : "tickets")}
           </legend>
+          {smart && <p className="bk-hint">{t("peopleHint")}</p>}
           <ul className="bk-tickets">
-            {product.tickets.map((tk) => {
+            {choices.map((tk) => {
               const n = qty[tk.id] ?? 0;
               const name = tx(tk.name, locale);
               return (
@@ -233,6 +242,7 @@ export function BookingPanel({ product, autoInvoice = false }: { product: Produc
                   <div className="bk-tk">
                     <strong>{name}</strong>
                     {tk.note && <small>{tx(tk.note, locale)}</small>}
+                    {tk.requiresId && <small>{t("requiresId")}</small>}
                     {tk.minQty > 1 && <small>{t("minQty", { n: tk.minQty })}</small>}
                   </div>
                   <span className="bk-price">{tk.priceCents ? formatPrice(tk.priceCents, locale) : t("free")}</span>
@@ -323,6 +333,9 @@ export function BookingPanel({ product, autoInvoice = false }: { product: Produc
               {fmtDate(date)}
               {session && ` · ${sessionLabel(sessions.find((s) => s.start === session) ?? { start: session }, locale)}`}
             </p>
+          )}
+          {alloc && alloc.individualCents > alloc.totalCents && (
+            <p className="bk-save">{t("bestPrice", { amount: formatPrice(alloc.individualCents - alloc.totalCents, locale) })}</p>
           )}
           <div className="bk-total">
             <span>{t("total")}</span>

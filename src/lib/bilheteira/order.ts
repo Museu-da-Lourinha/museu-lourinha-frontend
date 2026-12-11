@@ -23,13 +23,15 @@ export type OrderError =
   | { code: "min-qty"; ticketId: string; min: number }
   | { code: "max-qty"; ticketId: string; max: number }
   | { code: "capacity"; max: number }
-  /** Com bilhetes pagos: no máximo um gratuito por cada lugar pago. */
+  /** Com bilhetes pagos: no máximo FREE_PER_PAID gratuitos por cada lugar pago. */
   | { code: "free-ratio"; max: number }
   /** Só bilhetes gratuitos (ex.: jornalista): no máximo FREE_ONLY_MAX lugares. */
   | { code: "free-only"; max: number };
 
 /** Lugares gratuitos numa encomenda sem bilhetes pagos (ex.: um jornalista e um colega). */
 export const FREE_ONLY_MAX = 2;
+/** Gratuitos (ex.: crianças até aos 5 anos) por cada pessoa com bilhete pago. */
+export const FREE_PER_PAID = 3;
 
 export type Quote = { lines: OrderLine[]; totalCents: number; seats: number; errors: OrderError[] };
 
@@ -57,7 +59,7 @@ export function quote(product: Product, req: Omit<OrderRequest, "product">, now:
   const freeSeats = seatsOf(true);
   const paidSeats = seatsOf(false);
   if (paidSeats === 0 && freeSeats > FREE_ONLY_MAX) errors.push({ code: "free-only", max: FREE_ONLY_MAX });
-  if (paidSeats > 0 && freeSeats > paidSeats) errors.push({ code: "free-ratio", max: paidSeats });
+  if (paidSeats > 0 && freeSeats > paidSeats * FREE_PER_PAID) errors.push({ code: "free-ratio", max: paidSeats * FREE_PER_PAID });
   if (!sessionsOn(product, req.date, now).some((s) => s.start === req.session)) errors.push({ code: "no-session" });
   // Lotação total da sessão; as vendas já feitas entram na fase 2 (base de dados).
   if (product.capacity !== null && seats > product.capacity) errors.push({ code: "capacity", max: product.capacity });

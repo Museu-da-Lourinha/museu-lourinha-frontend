@@ -43,6 +43,9 @@ function toProduct(p: Row, tks: TicketRow[], cls: { date: string; productSlug: s
         minQty: t.minQty,
         maxQty: t.maxQty,
         seats: t.seats,
+        ...(t.covers && Object.keys(t.covers).length ? { covers: t.covers } : {}),
+        ...(t.groupOf?.length ? { groupOf: t.groupOf } : {}),
+        ...(t.requiresId ? { requiresId: true } : {}),
       })),
     closures: cls.filter((c) => !c.productSlug || c.productSlug === p.slug).map((c) => ({ date: c.date, sessionStart: c.sessionStart })),
   };

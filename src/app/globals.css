@@ -526,6 +526,12 @@
   .bk-when::first-letter {
     text-transform: uppercase;
   }
+  .bk-save {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--floresta, #226432);
+    margin-top: 8px;
+  }
   .bk-total {
     display: flex;
     justify-content: space-between;
@@ -1443,6 +1449,14 @@
     font-size: 14px;
     line-height: 1.45;
     resize: vertical;
+  }
+  .bo-ticket-smart {
+    grid-column: 1 / -1;
+  }
+  .bo-ticket-smart summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 6px;
   }
   .bo-ticket {
     border: 1.5px solid var(--line);

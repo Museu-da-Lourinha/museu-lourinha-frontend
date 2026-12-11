@@ -33,6 +33,12 @@ export type Ticket = {
   seats: number;
   /** false = já não se vende (mantém-se por causa das encomendas antigas). */
   active?: boolean;
+  /** Pacote: bilhetes individuais que substitui, { id: quantidade } (ex.: família 2 adultos + 1 criança). */
+  covers?: Record<string, number>;
+  /** Preço de grupo: bilhetes individuais que pode substituir, a partir de minQty pessoas. */
+  groupOf?: string[];
+  /** Pede comprovativo na receção. */
+  requiresId?: boolean;
 };
 
 /** Data ou sessão fechada (sessionStart vazio = dia todo). */

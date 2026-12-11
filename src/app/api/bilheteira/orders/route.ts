@@ -15,6 +15,7 @@ const Body = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   session: z.string().regex(/^\d{2}:\d{2}$/),
   quantities: z.record(z.string().max(20), z.number().int().min(0).max(100)),
+  people: z.record(z.string().max(20), z.number().int().min(0).max(100)).optional(),
   buyer: z.object({
     name: z.string().trim().min(1).max(120),
     email: z.email().max(200),
