@@ -174,7 +174,8 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
 
 ## Decisões em aberto
 
-- **D1 · Faturação. Decidido (08/12/2026): à mão, por agora.**
+- **D1 · Faturação. Revisto (14/12/2026): automática no Vendus**, caixa "Loja Online" (como os bilhetes). O texto abaixo era a decisão anterior (à mão).
+- **D1 (anterior) · Faturação. Decidido (08/12/2026): à mão, por agora.**
   - O Museu emite a fatura no software certificado que já usa, como na bilheteira.
   - O backoffice apoia esse trabalho:
     - O checkout pede o **NIF (opcional)** e o nome/morada de faturação.
@@ -182,22 +183,26 @@ Valores em cêntimos, como na bilheteira. A reserva de stock usa transações, p
     - Registam-se o **n.º da fatura** e a data (como `invoiceRef` na bilheteira) e há exportação CSV para a contabilidade.
     - O email de confirmação ao cliente diz que a fatura segue em separado.
   - A ligação automática a InvoiceXpress, Moloni ou Vendus fica para mais tarde, se o volume justificar. O modelo de dados (IVA por linha) já fica preparado para isso.
-- **D2 · Envios.**
+- **D2 · Envios. Decidido (14/12/2026):** CTT; Portugal e resto do mundo; preços por peso; levantamento no Museu grátis. Tabela de preços (por zona e peso) e valor para portes grátis: a definir pelo Museu no backoffice.
+- **D2 (pergunta original) · Envios.**
   - Transportadora (CTT?).
   - Para que zonas se envia: só Portugal, ou também UE e resto do mundo.
   - Preços por peso e a partir de quanto os portes são grátis.
   - Levantamento no Museu grátis?
-- **D3 · Bebidas alcoólicas** (aguardente, gin).
+- **D3 · Bebidas alcoólicas. Decidido (14/12/2026):** vendem-se online; envio só para Portugal (ou levantamento); declaração de maioridade no checkout.
+- **D3 (pergunta original) · Bebidas alcoólicas** (aguardente, gin).
   - Vendem-se online?
   - Se sim: declaração de maioridade no checkout e, provavelmente, só envio em Portugal ou só levantamento.
 - **D4 · Conta de cliente.**
   - Proposta: sem conta na 1.ª versão (compra como convidado), como na bilheteira.
-- **D5 · ifthenpay.**
+- **D5 · ifthenpay. Decidido (14/12/2026):** loja e bilhetes com MB WAY e cartão (sem referência Multibanco); Gateway Key própria para quotas e visitas escolares, com Multibanco.
+- **D5 (pergunta original) · ifthenpay.**
   - A loja usa a mesma conta e chave da bilheteira, ou outra (contabilidade separada)?
 - **D6 · Stock da loja física.**
   - Os mesmos produtos vendem-se ao balcão. Proposta: o stock online é gerido no backoffice, com acertos à mão.
   - Alternativa: um stock só para o online.
-- **D7 · Descontos para Guardiões** (sócios): na 1.ª versão, ou mais tarde?
+- **D7 · Descontos para Guardiões. Decidido (14/12/2026):** por agora, não.
+- **D7 (pergunta original) · Descontos para Guardiões** (sócios): na 1.ª versão, ou mais tarde?
 - **D8 · Conteúdos do Museu.**
   - Fotos de produto: fundo neutro e igual para todos, para a grelha ficar uniforme.
   - Textos dos produtos.
