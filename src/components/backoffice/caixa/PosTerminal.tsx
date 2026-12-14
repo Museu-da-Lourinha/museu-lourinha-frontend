@@ -193,7 +193,8 @@ export function PosTerminal({ ticketOptions, shopOptions, invoicing }: { ticketO
                 const inCart = cart.find((i) => i.key === `l|${p.key}`)?.qty ?? 0;
                 const left = p.stock - inCart;
                 return (
-                  <button className="bo-pos-btn" disabled={left <= 0} key={p.key} onClick={() => addShop(p)} type="button">
+                  <button className="bo-pos-btn has-img" disabled={left <= 0} key={p.key} onClick={() => addShop(p)} type="button">
+                    {p.image ? <img alt="" className="bo-pos-img" loading="lazy" src={p.image} /> : <i aria-hidden="true" className="bo-pos-img" />}
                     <span>{p.name}</span>
                     <b>{eur(p.priceCents)}</b>
                     <small className={left <= 0 ? "bad" : ""}>{left <= 0 ? "Sem stock" : `${left} em stock`}</small>

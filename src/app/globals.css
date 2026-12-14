@@ -3420,6 +3420,21 @@
     color: var(--muted);
     font-size: 12px;
   }
+  .bo-pos-btn.has-img {
+    align-content: start;
+    padding: 0 0 10px;
+  }
+  .bo-pos-btn.has-img > :not(.bo-pos-img) {
+    padding: 0 12px;
+  }
+  .bo-pos-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 8px;
+    background: var(--paper);
+  }
   .bo-pos-btn:hover:not(:disabled),
   .bo-pos-btn:focus-visible {
     border-color: var(--azulao);

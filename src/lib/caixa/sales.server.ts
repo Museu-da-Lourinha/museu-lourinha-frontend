@@ -6,6 +6,7 @@ import {
   orders,
   posSaleLines,
   posSales,
+  shopProductImages,
   shopProducts,
   shopStockMovements,
   shopVariants,
@@ -58,6 +59,8 @@ export type PosShopOption = {
   priceCents: number;
   vatRate: number;
   stock: number;
+  /** Primeira imagem do produto (ou null). */
+  image: string | null;
 };
 
 const toMin = (hhmm: string) => {
@@ -105,12 +108,18 @@ export async function posShopOptions(): Promise<PosShopOption[]> {
   const db = getDb();
   const prods = await db.select().from(shopProducts).orderBy(asc(shopProducts.namePt));
   const vars = await db.select().from(shopVariants).where(eq(shopVariants.active, true)).orderBy(asc(shopVariants.sort));
+  const imgs = await db
+    .select({ productId: shopProductImages.productId, url: shopProductImages.url })
+    .from(shopProductImages)
+    .orderBy(asc(shopProductImages.sort));
+  const cover = new Map<string, string>();
+  for (const i of imgs) if (!cover.has(i.productId)) cover.set(i.productId, i.url);
   const out: PosShopOption[] = [];
   for (const p of prods) {
     const price = saleActive(p, today) ? p.salePriceCents! : p.priceCents;
     const pv = vars.filter((v) => v.productId === p.id);
     if (!pv.length) {
-      out.push({ key: p.id, productId: p.id, variantId: null, name: p.namePt, sku: p.sku, ean: p.ean, priceCents: price, vatRate: p.vatRate, stock: p.stock });
+      out.push({ key: p.id, productId: p.id, variantId: null, name: p.namePt, sku: p.sku, ean: p.ean, priceCents: price, vatRate: p.vatRate, stock: p.stock, image: cover.get(p.id) ?? null });
       continue;
     }
     for (const v of pv)
@@ -124,6 +133,7 @@ export async function posShopOptions(): Promise<PosShopOption[]> {
         priceCents: v.priceCents ?? price,
         vatRate: p.vatRate,
         stock: v.stock,
+        image: cover.get(p.id) ?? null,
       });
   }
   return out;
