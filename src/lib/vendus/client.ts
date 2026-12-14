@@ -166,10 +166,28 @@ export async function findDocument(cfg: VendusConfig, externalReference: string)
   }
 }
 
-/** Ligação temporária para o PDF do documento. */
-export async function documentPdfUrl(cfg: VendusConfig, id: number): Promise<string | null> {
-  const d = await call<VendusDocument>(cfg, `/documents/${id}/?output=pdf_url&mode=${cfg.mode}`);
-  return d.output && /^https:\/\//.test(d.output) ? d.output : null;
+/**
+ * PDF (A4) do documento. Ao ler um documento já emitido, o Vendus não devolve ligação
+ * (output=pdf_url só funciona ao criar): pede-se o PDF em base64 e serve-se diretamente.
+ */
+export async function documentPdf(cfg: VendusConfig, id: number): Promise<{ pdf: Uint8Array<ArrayBuffer>; number: string | null } | null> {
+  const d = await call<VendusDocument>(cfg, `/documents/${id}/?output=pdf&mode=${cfg.mode}`);
+  if (typeof d.output !== "string" || !d.output) return null;
+  const pdf = Buffer.from(d.output, "base64");
+  if (pdf.subarray(0, 5).toString() !== "%PDF-") return null;
+  return { pdf: new Uint8Array(pdf), number: d.number ?? null };
+}
+
+/** Resposta HTTP com o PDF, para abrir no browser. */
+export function pdfResponse(doc: { pdf: Uint8Array<ArrayBuffer>; number: string | null }): Response {
+  const name = (doc.number ?? "documento").replace(/[^\w.-]+/g, "-");
+  return new Response(doc.pdf, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${name}.pdf"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
 
 /** Talão para impressão no browser (HTML do modelo da caixa; impressora de 80 mm). */

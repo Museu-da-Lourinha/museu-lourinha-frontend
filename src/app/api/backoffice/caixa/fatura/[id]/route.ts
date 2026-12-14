@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { currentStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { posSales } from "@/lib/db/schema";
-import { documentPdfUrl, vendusConfig } from "@/lib/vendus/client";
+import { documentPdf, pdfResponse, vendusConfig } from "@/lib/vendus/client";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +15,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const [s] = await getDb().select({ doc: posSales.vendusDocumentId }).from(posSales).where(eq(posSales.id, id));
   if (!cfg || !s?.doc) return new Response("not found", { status: 404 });
   try {
-    const url = await documentPdfUrl(cfg, s.doc);
-    if (!url) return new Response("PDF indisponível", { status: 502 });
-    return Response.redirect(url, 302);
+    const doc = await documentPdf(cfg, Number(s.doc));
+    if (!doc) return new Response("PDF indisponível", { status: 502 });
+    return pdfResponse(doc);
   } catch (e) {
     console.error("[caixa] PDF da fatura", e);
     return new Response("Não foi possível obter o PDF no Vendus.", { status: 502 });

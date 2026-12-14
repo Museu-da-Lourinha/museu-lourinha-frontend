@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { currentStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { creditNotes } from "@/lib/db/schema";
-import { documentPdfUrl, vendusConfig } from "@/lib/vendus/client";
+import { documentPdf, pdfResponse, vendusConfig } from "@/lib/vendus/client";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +15,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const [n] = await getDb().select({ doc: creditNotes.vendusDocumentId }).from(creditNotes).where(eq(creditNotes.id, id));
   if (!cfg || !n?.doc) return new Response("not found", { status: 404 });
   try {
-    const url = await documentPdfUrl(cfg, n.doc);
-    if (!url) return new Response("PDF indisponível", { status: 502 });
-    return Response.redirect(url, 302);
+    const doc = await documentPdf(cfg, Number(n.doc));
+    if (!doc) return new Response("PDF indisponível", { status: 502 });
+    return pdfResponse(doc);
   } catch (e) {
     console.error("[caixa] PDF da nota de crédito", e);
     return new Response("Não foi possível obter o PDF no Vendus.", { status: 502 });
