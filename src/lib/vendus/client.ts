@@ -251,6 +251,7 @@ export type VendusProduct = {
 
 export type VendusProductInput = {
   reference: string;
+  unit_id?: number;
   title: string;
   gross_price: number;
   type_id: "P";
@@ -293,8 +294,18 @@ export async function findProductByReference(cfg: VendusConfig, reference: strin
   }
 }
 
-export function createProduct(cfg: VendusConfig, p: VendusProductInput): Promise<VendusProduct> {
-  return call<VendusProduct>(cfg, "/products/", { method: "POST", body: JSON.stringify(p) });
+let unitCache: number | null = null;
+/** Unidade por omissão do Vendus ("Uni"): obrigatória para criar produtos. */
+async function defaultUnitId(cfg: VendusConfig): Promise<number | undefined> {
+  if (unitCache) return unitCache;
+  const units = await call<{ id: number; title: string; default: number }[]>(cfg, "/products/units/").catch(() => []);
+  unitCache = (units.find((u) => u.default) ?? units.find((u) => /^un/i.test(u.title)) ?? units[0])?.id ?? null;
+  return unitCache ?? undefined;
+}
+
+export async function createProduct(cfg: VendusConfig, p: VendusProductInput): Promise<VendusProduct> {
+  const unit_id = p.unit_id ?? (await defaultUnitId(cfg));
+  return call<VendusProduct>(cfg, "/products/", { method: "POST", body: JSON.stringify({ ...p, ...(unit_id ? { unit_id } : {}) }) });
 }
 
 export function updateProduct(cfg: VendusConfig, id: number, p: Partial<VendusProductInput>): Promise<VendusProduct> {
