@@ -35,7 +35,16 @@ export const REASON_LABEL: Record<string, string> = {
   inicial: "Stock inicial",
   "venda-online": "Venda online",
   libertacao: "Encomenda online não paga (stock devolvido)",
+  vendus: "Stock lido do Vendus",
+  devolucao: "Devolução na caixa",
 };
+
+/**
+ * Referência de um artigo vendável (produto sem variantes, ou variante) no Vendus e nas faturas.
+ * É a ligação ao produto do Vendus: a SKU do próprio artigo ou, sem ela, "loja-" + id.
+ * Uma variante nunca usa a SKU do produto (as variantes ficariam todas com a mesma).
+ */
+export const vendusRef = (sku: string | null | undefined, unitId: string) => (sku?.trim() || `loja-${unitId.slice(0, 8)}`).slice(0, 30);
 
 /** "12,50" · "12.5" · "12" → 1250. Vazio → null. Inválido → NaN. */
 export function parseEuro(raw: string): number | null {

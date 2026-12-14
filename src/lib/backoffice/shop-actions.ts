@@ -4,6 +4,7 @@ import { and, eq, isNull, max, ne, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
+import { adjustVendusStock, pushProductToVendus, retireFromVendus, syncStockFromVendus, vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
 import { getDb } from "@/lib/db";
 import {
   auditLog,
@@ -338,18 +339,25 @@ export async function saveShopProduct(
     status,
     priceCents: price,
   });
+  const vendus = await pushProductToVendus(target!);
   refresh(`${BO}/produtos`, `${BO}/stock`);
   if (!id) redirect(`${BO}/produtos/${target}?ok=1`);
-  return {
-    ok:
-      status === "published"
-        ? "Guardado. Publicado (aparece na loja quando ela abrir)."
-        : "Guardado como rascunho (não aparece na loja).",
-  };
+  const saved =
+    status === "published"
+      ? "Guardado. Publicado (aparece na loja quando ela abrir)."
+      : "Guardado como rascunho (não aparece na loja).";
+  return vendus.errors.length
+    ? { error: `${saved} Mas o Vendus não aceitou: ${vendus.errors.join("; ")}` }
+    : { ok: saved };
 }
 
 export async function deleteShopProduct(id: string) {
   await requireAdmin();
+  const db0 = getDb();
+  await retireFromVendus([
+    ...(await db0.select({ vendusProductId: shopProducts.vendusProductId }).from(shopProducts).where(eq(shopProducts.id, id))),
+    ...(await db0.select({ vendusProductId: shopVariants.vendusProductId }).from(shopVariants).where(eq(shopVariants.productId, id))),
+  ]);
   // Fase 3: um produto com encomendas não se apaga (passa a rascunho).
   const [p] = await getDb()
     .delete(shopProducts)
@@ -380,6 +388,12 @@ export async function duplicateShopProduct(id: string) {
         namePt: `${p.namePt} (cópia)`,
         status: "draft",
         stock: 0,
+        // A cópia é outro artigo: referência e ligação ao Vendus próprias.
+        sku: null,
+        vendusProductId: null,
+        vendusStock: null,
+        vendusSyncedAt: null,
+        vendusError: null,
       })
       .returning({ id: shopProducts.id });
     const imgs = await t
@@ -398,7 +412,16 @@ export async function duplicateShopProduct(id: string) {
       await t
         .insert(shopVariants)
         .values(
-          vars.map((v) => ({ ...omit(v, "id"), productId: n.id, stock: 0 })),
+          vars.map((v) => ({
+            ...omit(v, "id"),
+            productId: n.id,
+            stock: 0,
+            sku: null,
+            vendusProductId: null,
+            vendusStock: null,
+            vendusSyncedAt: null,
+            vendusError: null,
+          })),
         );
     const cats = await t
       .select()
@@ -557,12 +580,36 @@ export async function saveShopVariant(
     id,
     name: namePt,
   });
+  if (!id) {
+    // Com variantes, o produto deixa de ser vendável sozinho: no Vendus vendem-se as variantes.
+    const [p] = await db
+      .select({ vendusProductId: shopProducts.vendusProductId })
+      .from(shopProducts)
+      .where(eq(shopProducts.id, productId));
+    if (p?.vendusProductId) {
+      await retireFromVendus([p]);
+      await db
+        .update(shopProducts)
+        .set({ vendusProductId: null, vendusStock: null, vendusSyncedAt: null })
+        .where(eq(shopProducts.id, productId));
+    }
+  }
+  const vendus = await pushProductToVendus(productId);
   refresh(`${BO}/produtos/${productId}`, `${BO}/stock`);
-  return { ok: id ? "Variante guardada." : "Variante adicionada." };
+  const saved = id ? "Variante guardada." : "Variante adicionada.";
+  return vendus.errors.length
+    ? { error: `${saved} Mas o Vendus não aceitou: ${vendus.errors.join("; ")}` }
+    : { ok: saved };
 }
 
 export async function deleteShopVariant(productId: string, id: string) {
   await requireAdmin();
+  await retireFromVendus(
+    await getDb()
+      .select({ vendusProductId: shopVariants.vendusProductId })
+      .from(shopVariants)
+      .where(and(eq(shopVariants.id, id), eq(shopVariants.productId, productId))),
+  );
   // Fase 3: com encomendas, desativa em vez de apagar.
   await getDb()
     .delete(shopVariants)
@@ -616,6 +663,19 @@ export async function adjustShopStock(
   const note = orNull(str(f, "note").slice(0, 200));
   const db = getDb();
 
+  if (vendusStockEnabled()) {
+    // O stock está no Vendus: o movimento vai para lá e o site volta a ler.
+    const r = await adjustVendusStock(
+      { productId, variantId },
+      { type: reason.sign === 0 ? "reset" : reason.sign > 0 ? "add" : "remove", qty, reason: reason.value, note, userEmail: staff.email },
+    );
+    if (r.ok) {
+      await log("shop-stock-adjust", { productId, variantId, reason: reason.value, qty, note, vendus: true });
+      refresh(`${BO}/produtos/${productId}`, `${BO}/stock`, `${BO}/produtos`);
+    }
+    return r;
+  }
+
   const result = await db.transaction(async (t) => {
     const table = variantId ? shopVariants : shopProducts;
     const where = variantId
@@ -660,6 +720,21 @@ export async function adjustShopStock(
     refresh(`${BO}/produtos/${productId}`, `${BO}/stock`, `${BO}/produtos`);
   }
   return result;
+}
+
+/** Botão "Sincronizar agora" (página Stock): lê o stock de todos os produtos no Vendus. */
+export async function syncShopStockNow(): Promise<FormState> {
+  await requireAdmin();
+  try {
+    const r = await syncStockFromVendus();
+    await log("shop-stock-sync", { updated: r.updated, changed: r.changed.length, unmatched: r.unmatched });
+    refresh(`${BO}/stock`, `${BO}/produtos`);
+    return {
+      ok: `Sincronizado: ${r.updated} artigos lidos do Vendus, ${r.changed.length} com stock diferente${r.unmatched ? `, ${r.unmatched} sem ligação (ver a coluna Vendus)` : ""}.`,
+    };
+  } catch (e) {
+    return { error: `O Vendus não respondeu: ${e instanceof Error ? e.message : String(e)}` };
+  }
 }
 
 /* ---------------- Definições ---------------- */

@@ -2829,6 +2829,31 @@
   }
 }
 
+/* Backoffice · Loja Online (stock vindo do Vendus). */
+@layer components {
+  .bo-sync-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .bo-sync-row > p {
+    margin: 0;
+    flex: 1 1 320px;
+  }
+  .bo-sync {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .bo-sync .bo-msg {
+    margin: 0;
+  }
+}
+
 /* Backoffice · Loja Online (envios CTT). */
 @layer components {
   .bo-zone > summary {

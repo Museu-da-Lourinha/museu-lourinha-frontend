@@ -17,6 +17,24 @@ import { MovesTable } from "@/components/backoffice/loja/MovesTable";
 import { StockAdjustForm } from "@/components/backoffice/loja/StockAdjustForm";
 import { Sortable } from "@/components/backoffice/Sortable";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
+import { vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
+import { vendusRef } from "@/lib/shop/catalog";
+
+/** Estado da ligação de um artigo ao Vendus. */
+function VendusLink({ unit, refId }: { unit: { sku: string | null; vendusProductId: number | null; vendusStock: number | null; vendusError: string | null }; refId: string }) {
+  if (unit.vendusError)
+    return (
+      <span className="bo-badge bad" title={unit.vendusError}>
+        Vendus: {unit.vendusError}
+      </span>
+    );
+  if (!unit.vendusProductId) return <span className="bo-badge mute">Vendus: por ligar (guarde o produto)</span>;
+  return (
+    <span className="bo-muted">
+      Vendus: ref. {vendusRef(unit.sku, refId)} · {unit.vendusStock ?? "—"} no Vendus
+    </span>
+  );
+}
 
 export const metadata = { title: "Loja · Produto" };
 
@@ -55,6 +73,7 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
   const full = await getProductFull(id);
   if (!full) notFound();
   const { p, images, variants, catIds, moves } = full;
+  const vendus = vendusStockEnabled();
 
   return (
     <>
@@ -149,6 +168,12 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
 
       <div className="bo-section" id="stock">
         <h2 className="bo-h2">Stock</h2>
+        {vendus && (
+          <p className="bo-muted" style={{ marginBottom: 10 }}>
+            O stock vem do Vendus. Os acertos feitos aqui vão para o Vendus; “em stock” é o disponível para vender
+            (o do Vendus menos o reservado em encomendas por pagar).
+          </p>
+        )}
         {variants.length ? (
           <table className="bo-table">
             <tbody>
@@ -158,6 +183,11 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
                     <b>{v.namePt}</b>
                     {!v.active && (
                       <span className="bo-muted"> · não está à venda</span>
+                    )}
+                    {vendus && (
+                      <div>
+                        <VendusLink refId={v.id} unit={v} />
+                      </div>
                     )}
                   </td>
                   <td className="num">{v.stock}</td>
@@ -176,6 +206,12 @@ export default async function ProdutoPage({ params, searchParams }: Props) {
           <>
             <p style={{ marginBottom: 10 }}>
               Em stock: <b>{p.stock}</b>
+              {vendus && (
+                <>
+                  {" · "}
+                  <VendusLink refId={p.id} unit={p} />
+                </>
+              )}
             </p>
             <StockAdjustForm productId={p.id} variantId={null} />
           </>

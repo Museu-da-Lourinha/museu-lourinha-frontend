@@ -653,6 +653,12 @@ export const shopProducts = pgTable(
     weightGrams: integer("weight_grams"),
     /** Stock do produto (quando não tem variantes; com variantes conta o de cada variante). */
     stock: integer("stock").notNull().default(0),
+    /** Produto correspondente no Vendus (mesma referência). O stock vem de lá (ver src/lib/shop/vendus-stock.server.ts). */
+    vendusProductId: bigint("vendus_product_id", { mode: "number" }),
+    /** Último stock lido do Vendus (antes de descontar as reservas do site). */
+    vendusStock: integer("vendus_stock"),
+    vendusSyncedAt: timestamp("vendus_synced_at", { withTimezone: true }),
+    vendusError: text("vendus_error"),
     /** Selo "Novo" até esta data. */
     newUntil: date("new_until"),
     pickupOnly: boolean("pickup_only").notNull().default(false),
@@ -703,6 +709,12 @@ export const shopVariants = pgTable(
     /** Vazio = preço do produto. */
     priceCents: integer("price_cents"),
     stock: integer("stock").notNull().default(0),
+    /** Produto correspondente no Vendus (mesma referência). O stock vem de lá (ver src/lib/shop/vendus-stock.server.ts). */
+    vendusProductId: bigint("vendus_product_id", { mode: "number" }),
+    /** Último stock lido do Vendus (antes de descontar as reservas do site). */
+    vendusStock: integer("vendus_stock"),
+    vendusSyncedAt: timestamp("vendus_synced_at", { withTimezone: true }),
+    vendusError: text("vendus_error"),
   },
   (t) => [index("shop_variants_product_idx").on(t.productId)],
 );
@@ -776,6 +788,8 @@ export const shopSettings = pgTable("shop_settings", {
   /** Aviso no topo da loja (opcional). */
   noticePt: text("notice_pt"),
   noticeEn: text("notice_en"),
+  /** Última sincronização completa do stock com o Vendus. */
+  stockSyncedAt: timestamp("stock_synced_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()

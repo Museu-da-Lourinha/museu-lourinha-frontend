@@ -17,6 +17,7 @@ import {
 import type { Staff } from "@/lib/auth/session";
 import { invoiceLines, orderVendusItem } from "@/lib/bilheteira/invoice.server";
 import { invoicedPosLines, posVendusItem } from "@/lib/caixa/sales.server";
+import { returnToVendusStock } from "@/lib/shop/vendus-stock.server";
 import { createDocument, findDocument, vendusConfig, type VendusDocument, type VendusItem } from "@/lib/vendus/client";
 
 /**
@@ -55,6 +56,9 @@ export async function refundPosSale(
   const wanted = input.lines.filter((l) => Number.isInteger(l.qty) && l.qty > 0);
   if (!wanted.length) throw new RefundRejected("Escolha o que é devolvido.");
   const db = getDb();
+  /** Artigos que voltam ao stock do Vendus (só se a venda já tinha saído na fatura do Vendus). */
+  const restock: { productId: string; variantId: string | null; qty: number }[] = [];
+  let saleNumber = 0;
 
   const note = await db.transaction(async (t) => {
     const [sale] = await t.select().from(posSales).where(eq(posSales.id, saleId)).for("update");
@@ -74,6 +78,8 @@ export async function refundPosSale(
       l.refundedQty += w.qty;
 
       if (l.kind === "loja") {
+        saleNumber = sale.number;
+        if (sale.invoiceRef) restock.push({ productId: l.refId, variantId: l.variantId, qty: w.qty });
         // O artigo volta ao stock.
         const table = l.variantId ? shopVariants : shopProducts;
         const where = l.variantId ? eq(shopVariants.id, l.variantId) : eq(shopProducts.id, l.refId);
@@ -152,6 +158,7 @@ export async function refundPosSale(
   });
 
   await issueCreditNote(note.id);
+  await returnToVendusStock(restock, `Devolução da venda n.º ${saleNumber} (caixa da receção)`);
   return note;
 }
 

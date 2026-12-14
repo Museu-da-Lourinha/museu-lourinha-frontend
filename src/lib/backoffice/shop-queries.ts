@@ -1,3 +1,4 @@
+import { vendusRef } from "@/lib/shop/catalog";
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
@@ -174,6 +175,9 @@ export async function stockRows() {
       status: shopProducts.status,
       sku: shopProducts.sku,
       stock: shopProducts.stock,
+      vendusProductId: shopProducts.vendusProductId,
+      vendusStock: shopProducts.vendusStock,
+      vendusError: shopProducts.vendusError,
     })
     .from(shopProducts)
     .orderBy(asc(shopProducts.namePt));
@@ -188,9 +192,14 @@ export async function stockRows() {
     name: string;
     variant: string | null;
     sku: string | null;
+    /** Referência no Vendus (a SKU, ou "loja-" + id). */
+    ref: string;
     status: string;
     active: boolean;
     stock: number;
+    vendusProductId: number | null;
+    vendusStock: number | null;
+    vendusError: string | null;
   };
   return products.flatMap((p): Row[] => {
     const vs = variants.filter((v) => v.productId === p.id);
@@ -203,9 +212,13 @@ export async function stockRows() {
           name: p.name,
           variant: null,
           sku: p.sku,
+          ref: vendusRef(p.sku, p.id),
           status: p.status,
           active: true,
           stock: p.stock,
+          vendusProductId: p.vendusProductId,
+          vendusStock: p.vendusStock,
+          vendusError: p.vendusError,
         },
       ];
     return vs.map((v) => ({
@@ -214,10 +227,14 @@ export async function stockRows() {
       variantId: v.id,
       name: p.name,
       variant: v.namePt,
-      sku: v.sku ?? p.sku,
+      sku: v.sku,
+      ref: vendusRef(v.sku, v.id),
       status: p.status,
       active: v.active,
       stock: v.stock,
+      vendusProductId: v.vendusProductId,
+      vendusStock: v.vendusStock,
+      vendusError: v.vendusError,
     }));
   });
 }

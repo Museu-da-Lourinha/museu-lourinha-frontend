@@ -148,6 +148,13 @@
       "when": 1797262131751,
       "tag": "0020_loja_encomendas",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797268431202,
+      "tag": "0021_loja_stock_vendus",
+      "breakpoints": true
     }
   ]
 }

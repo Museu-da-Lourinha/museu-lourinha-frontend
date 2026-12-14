@@ -15,6 +15,10 @@
  * - VENDUS_PAYMENT_IDS   ids dos métodos de pagamento do Vendus por método da ifthenpay,
  *                        ex.: "MBWAY=123,MB=124,CCARD=125,*=124" ("*" = qualquer outro).
  *
+ * - VENDUS_STORE_ID      loja do Vendus onde está o stock da loja do Museu (opcional: sem ela,
+ *                        usa o stock total).
+ * - VENDUS_STOCK         "off" desliga o stock vindo do Vendus (o site volta a gerir o seu).
+ *
  * Sem VENDUS_API_KEY ou VENDUS_REGISTER_ID a faturação automática fica desligada.
  */
 
@@ -40,6 +44,7 @@ export type VendusConfig = {
   tax: VendusTax | null;
   quotaTax: VendusTax | null;
   paymentIds: Record<string, number>;
+  storeId?: number;
 };
 
 export function vendusConfig(): VendusConfig | null {
@@ -60,6 +65,7 @@ export function vendusConfig(): VendusConfig | null {
     tax: parseTax(process.env.VENDUS_TICKET_TAX, mode),
     quotaTax: parseTax(process.env.VENDUS_QUOTA_TAX, mode),
     paymentIds,
+    storeId: Number(process.env.VENDUS_STORE_ID) || undefined,
   };
 }
 
@@ -116,7 +122,7 @@ export type VendusDocumentInput = {
   type: "FR" | "NC";
   /** Nota de crédito: motivo. */
   notes?: string;
-  /** O stock é gerido no backoffice: o Vendus não mexe no seu. */
+  /** "out" tira do stock do Vendus (com o stock lá, ver vendus-stock.server.ts); "none" não mexe. */
   stock_operation?: "in" | "out" | "none";
   external_reference: string;
   tx_id: string;
@@ -228,4 +234,98 @@ export async function registerMovement(
       ...(description ? { description: description.slice(0, 120) } : {}),
     }),
   });
+}
+
+/* ---------------- Produtos e stock ---------------- */
+
+export type VendusProduct = {
+  id: number;
+  reference: string;
+  title: string;
+  gross_price: string;
+  stock_control: number;
+  stock: number;
+  stock_store?: { store_id: number; qty: number }[] | null;
+  status: string;
+};
+
+export type VendusProductInput = {
+  reference: string;
+  title: string;
+  gross_price: number;
+  type_id: "P";
+  tax_id: string;
+  tax_exemption?: string;
+  stock_control: 1;
+  stock_type: "M";
+  status: "on" | "off";
+};
+
+const noData = (e: unknown) => e instanceof VendusError && e.status === 404;
+
+/** Todos os produtos (paginado). `ids`: só estes. */
+export async function listProducts(cfg: VendusConfig, opts: { ids?: number[] } = {}): Promise<VendusProduct[]> {
+  const out: VendusProduct[] = [];
+  const perPage = 100;
+  for (let page = 1; page <= 100; page++) {
+    const q = new URLSearchParams({ per_page: String(perPage), page: String(page), status: "all" });
+    if (opts.ids?.length) q.set("ids", opts.ids.join(","));
+    let rows: VendusProduct[];
+    try {
+      rows = await call<VendusProduct[]>(cfg, `/products/?${q}`);
+    } catch (e) {
+      if (noData(e)) break;
+      throw e;
+    }
+    out.push(...rows);
+    if (rows.length < perPage) break;
+  }
+  return out;
+}
+
+export async function findProductByReference(cfg: VendusConfig, reference: string): Promise<VendusProduct | null> {
+  try {
+    const rows = await call<VendusProduct[]>(cfg, `/products/?${new URLSearchParams({ reference, status: "all" })}`);
+    return rows.find((r) => r.reference === reference) ?? null;
+  } catch (e) {
+    if (noData(e)) return null;
+    throw e;
+  }
+}
+
+export function createProduct(cfg: VendusConfig, p: VendusProductInput): Promise<VendusProduct> {
+  return call<VendusProduct>(cfg, "/products/", { method: "POST", body: JSON.stringify(p) });
+}
+
+export function updateProduct(cfg: VendusConfig, id: number, p: Partial<VendusProductInput>): Promise<VendusProduct> {
+  return call<VendusProduct>(cfg, `/products/${id}/`, { method: "PATCH", body: JSON.stringify(p) });
+}
+
+/** Movimento de stock: add/remove somam ou tiram; reset fixa o valor. */
+export async function moveProductStock(
+  cfg: VendusConfig,
+  m: { productId: number; type: "add" | "remove" | "reset"; amount: number; storeId?: number; note?: string },
+): Promise<void> {
+  await call(cfg, "/products/stocks/", {
+    method: "POST",
+    body: JSON.stringify({
+      product_id: m.productId,
+      type: m.type,
+      amount: m.amount,
+      ...(m.storeId ? { store_id: m.storeId } : {}),
+      ...(m.note ? { obs: m.note.slice(0, 200) } : {}),
+    }),
+  });
+}
+
+/**
+ * Stock do produto: o da loja indicada (VENDUS_STORE_ID) ou a soma das lojas. Lê-se de
+ * `stock_store`: o campo `stock` do Vendus nem sempre vem certo (visto a 0 com 12 na loja).
+ */
+export function productStock(p: VendusProduct, storeId?: number): number {
+  if (Array.isArray(p.stock_store) && p.stock_store.length) {
+    if (storeId) return Number(p.stock_store.find((x) => Number(x.store_id) === storeId)?.qty) || 0;
+    return p.stock_store.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
+  }
+  return Number(p.stock) || 0;
 }

@@ -15,6 +15,7 @@ import {
   type ShopOrderLine,
 } from "@/lib/db/schema";
 import { getPaymentProvider } from "@/lib/bilheteira/payments";
+import { syncStockFromVendus, vendusStockEnabled } from "./vendus-stock.server";
 import type { ConfirmedPayment } from "@/lib/bilheteira/payments/types";
 import { saleActive } from "./catalog";
 import { isCountry } from "./countries";
@@ -105,7 +106,7 @@ async function priceLines(db: Db | Tx, items: QuoteInput["items"]): Promise<{ li
       name: { pt: p.namePt, en: p.nameEn },
       variant: v ? { pt: v.namePt, en: v.nameEn } : null,
       image: imgs.find((i) => i.productId === p.id)?.url ?? null,
-      sku: v?.sku ?? p.sku,
+      sku: v ? v.sku : p.sku,
       unitCents: unit,
       qty: w.qty,
       totalCents: unit * w.qty,
@@ -228,6 +229,13 @@ export async function createShopOrder(input: CreateShopOrderInput, site: string)
   if ((pend?.byEmail ?? 0) >= MAX_PENDING_PER_EMAIL || (pend?.byIp ?? 0) >= MAX_PENDING_PER_IP) throw new ShopOrderRejected([{ code: "too-many-pending" }]);
 
   const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60_000);
+
+  // Stock vindo do Vendus (o POS também vende): lê já o dos artigos do carrinho. Se o Vendus
+  // não responder, segue com o último stock lido (não se perdem vendas por causa disso).
+  if (vendusStockEnabled()) {
+    const ids = [...new Set(input.items.map((i) => i.productId))].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+    await syncStockFromVendus({ productIds: ids }).catch((e) => console.error("[loja] stock do Vendus no checkout", e));
+  }
 
   const order = await db.transaction(async (t) => {
     // Um pedido de cada vez a mexer no stock da loja: dois clientes não levam a última peça.

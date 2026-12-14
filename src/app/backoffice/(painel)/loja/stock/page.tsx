@@ -4,6 +4,12 @@ import { stockHistory, stockRows } from "@/lib/backoffice/shop-queries";
 import { LOW_STOCK } from "@/lib/shop/catalog";
 import { MovesTable } from "@/components/backoffice/loja/MovesTable";
 import { StockAdjustForm } from "@/components/backoffice/loja/StockAdjustForm";
+import { StockSyncButton } from "@/components/backoffice/loja/StockSyncButton";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { shopSettings } from "@/lib/db/schema";
+import { dateTime } from "@/lib/backoffice/format";
+import { vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
 
 export const metadata = { title: "Loja · Stock" };
 
@@ -18,15 +24,42 @@ export default async function StockPage({ searchParams }: Props) {
   ]);
   const low = all.filter((r) => r.active && r.stock <= LOW_STOCK);
   const rows = baixo ? low : all;
+  const vendus = vendusStockEnabled();
+  const [settings] = vendus ? await getDb().select({ at: shopSettings.stockSyncedAt }).from(shopSettings).where(eq(shopSettings.id, 1)) : [];
+  const unlinked = all.filter((r) => r.vendusError);
 
   return (
     <>
       <h1 className="bo-h1">Stock da loja</h1>
-      <p className="bo-sub">
-        Stock online, acertado à mão: entradas de mercadoria, vendas na loja
-        física, quebras e contagens. Tudo fica no histórico. Stock baixo:{" "}
-        {LOW_STOCK} ou menos.
-      </p>
+      {vendus ? (
+        <>
+          <p className="bo-sub">
+            O stock vem do <strong>Vendus</strong>, que também é usado no POS. Os acertos feitos aqui
+            (entradas, quebras, contagens) vão para o Vendus. <strong>Disponível</strong> = stock no Vendus menos o
+            que está reservado em encomendas online por pagar ou em vendas cuja fatura ainda não saiu. Stock baixo:{" "}
+            {LOW_STOCK} ou menos.
+          </p>
+          <div className="bo-section bo-sync-row">
+            <p>
+              Última leitura completa do Vendus: <strong>{dateTime(settings?.at)}</strong>. A loja volta a ler sozinha
+              a cada 5 minutos com visitas, a caixa a cada 2, e o checkout lê sempre os artigos do carrinho.
+            </p>
+            <StockSyncButton />
+          </div>
+          {unlinked.length > 0 && (
+            <p className="bo-msg warn" style={{ marginBottom: 16 }}>
+              {unlinked.length} artigo(s) sem ligação ao Vendus: o stock deles não é atualizado. Abra o produto e
+              guarde-o para o criar ou ligar no Vendus.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="bo-sub">
+          Stock online, acertado à mão: entradas de mercadoria, vendas na loja
+          física, quebras e contagens. Tudo fica no histórico. Stock baixo:{" "}
+          {LOW_STOCK} ou menos.
+        </p>
+      )}
       <nav aria-label="Ver" className="bo-tabs" style={{ marginBottom: 16 }}>
         <Link
           aria-current={!baixo ? "page" : undefined}
@@ -49,7 +82,9 @@ export default async function StockPage({ searchParams }: Props) {
             <tr>
               <th>Produto</th>
               <th>Referência</th>
-              <th className="num">Stock</th>
+              {vendus && <th className="num">No Vendus</th>}
+              {vendus && <th className="num">Reservado</th>}
+              <th className="num">{vendus ? "Disponível" : "Stock"}</th>
               <th>Acertar</th>
             </tr>
           </thead>
@@ -68,7 +103,19 @@ export default async function StockPage({ searchParams }: Props) {
                     <span className="bo-muted"> · não está à venda</span>
                   )}
                 </td>
-                <td className="bo-muted">{r.sku ?? "—"}</td>
+                <td className="bo-muted">{vendus ? r.ref : (r.sku ?? "—")}</td>
+                {vendus && (
+                  <td className="num">
+                    {r.vendusError ? (
+                      <span className="bo-badge bad" title={r.vendusError}>
+                        sem ligação
+                      </span>
+                    ) : (
+                      (r.vendusStock ?? "—")
+                    )}
+                  </td>
+                )}
+                {vendus && <td className="num bo-muted">{r.vendusStock != null && !r.vendusError ? r.vendusStock - r.stock || "—" : "—"}</td>}
                 <td className="num">
                   {r.stock <= 0 ? (
                     <span className="bo-badge bad">0</span>
@@ -89,7 +136,7 @@ export default async function StockPage({ searchParams }: Props) {
             ))}
             {!rows.length && (
               <tr>
-                <td className="bo-muted" colSpan={4}>
+                <td className="bo-muted" colSpan={vendus ? 6 : 4}>
                   {baixo
                     ? "Nenhum produto com stock baixo."
                     : "Ainda não há produtos."}

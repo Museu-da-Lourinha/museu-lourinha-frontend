@@ -2,12 +2,15 @@ import { and, asc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { shopOrderLines, shopOrders } from "@/lib/db/schema";
 import { validNif } from "@/lib/bilheteira/invoice.server";
+import { vendusRef } from "./catalog";
+import { vendusStockEnabled } from "./vendus-stock.server";
 import { createDocument, findDocument, taxForRate, vendusConfig, type VendusDocument, type VendusItem } from "@/lib/vendus/client";
 
 /**
  * Fatura-Recibo automática no Vendus para as encomendas pagas da loja online (caixa "Loja Online").
  * Mesmas garantias da bilheteira: trinco, tx_id e procura pela referência antes de repetir.
- * IVA por linha (taxa do produto); os portes levam IVA normal. Nunca lança.
+ * IVA por linha (taxa do produto); os portes levam IVA normal. Com o stock no Vendus
+ * (vendus-stock.server.ts), a fatura tira os artigos do stock de lá. Nunca lança.
  */
 
 const MAX_ATTEMPTS = 5;
@@ -40,7 +43,7 @@ export async function invoiceShopOrder(orderId: string): Promise<"issued" | "ski
     const items: VendusItem[] = lines.map((l) => {
       const tax = taxForRate(l.vatRate);
       return {
-        reference: (l.sku || `loja-${(l.variantId ?? l.productId ?? l.id).slice(0, 8)}`).slice(0, 30),
+        reference: vendusRef(l.sku, l.variantId ?? l.productId ?? l.id),
         title: l.title.slice(0, 120),
         qty: l.qty,
         gross_price: euros(l.unitCents),
@@ -60,7 +63,8 @@ export async function invoiceShopOrder(orderId: string): Promise<"issued" | "ski
         type: "FR",
         external_reference: ref,
         tx_id: `loja-${ref}`,
-        stock_operation: "none",
+        // Com o stock no Vendus, a venda tira-o de lá (só nos artigos com controlo de stock).
+        stock_operation: vendusStockEnabled() ? "out" : "none",
         items,
         ...(pid ? { payments: [{ id: pid, amount: euros(o.totalCents) }] } : {}),
         client: nif

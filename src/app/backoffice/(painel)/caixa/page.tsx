@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { syncStockIfStale } from "@/lib/shop/vendus-stock.server";
 import { requireStaff } from "@/lib/auth/session";
 import { posInvoicingEnabled, posShopOptions, posTicketOptions } from "@/lib/caixa/sales.server";
 import { openTill } from "@/lib/caixa/till.server";
@@ -27,6 +28,8 @@ export default async function CaixaPage() {
         </div>
       </>
     );
+  // Stock vindo do Vendus: na caixa quer-se recente (2 min).
+  await syncStockIfStale(2);
   const [ticketOptions, shopOptions] = await Promise.all([posTicketOptions(), posShopOptions()]);
   return (
     <>

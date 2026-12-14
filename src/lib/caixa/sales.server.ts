@@ -20,7 +20,8 @@ import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, isMuseumHoliday, lisbonToday, weekday } from "@/lib/bilheteira/availability";
 import { lockSession, seatsTaken, ticketCode } from "@/lib/bilheteira/orders.server";
 import { validNif } from "@/lib/bilheteira/invoice.server";
-import { saleActive } from "@/lib/shop/catalog";
+import { saleActive, vendusRef } from "@/lib/shop/catalog";
+import { vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
 import { createDocument, findDocument, taxForRate, vendusConfig, type VendusConfig, type VendusDocument, type VendusItem } from "@/lib/vendus/client";
 
 /**
@@ -128,7 +129,7 @@ export async function posShopOptions(): Promise<PosShopOption[]> {
         productId: p.id,
         variantId: v.id,
         name: `${p.namePt} · ${v.namePt}`,
-        sku: v.sku ?? p.sku,
+        sku: v.sku,
         ean: p.ean,
         priceCents: v.priceCents ?? price,
         vatRate: p.vatRate,
@@ -216,7 +217,7 @@ export async function createPosSale(input: PosSaleInput, staff: Staff): Promise<
         const [v] = await t.select().from(shopVariants).where(and(eq(shopVariants.id, l.variantId), eq(shopVariants.productId, p.id))).for("update");
         if (!v) throw new PosSaleRejected(`Variante desconhecida em ${p.namePt}.`);
         if (v.stock < l.qty) throw new PosSaleRejected(`${p.namePt} · ${v.namePt}: só há ${v.stock} em stock.`);
-        out.push({ kind: "loja", refId: p.id, variantId: v.id, title: `${p.namePt} · ${v.namePt}`, sku: v.sku ?? p.sku, qty: l.qty, unitCents: v.priceCents ?? price, vatRate: p.vatRate });
+        out.push({ kind: "loja", refId: p.id, variantId: v.id, title: `${p.namePt} · ${v.namePt}`, sku: v.sku, qty: l.qty, unitCents: v.priceCents ?? price, vatRate: p.vatRate });
       } else {
         if (p.stock < l.qty) throw new PosSaleRejected(`${p.namePt}: só há ${p.stock} em stock.`);
         out.push({ kind: "loja", refId: p.id, variantId: null, title: p.namePt, sku: p.sku, qty: l.qty, unitCents: price, vatRate: p.vatRate });
@@ -355,7 +356,7 @@ export function posVendusItem(cfg: VendusConfig, l: PosSaleLine, qty = l.qty): V
   const tax = l.kind === "bilhete" ? cfg.tax : taxForRate(l.vatRate ?? 23);
   if (!tax) throw new Error("VENDUS_TICKET_TAX não está definido (obrigatório em modo normal)");
   return {
-    reference: (l.kind === "bilhete" ? `bilhete-${l.refId}` : l.sku || `loja-${(l.variantId ?? l.refId).slice(0, 8)}`).slice(0, 30),
+    reference: l.kind === "bilhete" ? `bilhete-${l.refId}`.slice(0, 30) : vendusRef(l.sku, l.variantId ?? l.refId),
     title: l.title.slice(0, 120),
     qty,
     gross_price: euros(l.unitCents),
@@ -400,7 +401,8 @@ export async function invoicePosSale(saleId: string): Promise<"issued" | "skippe
           type: "FR",
           external_reference: ref,
           tx_id: `caixa-${s.number}`,
-          stock_operation: "none",
+          // Com o stock no Vendus, os artigos da loja saem de lá (os bilhetes não têm stock).
+          stock_operation: vendusStockEnabled() ? "out" : "none",
           items,
           ...(pid ? { payments: [{ id: pid, amount: euros(s.totalCents) }] } : {}),
           // Sem NIF, nome nem email: consumidor final, sem cliente. Sem NIF, o Vendus exige um
