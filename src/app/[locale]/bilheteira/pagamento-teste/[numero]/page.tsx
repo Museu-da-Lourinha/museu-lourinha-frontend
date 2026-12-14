@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { NOINDEX } from "@/lib/seo";
 import { afterOrderPaid, markPaid } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
+import { siteUrl } from "@/lib/bilheteira/site-url";
 import { formatPrice } from "@/lib/bilheteira/catalog";
 import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
 import { afterShopOrderPaid, isShopPayment, markShopPaid } from "@/lib/shop/orders.server";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 function sameSite(u: string): string {
   // Compara a origem exata (um simples startsWith aceitaria http://localhost.evil.com).
   try {
-    return new URL(u).origin === new URL(process.env.SITE_URL ?? "http://localhost:3000").origin ? u : "/";
+    return new URL(u).origin === new URL(siteUrl()).origin ? u : "/";
   } catch {
     return "/";
   }
@@ -25,7 +26,7 @@ function sameSite(u: string): string {
 export const metadata = NOINDEX;
 
 /**
- * Página de pagamento FALSA (PAYMENT_PROVIDER=mock, nunca em produção): faz de
+ * Página de pagamento FALSA (local com PAYMENT_PROVIDER=mock, ou no site "experimento"; nunca em produção): faz de
  * ifthenpay para se poder testar o circuito todo sem chaves. "Pagar" chama o
  * mesmo código que o callback real.
  */
