@@ -6,6 +6,7 @@ import { ACTIVITIES } from "@/lib/school-visits";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 import { pendingTasks } from "@/lib/backoffice/tasks";
 import { SITE_V2 } from "@/lib/features";
+import { openTill } from "@/lib/caixa/till.server";
 
 export const metadata = { title: "Início" };
 
@@ -15,7 +16,7 @@ export default async function InicioPage() {
   const today = lisbonToday().date;
   const [y, m, d] = today.split("-").map(Number);
   const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-  const tasks = await pendingTasks(staff.isAdmin);
+  const [tasks, till] = await Promise.all([pendingTasks(staff.isAdmin), SITE_V2 ? openTill() : null]);
 
   return (
     <>
@@ -23,6 +24,16 @@ export default async function InicioPage() {
       <p className="bo-sub">{dateLong(today)}</p>
 
       <div className="bo-home-actions">
+        {SITE_V2 && (
+          <Link className="bo-home-action" href="/backoffice/caixa">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="3" y="11" width="18" height="9" rx="1" />
+              <path d="M6 11V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M9 7.5h6M3 15h18M10.5 17.5h3" strokeLinecap="round" />
+            </svg>
+            <strong>Vender</strong>
+            <span>{till ? "Bilhetes e loja na receção · caixa aberta" : "Bilhetes e loja na receção · abrir a caixa"}</span>
+          </Link>
+        )}
         <CalendarDialog activities={ACTIVITIES} minDate={tomorrow} buttonClassName="bo-home-action">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
             <rect x="3" y="5" width="18" height="16" rx="1" />
