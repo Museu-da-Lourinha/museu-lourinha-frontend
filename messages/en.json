@@ -1260,7 +1260,7 @@
       "Your purchase supports the Museum",
       "Collect at the Museum",
       "Delivery by post",
-      "Secure payment: MB WAY, Multibanco and card"
+      "Secure payment: MB WAY and card"
     ],
     "info": {
       "title": "Shop information",
@@ -1302,10 +1302,161 @@
       "option": "Option",
       "ean": "EAN / ISBN",
       "pickupOnly": "Museum pickup only",
-      "alcohol": "Sale to over-18s only"
+      "alcohol": "Sale to over-18s only",
+      "added": "Added to your cart.",
+      "viewCart": "View cart",
+      "allInCart": "All in your cart"
+    },
+    "checkout": {
+      "title": "Cart",
+      "cart": "Your cart",
+      "loading": "Loading your cart…",
+      "empty": "Your cart is empty.",
+      "continue": "Continue shopping",
+      "qty": "Quantity",
+      "less": "One less",
+      "more": "One more",
+      "remove": "Remove",
+      "alcoholFlag": "Alcoholic drink: over-18s only",
+      "pickupOnlyFlag": "Collection at the Museum only",
+      "delivery": "Delivery",
+      "shipProblem": {
+        "need-address": "Enter your shipping address to calculate shipping.",
+        "postal-code": "Portuguese postcodes look like 0000-000.",
+        "pickup-only": "This cart has items for collection at the Museum only.",
+        "alcohol-abroad": "With alcoholic drinks, we only ship within Portugal. Choose collection at the Museum or remove those items.",
+        "no-weight": "We can't calculate shipping for these items yet. Choose collection at the Museum or contact us.",
+        "no-zone": "We don't ship to this destination yet. Choose collection at the Museum or contact us.",
+        "no-rate": "We can't calculate shipping for this destination and weight yet. Choose collection at the Museum or contact us."
+      },
+      "ship": "Post (CTT)",
+      "shipHint": "Shipping calculated by weight and destination.",
+      "shipBlocked": "This cart has items for collection at the Museum only.",
+      "pickup": "Collect at the Museum",
+      "pickupHint": "Free. Collect at the Museum reception during opening hours.",
+      "buyer": "Your details",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "phoneHint": "So CTT can contact you about the delivery.",
+      "nif": "Tax number (optional)",
+      "nifHint": "Portuguese tax number (NIF), for the invoice.",
+      "nifHintAuto": "Portuguese tax number (NIF). The invoice is issued with this number and sent by email right after payment.",
+      "address": "Shipping address",
+      "shipName": "Recipient's name",
+      "street": "Address",
+      "street2": "Address (continued)",
+      "postalCode": "Postcode",
+      "city": "Town / city",
+      "country": "Country",
+      "alcoholPortugal": "With alcoholic drinks, we only ship within Portugal.",
+      "confirm": "Confirm",
+      "note": "Note to the Museum (optional)",
+      "adult": "I confirm that I am 18 or older.",
+      "terms": "I have read and accept the terms and conditions of sale and the privacy policy.",
+      "summary": "Summary",
+      "items": "{n, plural, one {# item} other {# items}}",
+      "shipping": "Shipping (CTT)",
+      "free": "Free",
+      "shipLater": "Enter your address",
+      "zone": "Shipping zone: {zone}",
+      "total": "Total",
+      "payWith": "Pay with MB WAY or card.",
+      "sending": "Preparing payment…",
+      "submit": "Continue to payment",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email.",
+        "nif": "The NIF has 9 digits.",
+        "phone": "Enter a phone number for the delivery.",
+        "shipName": "Enter the recipient's name.",
+        "address": "Enter the address.",
+        "postalCode": "Enter the postcode.",
+        "city": "Enter the town or city.",
+        "adult": "Confirm that you are 18 or older.",
+        "terms": "You must accept the terms and conditions.",
+        "stock": "Only {n} in stock. Change the quantity.",
+        "soldOut": "Sold out. Remove this item.",
+        "unavailable": "An item in your cart is no longer for sale.",
+        "fixCart": "Fix your cart before continuing.",
+        "tooManyPending": "You already have orders waiting for payment. Pay for them or wait for them to expire (up to one hour).",
+        "generic": "We could not place the order. Check your details.",
+        "payError": "We could not start the payment. Please try again in a moment."
+      }
+    },
+    "order": {
+      "crumb": "Order {n}",
+      "eyebrow": "Order no. {n}",
+      "parent": "Museum Shop",
+      "number": "Order no. {n}",
+      "summary": "Your order",
+      "shipping": "Shipping (CTT)",
+      "pickup": "Collect at the Museum",
+      "free": "Free",
+      "total": "Total",
+      "shipTo": "Ship to",
+      "pickupWhere": "Museu da Lourinhã reception, Rua João Luís de Moura 95, 2530-158 Lourinhã, Portugal",
+      "tracking": "CTT tracking code",
+      "invoice": "The invoice is sent separately.",
+      "invoiceAuto": "The invoice is sent by email right after payment.",
+      "payNow": "Pay now",
+      "again": "Back to the shop",
+      "questions": "Questions? Contact us:",
+      "state": {
+        "pending": {
+          "title": "Confirming your payment",
+          "text": "We are waiting for the payment confirmation. This page refreshes by itself."
+        },
+        "cancelado": {
+          "title": "Payment cancelled",
+          "text": "The payment was cancelled. Your items are held for a short time: you can try again now."
+        },
+        "erro": {
+          "title": "The payment was not completed",
+          "text": "There was a problem with the payment. You can try again now."
+        },
+        "closed": {
+          "title": "Order expired",
+          "text": "The time to pay for this order has ended and the items went back to the shop."
+        },
+        "paid": {
+          "title": "Payment confirmed",
+          "text": "Thank you! Your order is paid. We sent a confirmation to {email} and will let you know when it ships with CTT."
+        },
+        "paidPickup": {
+          "title": "Payment confirmed",
+          "text": "Thank you! Your order is paid. We sent a confirmation to {email}. You can collect it at the Museum reception."
+        },
+        "shipped": {
+          "title": "Order shipped",
+          "text": "Your order has been sent with CTT."
+        },
+        "delivered": {
+          "title": "Order delivered",
+          "text": "Your order has been delivered. Thank you for supporting the Museum!"
+        }
+      }
     },
     "preview": "Preview: the shop is closed to the public. Only Museum staff signed in to the backoffice can see these pages.",
     "empty": "No products here yet."
+  },
+  "LojaEmail": {
+    "subject": "Museu da Lourinhã: order {n} confirmed",
+    "eyebrow": "Museum Shop · order no. {n}",
+    "title": "Thank you for your purchase",
+    "hello": "Hello {name},",
+    "nextShip": "We have received your payment. We will prepare your order and send it with CTT.",
+    "nextPickup": "We have received your payment. You can collect your order at the Museum reception during opening hours.",
+    "shipping": "Shipping (CTT)",
+    "pickup": "Collect at the Museum",
+    "free": "Free",
+    "total": "Total",
+    "invoice": "The invoice is sent separately.",
+    "invoiceAuto": "The invoice follows in another email, sent by our invoicing system.",
+    "shipTo": "Ship to",
+    "pickupWhere": "Museu da Lourinhã reception, Rua João Luís de Moura 95, 2530-158 Lourinhã, Portugal",
+    "viewOrder": "View your order",
+    "questions": "Questions? Contact us:"
   },
   "SchoolPrebookingEmail": {
     "subject": "School visit to the Museu da Lourinhã: complete your request",

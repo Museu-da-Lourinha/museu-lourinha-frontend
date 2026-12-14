@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -29,8 +30,9 @@ export default async function DefinicoesPage() {
         </a>
       </p>
       <p className="bo-msg warn" style={{ marginBottom: 16 }}>
-        A compra online (carrinho e pagamento) ainda está em construção. Até lá,
-        mesmo com a loja aberta, o botão de compra diz “em breve”.
+        Antes de abrir: preencha os preços dos portes em{" "}
+        <Link href="/backoffice/loja/envios">Envios (CTT)</Link>, o peso de cada
+        produto e confirme que o pagamento online (ifthenpay) está ligado.
       </p>
       <div className="bo-section">
         <ShopSettingsForm

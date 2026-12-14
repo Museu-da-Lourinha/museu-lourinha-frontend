@@ -4,6 +4,7 @@ import { afterOrderPaid, markPaid } from "@/lib/bilheteira/orders.server";
 import { mockPaymentsEnabled } from "@/lib/bilheteira/payments";
 import { formatPrice } from "@/lib/bilheteira/catalog";
 import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
+import { afterShopOrderPaid, isShopPayment, markShopPaid } from "@/lib/shop/orders.server";
 
 type Props = {
   params: Promise<{ locale: string; numero: string }>;
@@ -40,6 +41,11 @@ export default async function PagamentoTestePage({ params, searchParams }: Props
     if (isQuotaPayment(Number(numero))) {
       const q = await markQuotaPaid({ orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null }, "mock");
       await afterQuotaPaid(q);
+      redirect(okUrl);
+    }
+    if (isShopPayment(Number(numero))) {
+      const sp = await markShopPaid({ orderNumber: Number(numero), amountCents: Number(amount), method: String(formData.get("method")), paidAtRaw: null }, "mock");
+      if (sp.outcome === "paid" && sp.orderId) await afterShopOrderPaid(sp.orderId);
       redirect(okUrl);
     }
     const r = await markPaid(

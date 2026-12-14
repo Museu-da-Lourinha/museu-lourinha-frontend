@@ -33,6 +33,8 @@ export const REASON_LABEL: Record<string, string> = {
     STOCK_REASONS.map((r) => [r.value, r.label.replace(/ \(.*\)$/, "")]),
   ),
   inicial: "Stock inicial",
+  "venda-online": "Venda online",
+  libertacao: "Encomenda online não paga (stock devolvido)",
 };
 
 /** "12,50" · "12.5" · "12" → 1250. Vazio → null. Inválido → NaN. */

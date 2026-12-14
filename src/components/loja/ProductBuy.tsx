@@ -3,6 +3,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { ROUTES } from "@/data/navigation";
+import { addToCart, useCart } from "@/lib/shop/cart-client";
 
 /** Galeria com miniaturas (página de produto). */
 export function ProductGallery({
@@ -51,11 +54,13 @@ export function ProductGallery({
 
 export type BuyOption = { id: string; label: string; stock: number };
 
-/** Opção (variante), quantidade e botão de compra. O carrinho chega na Fase 3. */
+/** Opção (variante), quantidade e botão "Adicionar ao carrinho". */
 export function ProductBuy({
+  productId,
   options,
   stock,
 }: {
+  productId: string;
   options: BuyOption[];
   stock: number;
 }) {
@@ -64,9 +69,16 @@ export function ProductBuy({
   const [opt, setOpt] = useState<string | null>(firstAvailable?.id ?? null);
   const [qty, setQty] = useState(1);
   const [msg, setMsg] = useState(false);
-  const max = options.length
-    ? (options.find((o) => o.id === opt)?.stock ?? 0)
-    : stock;
+  const cart = useCart();
+  const variantId = options.length ? opt : null;
+  const inCart =
+    cart.find((i) => i.productId === productId && i.variantId === variantId)
+      ?.qty ?? 0;
+  // O que ainda cabe: stock menos o que já está no carrinho.
+  const max =
+    (options.length
+      ? (options.find((o) => o.id === opt)?.stock ?? 0)
+      : stock) - inCart;
   const out = max <= 0;
   return (
     <div className="pdp-buy">
@@ -117,15 +129,20 @@ export function ProductBuy({
         <button
           className="btn btn-az pdp-add"
           disabled={out}
-          onClick={() => setMsg(true)}
+          onClick={() => {
+            addToCart({ productId, variantId, qty: Math.min(qty, max) });
+            setQty(1);
+            setMsg(true);
+          }}
           type="button"
         >
-          {out ? t("soldOut") : t("add")}
+          {out ? (inCart ? t("allInCart") : t("soldOut")) : t("add")}
         </button>
       </div>
       {msg && (
         <p className="pdp-msg" role="status">
-          {t("soon")}
+          {t("added")}{" "}
+          <Link href={`${ROUTES.loja}/carrinho`}>{t("viewCart")}</Link>
         </p>
       )}
     </div>

@@ -137,6 +137,7 @@ export default async function ProdutoPage({ params }: Props) {
                 {eurFmt(price.now, locale)}
               </p>
               <ProductBuy
+                productId={p.id}
                 options={p.variants.map((v) => ({
                   id: v.id,
                   label: tx(v.name, locale),

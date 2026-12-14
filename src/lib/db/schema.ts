@@ -782,6 +782,140 @@ export const shopSettings = pgTable("shop_settings", {
     .$onUpdate(() => new Date()),
 });
 
+/* ---------- Loja online: envios e encomendas ---------- */
+
+/** Zona de envio (zonas dos CTT). Nacionais pelo código postal; internacionais por país. */
+export const shopZoneKind = pgEnum("shop_zone_kind", ["continente", "acores", "madeira", "internacional"]);
+
+export const shopShippingZones = pgTable("shop_shipping_zones", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sort: integer("sort").notNull().default(0),
+  kind: shopZoneKind("kind").notNull(),
+  namePt: text("name_pt").notNull(),
+  nameEn: text("name_en"),
+  /** Internacionais: países (ISO 3166, ex.: "ES"). */
+  countries: jsonb("countries").$type<string[]>().notNull().default([]),
+  /** Internacional "resto do mundo": todos os países que não estão noutra zona. */
+  rest: boolean("rest").notNull().default(false),
+  /** Portes grátis a partir deste valor de produtos (vazio = nunca). */
+  freeFromCents: integer("free_from_cents"),
+  active: boolean("active").notNull().default(true),
+});
+
+/** Preço dos portes por escalão de peso: vale para encomendas até `max_grams`. */
+export const shopShippingRates = pgTable(
+  "shop_shipping_rates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    zoneId: uuid("zone_id")
+      .notNull()
+      .references(() => shopShippingZones.id, { onDelete: "cascade" }),
+    maxGrams: integer("max_grams").notNull(),
+    priceCents: integer("price_cents").notNull(),
+  },
+  (t) => [index("shop_shipping_rates_zone_idx").on(t.zoneId)],
+);
+
+export const shopOrderStatus = pgEnum("shop_order_status", ["pending", "paid", "expired", "cancelled", "refunded"]);
+/** Preparação no Museu, depois de paga. */
+export const shopFulfillment = pgEnum("shop_fulfillment", ["novo", "preparado", "enviado", "entregue"]);
+export const shopDelivery = pgEnum("shop_delivery", ["envio", "levantamento"]);
+
+export const shopOrders = pgTable(
+  "shop_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Número da encomenda e `id` enviado à ifthenpay. Começa em 500000001 (bilhetes < 500000001; quotas ≥ 900000001). */
+    number: bigint("number", { mode: "number" })
+      .generatedAlwaysAsIdentity({ startWith: 500000001 })
+      .notNull()
+      .unique(),
+    accessToken: text("access_token").notNull(),
+    status: shopOrderStatus("status").notNull().default("pending"),
+    fulfillment: shopFulfillment("fulfillment").notNull().default("novo"),
+    delivery: shopDelivery("delivery").notNull(),
+    buyerName: text("buyer_name").notNull(),
+    buyerEmail: text("buyer_email").notNull(),
+    buyerPhone: text("buyer_phone"),
+    buyerNif: text("buyer_nif"),
+    /** Morada de envio (só com envio). */
+    shipName: text("ship_name"),
+    shipAddress: text("ship_address"),
+    shipAddress2: text("ship_address2"),
+    shipPostalCode: text("ship_postal_code"),
+    shipCity: text("ship_city"),
+    shipCountry: text("ship_country"),
+    shipZoneName: text("ship_zone_name"),
+    weightGrams: integer("weight_grams").notNull().default(0),
+    itemsCents: integer("items_cents").notNull(),
+    shippingCents: integer("shipping_cents").notNull().default(0),
+    totalCents: integer("total_cents").notNull(),
+    /** Declarou ter 18 anos ou mais (encomendas com bebidas alcoólicas). */
+    adult: boolean("adult").notNull().default(false),
+    note: text("note"),
+    locale: text("locale").notNull().default("pt"),
+    clientIp: text("client_ip"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paymentMethod: text("payment_method"),
+    paymentUrl: text("payment_url"),
+    paymentPin: text("payment_pin"),
+    /** Paga depois de expirar e sem stock suficiente: o backoffice resolve. */
+    needsAttention: boolean("needs_attention").notNull().default(false),
+    emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+    emailAttempts: integer("email_attempts").notNull().default(0),
+    museumNotifiedAt: timestamp("museum_notified_at", { withTimezone: true }),
+    invoiceRef: text("invoice_ref"),
+    invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
+    vendusDocumentId: bigint("vendus_document_id", { mode: "number" }),
+    invoiceAttempts: integer("invoice_attempts").notNull().default(0),
+    invoiceError: text("invoice_error"),
+    invoiceLockedAt: timestamp("invoice_locked_at", { withTimezone: true }),
+    trackingCode: text("tracking_code"),
+    preparedAt: timestamp("prepared_at", { withTimezone: true }),
+    shippedAt: timestamp("shipped_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    staffNote: text("staff_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index("shop_orders_status_idx").on(t.status, t.expiresAt),
+    index("shop_orders_email_idx").on(sql`lower(${t.buyerEmail})`),
+    index("shop_orders_created_idx").on(t.createdAt),
+  ],
+);
+
+export const shopOrderLines = pgTable(
+  "shop_order_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => shopOrders.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").references(() => shopProducts.id, { onDelete: "set null" }),
+    variantId: uuid("variant_id").references(() => shopVariants.id, { onDelete: "set null" }),
+    /** Nome no momento da compra (com a variante). */
+    title: text("title").notNull(),
+    sku: text("sku"),
+    qty: integer("qty").notNull(),
+    unitCents: integer("unit_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    vatRate: integer("vat_rate").notNull(),
+    weightGrams: integer("weight_grams").notNull().default(0),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [index("shop_order_lines_order_idx").on(t.orderId)],
+);
+
+export type ShopShippingZone = typeof shopShippingZones.$inferSelect;
+export type ShopShippingRate = typeof shopShippingRates.$inferSelect;
+export type ShopOrder = typeof shopOrders.$inferSelect;
+export type ShopOrderLine = typeof shopOrderLines.$inferSelect;
+
 export type ShopCategory = typeof shopCategories.$inferSelect;
 export type ShopCollection = typeof shopCollections.$inferSelect;
 export type ShopProduct = typeof shopProducts.$inferSelect;

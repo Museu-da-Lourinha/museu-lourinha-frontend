@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { afterOrderPaid, markPaid } from "@/lib/bilheteira/orders.server";
 import { parseCallback, validAntiPhishingKey } from "@/lib/bilheteira/payments/ifthenpay";
 import { afterQuotaPaid, isQuotaPayment, markQuotaPaid } from "@/lib/socios/payments.server";
+import { afterShopOrderPaid, isShopPayment, markShopPaid } from "@/lib/shop/orders.server";
 
 /**
  * GET /api/bilheteira/ifthenpay/callback — confirmação de pagamento da ifthenpay.
@@ -29,6 +30,16 @@ export async function GET(req: Request) {
     if (r.outcome === "unknown-order") return new NextResponse("unknown order", { status: 404 });
     console.error("[socios] valor do callback não bate certo", payment);
     return new NextResponse("amount mismatch", { status: 409 });
+  }
+
+  // Loja online (números de 500000001 a 900000000).
+  if (isShopPayment(payment.orderNumber)) {
+    const r = await markShopPaid(payment, "ifthenpay-callback");
+    if (r.outcome === "paid" && r.orderId) after(() => afterShopOrderPaid(r.orderId!));
+    if (r.outcome === "paid" || r.outcome === "already-paid") return new NextResponse("ok", { status: 200 });
+    if (r.outcome === "unknown-order") return new NextResponse("unknown order", { status: 404 });
+    console.error("[loja] callback recusado", r.outcome, payment);
+    return new NextResponse(r.outcome, { status: 409 });
   }
 
   const { outcome, orderId } = await markPaid(payment, "ifthenpay-callback");

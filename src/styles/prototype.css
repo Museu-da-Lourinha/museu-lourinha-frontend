@@ -924,8 +924,8 @@ html[lang=en] .season.now::after{content:"Current"}
 }
 
 /* Loja Online · catálogo real (Fase 2) */
-.shopbar-tools .shopbar-btn,.shopbar-tools button{display:grid;place-items:center;width:42px;height:42px;color:var(--azulao);position:relative;transition:background .25s}
-.shopbar-tools .shopbar-btn:hover{background:var(--paper)}
+.shopbar-tools .shopbar-btn,.shopbar-tools .shopbar-cart,.shopbar-tools button{display:grid;place-items:center;width:42px;height:42px;color:var(--azulao);position:relative;transition:background .25s}
+.shopbar-tools .shopbar-btn:hover,.shopbar-tools .shopbar-cart:hover{background:var(--paper)}
 .shopnote.preview{background:var(--azulao);color:#fff}
 .shop-empty{padding:28px 0;color:var(--muted);font-size:17px}
 .pcard .ph.photo{background:#fff}

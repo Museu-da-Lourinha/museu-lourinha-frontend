@@ -1551,7 +1551,7 @@
       "A sua compra apoia o Museu",
       "Levantamento no Museu",
       "Envio por correio",
-      "Pagamento seguro: MB WAY, Multibanco e cartão"
+      "Pagamento seguro: MB WAY e cartão"
     ],
     "info": {
       "title": "Informações da loja",
@@ -1593,10 +1593,161 @@
       "option": "Opção",
       "ean": "EAN / ISBN",
       "pickupOnly": "Só levantamento no Museu",
-      "alcohol": "Venda só a maiores de 18 anos"
+      "alcohol": "Venda só a maiores de 18 anos",
+      "added": "Adicionado ao carrinho.",
+      "viewCart": "Ver carrinho",
+      "allInCart": "Já está tudo no carrinho"
+    },
+    "checkout": {
+      "title": "Carrinho",
+      "cart": "O seu carrinho",
+      "loading": "A carregar o carrinho…",
+      "empty": "O carrinho está vazio.",
+      "continue": "Continuar a comprar",
+      "qty": "Quantidade",
+      "less": "Menos um",
+      "more": "Mais um",
+      "remove": "Retirar",
+      "alcoholFlag": "Bebida alcoólica: só maiores de 18 anos",
+      "pickupOnlyFlag": "Só levantamento no Museu",
+      "delivery": "Entrega",
+      "shipProblem": {
+        "need-address": "Indique a morada de envio para calcular os portes.",
+        "postal-code": "O código postal português tem o formato 0000-000.",
+        "pickup-only": "Este carrinho tem artigos só para levantamento no Museu.",
+        "alcohol-abroad": "Com bebidas alcoólicas, só enviamos para Portugal. Escolha levantamento no Museu ou retire esses artigos.",
+        "no-weight": "Ainda não conseguimos calcular os portes destes artigos. Escolha levantamento no Museu ou contacte-nos.",
+        "no-zone": "Ainda não enviamos para este destino. Escolha levantamento no Museu ou contacte-nos.",
+        "no-rate": "Ainda não conseguimos calcular os portes para este destino e peso. Escolha levantamento no Museu ou contacte-nos."
+      },
+      "ship": "Envio por correio (CTT)",
+      "shipHint": "Portes calculados pelo peso e pelo destino.",
+      "shipBlocked": "Este carrinho tem artigos só para levantamento no Museu.",
+      "pickup": "Levantamento no Museu",
+      "pickupHint": "Grátis. Levante na receção do Museu, no horário de abertura.",
+      "buyer": "Os seus dados",
+      "name": "Nome",
+      "email": "Email",
+      "phone": "Telefone",
+      "phoneHint": "Para os CTT o contactarem sobre a entrega.",
+      "nif": "NIF (opcional)",
+      "nifHint": "Para a fatura com o seu número de contribuinte.",
+      "nifHintAuto": "A fatura é emitida com este número e enviada por email logo após o pagamento.",
+      "address": "Morada de envio",
+      "shipName": "Nome do destinatário",
+      "street": "Morada",
+      "street2": "Morada (continuação)",
+      "postalCode": "Código postal",
+      "city": "Localidade",
+      "country": "País",
+      "alcoholPortugal": "Com bebidas alcoólicas, só enviamos para Portugal.",
+      "confirm": "Confirmar",
+      "note": "Nota para o Museu (opcional)",
+      "adult": "Declaro que tenho 18 anos ou mais.",
+      "terms": "Li e aceito os termos e condições de venda e a política de privacidade.",
+      "summary": "Resumo",
+      "items": "{n, plural, one {# artigo} other {# artigos}}",
+      "shipping": "Portes (CTT)",
+      "free": "Grátis",
+      "shipLater": "Indique a morada",
+      "zone": "Zona de envio: {zone}",
+      "total": "Total",
+      "payWith": "Pagamento com MB WAY ou cartão.",
+      "sending": "A preparar o pagamento…",
+      "submit": "Continuar para pagamento",
+      "errors": {
+        "name": "Indique o seu nome.",
+        "email": "Indique um email válido.",
+        "nif": "O NIF tem 9 algarismos.",
+        "phone": "Indique um telefone para a entrega.",
+        "shipName": "Indique o nome do destinatário.",
+        "address": "Indique a morada.",
+        "postalCode": "Indique o código postal.",
+        "city": "Indique a localidade.",
+        "adult": "Confirme que tem 18 anos ou mais.",
+        "terms": "Tem de aceitar os termos e condições.",
+        "stock": "Só há {n} em stock. Ajuste a quantidade.",
+        "soldOut": "Esgotado. Retire este artigo.",
+        "unavailable": "Um artigo do carrinho já não está à venda.",
+        "fixCart": "Corrija o carrinho antes de continuar.",
+        "tooManyPending": "Já tem encomendas à espera de pagamento. Conclua o pagamento dessas encomendas ou aguarde que expirem (até uma hora).",
+        "generic": "Não foi possível concluir a encomenda. Verifique os dados.",
+        "payError": "Não foi possível iniciar o pagamento. Tente de novo dentro de momentos."
+      }
+    },
+    "order": {
+      "crumb": "Encomenda {n}",
+      "eyebrow": "Encomenda n.º {n}",
+      "parent": "Loja do Museu",
+      "number": "Encomenda n.º {n}",
+      "summary": "A sua encomenda",
+      "shipping": "Portes (CTT)",
+      "pickup": "Levantamento no Museu",
+      "free": "Grátis",
+      "total": "Total",
+      "shipTo": "Enviar para",
+      "pickupWhere": "Receção do Museu da Lourinhã, Rua João Luís de Moura 95, 2530-158 Lourinhã",
+      "tracking": "Código de seguimento CTT",
+      "invoice": "A fatura é enviada em separado.",
+      "invoiceAuto": "A fatura é enviada por email logo após o pagamento.",
+      "payNow": "Pagar agora",
+      "again": "Voltar à loja",
+      "questions": "Dúvidas? Fale connosco:",
+      "state": {
+        "pending": {
+          "title": "A confirmar o pagamento",
+          "text": "Estamos à espera da confirmação do pagamento. Esta página atualiza-se sozinha."
+        },
+        "cancelado": {
+          "title": "Pagamento cancelado",
+          "text": "O pagamento foi cancelado. Os artigos ficam reservados por pouco tempo: pode voltar a tentar agora."
+        },
+        "erro": {
+          "title": "O pagamento não foi concluído",
+          "text": "Houve um problema com o pagamento. Pode voltar a tentar agora."
+        },
+        "closed": {
+          "title": "Encomenda expirada",
+          "text": "O prazo para pagar esta encomenda terminou e os artigos voltaram à loja."
+        },
+        "paid": {
+          "title": "Pagamento confirmado",
+          "text": "Obrigado! A sua encomenda está paga. Enviámos a confirmação para {email} e avisamos quando seguir pelos CTT."
+        },
+        "paidPickup": {
+          "title": "Pagamento confirmado",
+          "text": "Obrigado! A sua encomenda está paga. Enviámos a confirmação para {email}. Pode levantá-la na receção do Museu."
+        },
+        "shipped": {
+          "title": "Encomenda enviada",
+          "text": "A sua encomenda já seguiu pelos CTT."
+        },
+        "delivered": {
+          "title": "Encomenda entregue",
+          "text": "A sua encomenda foi entregue. Obrigado por apoiar o Museu!"
+        }
+      }
     },
     "preview": "Pré-visualização: a loja está fechada ao público. Só a equipa do Museu, com sessão no backoffice, vê estas páginas.",
     "empty": "Ainda não há produtos aqui."
+  },
+  "LojaEmail": {
+    "subject": "Museu da Lourinhã: encomenda {n} confirmada",
+    "eyebrow": "Loja do Museu · encomenda n.º {n}",
+    "title": "Obrigado pela sua compra",
+    "hello": "Olá, {name},",
+    "nextShip": "Recebemos o pagamento. Vamos preparar a encomenda e enviá-la pelos CTT.",
+    "nextPickup": "Recebemos o pagamento. Pode levantar a encomenda na receção do Museu, no horário de abertura.",
+    "shipping": "Portes (CTT)",
+    "pickup": "Levantamento no Museu",
+    "free": "Grátis",
+    "total": "Total",
+    "invoice": "A fatura é enviada em separado.",
+    "invoiceAuto": "A fatura segue noutro email, enviado pelo nosso sistema de faturação.",
+    "shipTo": "Enviar para",
+    "pickupWhere": "Receção do Museu da Lourinhã, Rua João Luís de Moura 95, 2530-158 Lourinhã",
+    "viewOrder": "Ver a encomenda",
+    "questions": "Dúvidas? Fale connosco:"
   },
   "SchoolPrebookingEmail": {
     "subject": "Visita escolar ao Museu da Lourinhã: complete o pedido",

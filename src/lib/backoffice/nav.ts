@@ -87,8 +87,8 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     key: "loja",
     v2: true,
     label: "Loja Online",
-    adminOnly: true,
     items: [
+      { href: "/backoffice/loja/encomendas", label: "Encomendas" },
       { href: "/backoffice/loja/produtos", label: "Produtos", adminOnly: true },
       { href: "/backoffice/loja/stock", label: "Stock", adminOnly: true },
       {
@@ -96,6 +96,7 @@ export const BACKOFFICE_NAV: NavGroup[] = [
         label: "Categorias",
         adminOnly: true,
       },
+      { href: "/backoffice/loja/envios", label: "Envios (CTT)", adminOnly: true },
       {
         href: "/backoffice/loja/definicoes",
         label: "Definições",
