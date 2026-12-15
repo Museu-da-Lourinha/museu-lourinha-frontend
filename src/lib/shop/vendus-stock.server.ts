@@ -1,21 +1,24 @@
 import { revalidateTag } from "next/cache";
 import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { shopProducts, shopSettings, shopStockMovements, shopVariants } from "@/lib/db/schema";
+import { auditLog, shopProducts, shopSettings, shopStockMovements, shopVariants } from "@/lib/db/schema";
 import {
+  categoryId,
   createProduct,
   findProductByReference,
   listProducts,
   moveProductStock,
   productStock,
+  rateForTax,
   taxForRate,
   updateProduct,
   vendusConfig,
-  VendusError,
   type VendusConfig,
   type VendusProduct,
   type VendusProductInput,
 } from "@/lib/vendus/client";
+import { cents, merge, VENDUS_CATEGORY, vendusCatalogSync, vendusSyncHere, type Snapshot } from "@/lib/vendus/sync";
+import { syncTicketCatalog } from "@/lib/bilheteira/vendus-tickets.server";
 import { vendusRef } from "./catalog";
 
 /**
@@ -36,7 +39,7 @@ import { vendusRef } from "./catalog";
  * Sem Vendus configurado (ou com VENDUS_STOCK=off) o site gere o seu stock como antes.
  */
 
-export const vendusStockEnabled = () => Boolean(vendusConfig()) && process.env.VENDUS_STOCK !== "off";
+export const vendusStockEnabled = () => Boolean(vendusConfig()) && process.env.VENDUS_STOCK !== "off" && vendusSyncHere();
 
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -47,10 +50,17 @@ type Unit = {
   variantId: string | null;
   ref: string;
   title: string;
+  /** Nome do produto (as variantes chamam-se "Produto · Variante" no Vendus). */
+  productName: string;
+  variantName: string | null;
   priceCents: number;
+  productPriceCents: number;
   vatRate: number;
-  on: boolean;
+  published: boolean;
+  /** Variante ativa (sem variantes: sempre true). */
+  active: boolean;
   vendusProductId: number | null;
+  sync: Snapshot | null;
   stock: number;
 };
 const unitKey = (u: { productId: string; variantId: string | null }) => u.variantId ?? u.productId;
@@ -69,30 +79,33 @@ async function loadUnits(productIds?: string[]): Promise<Unit[]> {
   const out: Unit[] = [];
   for (const p of prods) {
     const pv = vars.filter((v) => v.productId === p.id);
+    const common = { productId: p.id, productName: p.namePt, productPriceCents: p.priceCents, vatRate: p.vatRate, published: p.status === "published" };
     if (!pv.length) {
       out.push({
-        productId: p.id,
+        ...common,
         variantId: null,
+        variantName: null,
         ref: vendusRef(p.sku, p.id),
         title: p.namePt,
         priceCents: p.priceCents,
-        vatRate: p.vatRate,
-        on: p.status === "published",
+        active: true,
         vendusProductId: p.vendusProductId,
+        sync: p.vendusSync ?? null,
         stock: p.stock,
       });
       continue;
     }
     for (const v of pv)
       out.push({
-        productId: p.id,
+        ...common,
         variantId: v.id,
+        variantName: v.namePt,
         ref: vendusRef(v.sku, v.id),
         title: `${p.namePt} · ${v.namePt}`,
         priceCents: v.priceCents ?? p.priceCents,
-        vatRate: p.vatRate,
-        on: p.status === "published" && v.active,
+        active: v.active,
         vendusProductId: v.vendusProductId,
+        sync: v.vendusSync ?? null,
         stock: v.stock,
       });
   }
@@ -127,33 +140,136 @@ async function heldByUnit(t: Tx | Db, readAtDate: Date): Promise<Map<string, num
 
 const euros = (cents: number) => Math.round(cents) / 100;
 
-function productInput(u: Unit): VendusProductInput {
-  const tax = taxForRate(u.vatRate);
-  return {
-    reference: u.ref,
-    title: u.title.slice(0, 120),
-    gross_price: euros(u.priceCents),
-    type_id: "P",
-    tax_id: tax.id,
-    ...(tax.exemption ? { tax_exemption: tax.exemption } : {}),
-    stock_control: 1,
-    stock_type: "M",
-    status: u.on ? "on" : "off",
-  };
+/**
+ * "Ativo" do lado do site, para o Vendus: uma variante desativada desliga-se no Vendus. Um
+ * produto sem variantes não se desliga por estar em rascunho (rascunho = não se vende online,
+ * mas pode vender-se no POS); publicá-lo volta a ligá-lo no Vendus.
+ */
+const siteOn = (u: Unit) => (u.variantId ? u.active : u.published || (u.sync?.on ?? true));
+
+function siteSnapshot(u: Unit): Snapshot {
+  return { title: u.title.slice(0, 120), price: u.priceCents, vat: u.vatRate, on: siteOn(u) };
 }
 
-async function setUnit(t: Tx | Db, u: { productId: string; variantId: string | null }, values: Partial<typeof shopProducts.$inferInsert>) {
+function vatFields(rate: number) {
+  const tax = taxForRate(rate);
+  return { tax_id: tax.id, ...(tax.exemption ? { tax_exemption: tax.exemption } : {}) };
+}
+
+async function setUnit(t: Tx | Db, u: { productId: string; variantId: string | null }, values: Partial<typeof shopVariants.$inferInsert>) {
   if (u.variantId) await t.update(shopVariants).set(values).where(eq(shopVariants.id, u.variantId));
-  else await t.update(shopProducts).set(values).where(eq(shopProducts.id, u.productId));
+  // Sem variantes só chegam aqui os campos do Vendus (comuns às duas tabelas).
+  else await t.update(shopProducts).set(values as Partial<typeof shopProducts.$inferInsert>).where(eq(shopProducts.id, u.productId));
 }
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
+type Ctx = { cfg: VendusConfig; categoryId: number; held: Map<string, number>; twoWay: boolean };
+
 /**
- * Cria ou atualiza no Vendus os artigos de um produto (nome, referência, preço, IVA, ativo).
- * Na primeira ligação de um artigo sem controlo de stock no Vendus, o stock do Vendus passa a
- * ser o do site (o físico: disponível + preso). Depois disso o stock só se lê do Vendus.
- * Nunca lança: os erros ficam em `vendus_error` (mostrados no backoffice).
+ * Acerta um artigo com o seu produto no Vendus (`vp`; sem ele, cria-o). Campo a campo: o lado
+ * que mudou desde a última sincronização ganha (ver src/lib/vendus/sync.ts). Devolve o que veio
+ * do Vendus para o site (para o histórico). Lança se o Vendus falhar.
+ */
+async function reconcileUnit(ctx: Ctx, u: Unit, vp: VendusProduct | null): Promise<{ pulled: string[]; vp: VendusProduct }> {
+  const { cfg } = ctx;
+  const site = siteSnapshot(u);
+  const db = getDb();
+
+  if (!vp) {
+    const created = await createProduct(cfg, {
+      reference: u.ref,
+      title: site.title,
+      gross_price: euros(site.price),
+      type_id: "P",
+      ...vatFields(site.vat!),
+      category_id: ctx.categoryId,
+      stock_control: 1,
+      stock_type: "M",
+      status: site.on ? "on" : "off",
+    });
+    await resetVendusStock(ctx, u, created.id);
+    await setUnit(db, u, { vendusProductId: created.id, vendusSync: site, vendusError: null });
+    return { pulled: [], vp: created };
+  }
+
+  const base = ctx.twoWay ? (u.sync ?? undefined) : undefined;
+  const remote: Snapshot = { title: vp.title, price: cents(vp.gross_price), vat: rateForTax(vp.tax_id) ?? site.vat, on: vp.status === "on" };
+  const title = merge(site.title, base?.title, remote.title);
+  const price = merge(site.price, base?.price, remote.price);
+  const vat = merge(site.vat, base?.vat, remote.vat);
+  const on = merge(site.on, base?.on, remote.on);
+
+  // Nome de uma variante: só se aceita do Vendus se mantiver "Produto · …".
+  const prefix = `${u.productName} · `;
+  let variantName: string | null = null;
+  if (title.from === "remote" && u.variantId) {
+    variantName = title.value.startsWith(prefix) ? title.value.slice(prefix.length).trim() : "";
+    if (!variantName) Object.assign(title, { value: site.title, from: "site" });
+  }
+
+  // Do site para o Vendus.
+  const patch: Partial<VendusProductInput> = {};
+  if (title.value !== remote.title) patch.title = title.value;
+  if (price.value !== remote.price) patch.gross_price = euros(price.value);
+  if (vat.value !== remote.vat) Object.assign(patch, vatFields(vat.value!));
+  if (on.value !== remote.on) patch.status = on.value ? "on" : "off";
+  if (vp.reference !== u.ref) patch.reference = u.ref;
+  if (Number(vp.category_id) !== ctx.categoryId) patch.category_id = ctx.categoryId;
+  if (vp.type_id && vp.type_id !== "P") patch.type_id = "P";
+  const firstLink = !vp.stock_control;
+  if (firstLink) Object.assign(patch, { stock_control: 1, stock_type: "M" });
+  if (Object.keys(patch).length) vp = { ...vp, ...(await updateProduct(cfg, vp.id, patch)), id: vp.id };
+  if (firstLink) await resetVendusStock(ctx, u, vp.id);
+
+  // Do Vendus para o site.
+  const pulled: string[] = [];
+  const prod: Partial<typeof shopProducts.$inferInsert> = {};
+  const unit: Partial<typeof shopVariants.$inferInsert> = {};
+  if (title.from === "remote") {
+    if (u.variantId) unit.namePt = variantName!;
+    else prod.namePt = title.value;
+    pulled.push(`nome "${title.value}"`);
+  }
+  if (price.from === "remote") {
+    if (u.variantId) unit.priceCents = price.value === u.productPriceCents ? null : price.value;
+    else prod.priceCents = price.value;
+    pulled.push(`preço ${euros(price.value).toFixed(2)} €`);
+  }
+  if (vat.from === "remote") {
+    prod.vatRate = vat.value;
+    pulled.push(`IVA ${vat.value}%`);
+  }
+  if (on.from === "remote") {
+    if (u.variantId) unit.active = on.value;
+    else if (!on.value && u.published) prod.status = "draft";
+    pulled.push(on.value ? "ativado" : u.variantId ? "desativado" : "desativado (passa a rascunho)");
+  }
+  if (Object.keys(prod).length) await db.update(shopProducts).set(prod).where(eq(shopProducts.id, u.productId));
+  const snapshot: Snapshot = { title: title.value, price: price.value, vat: vat.value, on: on.value };
+  await setUnit(db, u, { ...unit, vendusProductId: vp.id, vendusSync: snapshot, vendusError: null });
+  if (pulled.length)
+    await db.insert(auditLog).values({
+      action: "vendus-alteracao",
+      details: { productId: u.productId, variantId: u.variantId, title: title.value, pulled },
+    });
+  return { pulled, vp };
+}
+
+/** Primeira ligação: o stock do Vendus passa a ser o do site (o físico: disponível + preso). */
+async function resetVendusStock(ctx: Ctx, u: Unit, vendusId: number) {
+  const physical = Math.max(0, u.stock + (ctx.held.get(unitKey(u)) ?? 0));
+  await moveProductStock(ctx.cfg, { productId: vendusId, type: "reset", amount: physical, storeId: ctx.cfg.storeId, note: "Stock inicial vindo do site do Museu" });
+}
+
+async function context(cfg: VendusConfig): Promise<Ctx> {
+  return { cfg, categoryId: await categoryId(cfg, VENDUS_CATEGORY.loja), held: await heldByUnit(getDb(), new Date()), twoWay: vendusCatalogSync() };
+}
+
+/**
+ * Guardar no backoffice: acerta no Vendus os artigos do produto (cria os que faltam). Com a
+ * sincronização nos dois sentidos, as alterações feitas entretanto no Vendus a campos que não
+ * se mexeram no site também entram. Nunca lança: os erros ficam em `vendus_error`.
  */
 export async function pushProductToVendus(productId: string): Promise<{ errors: string[] }> {
   const cfg = vendusConfig();
@@ -161,41 +277,18 @@ export async function pushProductToVendus(productId: string): Promise<{ errors: 
   const db = getDb();
   const units = await loadUnits([productId]);
   const errors: string[] = [];
-  const held = await heldByUnit(db, new Date());
+  let ctx: Ctx;
+  try {
+    ctx = await context(cfg);
+  } catch (e) {
+    return { errors: [errText(e)] };
+  }
   for (const u of units) {
     try {
-      const input = productInput(u);
       let vp: VendusProduct | null = null;
-      let firstLink = false;
-      if (u.vendusProductId) {
-        try {
-          vp = await updateProduct(cfg, u.vendusProductId, input);
-        } catch (e) {
-          if (!(e instanceof VendusError && e.status === 404)) throw e;
-        }
-      }
-      if (!vp) {
-        const found = await findProductByReference(cfg, u.ref);
-        if (found) {
-          firstLink = !found.stock_control;
-          vp = await updateProduct(cfg, found.id, input);
-          vp = { ...vp, id: vp?.id ?? found.id };
-        } else {
-          vp = await createProduct(cfg, input);
-          firstLink = true;
-        }
-      }
-      if (firstLink) {
-        const physical = Math.max(0, u.stock + (held.get(unitKey(u)) ?? 0));
-        await moveProductStock(cfg, {
-          productId: vp.id,
-          type: "reset",
-          amount: physical,
-          storeId: cfg.storeId,
-          note: "Stock inicial vindo do site do Museu",
-        });
-      }
-      await setUnit(db, u, { vendusProductId: vp.id, vendusError: null });
+      if (u.vendusProductId) [vp] = await listProducts(cfg, { ids: [u.vendusProductId] });
+      if (!vp) vp = await findProductByReference(cfg, u.ref);
+      await reconcileUnit(ctx, u, vp ?? null);
     } catch (e) {
       const msg = errText(e);
       errors.push(`${u.title}: ${msg}`);
@@ -204,6 +297,104 @@ export async function pushProductToVendus(productId: string): Promise<{ errors: 
   }
   await syncStockFromVendus({ productIds: [productId] }).catch(() => {});
   return { errors };
+}
+
+const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60) || "produto";
+
+/** Produto criado no Vendus (categoria "Loja"): entra no backoffice como rascunho, já ligado. */
+async function importFromVendus(ctx: Ctx, vp: VendusProduct): Promise<void> {
+  const db = getDb();
+  let slug = slugify(vp.title);
+  const [taken] = await db.select({ id: shopProducts.id }).from(shopProducts).where(eq(shopProducts.slug, slug));
+  if (taken) slug = `${slug}-${String(vp.id).slice(-5)}`;
+  const vat = rateForTax(vp.tax_id) ?? 23;
+  const price = cents(vp.gross_price);
+  const sku = vp.reference?.trim().slice(0, 30) || null;
+  const [p] = await db
+    .insert(shopProducts)
+    .values({
+      slug,
+      status: "draft",
+      namePt: vp.title.slice(0, 120),
+      priceCents: price,
+      vatRate: vat,
+      sku,
+      stock: 0,
+      vendusProductId: vp.id,
+      vendusSync: { title: vp.title.slice(0, 120), price, vat, on: true },
+    })
+    .returning({ id: shopProducts.id });
+  // Sem referência no Vendus, dá-se-lhe a do site (as faturas encontram o produto por ela).
+  const patch: Partial<VendusProductInput> = {};
+  if (!sku) patch.reference = vendusRef(null, p.id);
+  if (!vp.stock_control) Object.assign(patch, { stock_control: 1, stock_type: "M" });
+  if (vp.type_id && vp.type_id !== "P") patch.type_id = "P";
+  if (Object.keys(patch).length) await updateProduct(ctx.cfg, vp.id, patch);
+  await db.insert(auditLog).values({ action: "vendus-importado", details: { productId: p.id, vendusId: vp.id, title: vp.title } });
+}
+
+/**
+ * Sincronização completa do catálogo da loja com a lista de produtos do Vendus: liga ou cria os
+ * artigos do site que faltam, acerta nome/preço/IVA/ativo nos dois sentidos e importa os
+ * produtos novos da categoria "Loja". Devolve os problemas (para o backoffice). Nunca lança.
+ */
+async function syncShopCatalog(cfg: VendusConfig, all: VendusProduct[]): Promise<{ problems: string[]; changed: boolean }> {
+  const problems: string[] = [];
+  let changed = false;
+  const ctx = await context(cfg);
+  const byId = new Map(all.map((p) => [Number(p.id), p]));
+  const byRef = new Map(all.filter((p) => p.reference).map((p) => [p.reference, p]));
+  const claimed = new Set<number>();
+  for (const u of await loadUnits()) {
+    const vp = (u.vendusProductId && byId.get(u.vendusProductId)) || byRef.get(u.ref) || null;
+    if (vp) claimed.add(Number(vp.id));
+    const remote = vp ? { title: vp.title, price: cents(vp.gross_price), on: vp.status === "on" } : null;
+    const site = siteSnapshot(u);
+    const same =
+      vp &&
+      u.vendusProductId === Number(vp.id) &&
+      u.sync &&
+      vp.stock_control &&
+      vp.reference === u.ref &&
+      Number(vp.category_id) === ctx.categoryId &&
+      remote!.title === u.sync.title &&
+      remote!.price === u.sync.price &&
+      (rateForTax(vp.tax_id) ?? u.sync.vat) === u.sync.vat &&
+      remote!.on === u.sync.on &&
+      site.title === u.sync.title &&
+      site.price === u.sync.price &&
+      site.vat === u.sync.vat &&
+      site.on === u.sync.on;
+    if (same) continue;
+    // Um rascunho que nunca foi ao Vendus (ex.: uma cópia) só se cria lá quando for guardado.
+    if (!vp && !u.published) continue;
+    try {
+      const r = await reconcileUnit(ctx, u, vp);
+      claimed.add(Number(r.vp.id));
+      changed = true;
+    } catch (e) {
+      problems.push(`Loja · ${u.title}: ${errText(e)}`);
+      await setUnit(getDb(), u, { vendusError: errText(e) });
+    }
+  }
+  if (ctx.twoWay)
+    for (const vp of all) {
+      if (claimed.has(Number(vp.id)) || vp.status !== "on" || Number(vp.category_id) !== ctx.categoryId) continue;
+      try {
+        await importFromVendus(ctx, vp);
+        changed = true;
+      } catch (e) {
+        problems.push(`Loja · importar "${vp.title}": ${errText(e)}`);
+      }
+    }
+  return { problems, changed };
 }
 
 /** Desliga no Vendus os artigos de um produto (ao apagar no backoffice). Nunca lança. */
@@ -227,11 +418,27 @@ export async function syncStockFromVendus(
   const cfg = vendusConfig();
   const result: SyncResult = { updated: 0, unmatched: 0, changed: [] };
   if (!cfg || !vendusStockEnabled()) return result;
-  const units = await loadUnits(opts.productIds);
-  if (!units.length) return result;
+  let units = await loadUnits(opts.productIds);
+  if (!units.length && opts.productIds) return result;
 
-  const readAt = new Date();
-  const remote = await fetchRemote(cfg, units, Boolean(opts.productIds));
+  let readAt = new Date();
+  let catalogChanged = false;
+  let remote = await fetchRemote(cfg, units, Boolean(opts.productIds));
+  if (!opts.productIds) {
+    // Sincronização completa: primeiro o catálogo (loja e bilhetes), depois o stock.
+    const shop = await syncShopCatalog(cfg, remote.all).catch((e) => ({ problems: [`Loja: ${errText(e)}`], changed: false }));
+    const tickets = await syncTicketCatalog(cfg, remote.all).catch((e) => ({ problems: [`Bilhetes: ${errText(e)}`], changed: false }));
+    await getDb()
+      .update(shopSettings)
+      .set({ vendusProblems: [...shop.problems, ...tickets.problems] })
+      .where(eq(shopSettings.id, 1));
+    catalogChanged = shop.changed;
+    if (shop.changed) {
+      units = await loadUnits();
+      readAt = new Date();
+      remote = await fetchRemote(cfg, units, false);
+    }
+  }
   const now = new Date();
 
   await getDb().transaction(async (t) => {
@@ -270,7 +477,7 @@ export async function syncStockFromVendus(
     }
     if (!opts.productIds) await t.update(shopSettings).set({ stockSyncedAt: now }).where(eq(shopSettings.id, 1));
   });
-  if (result.changed.length)
+  if (result.changed.length || catalogChanged)
     try {
       // A loja tem o catálogo em cache (tag "shop"): o stock novo aparece logo.
       revalidateTag("shop", "max");
@@ -296,7 +503,7 @@ async function fetchRemote(cfg: VendusConfig, units: Unit[], partial: boolean) {
       if (p) add(p);
     }
   } else (await listProducts(cfg)).forEach(add);
-  return { byId, byRef };
+  return { byId, byRef, all: [...byId.values()] };
 }
 
 /**

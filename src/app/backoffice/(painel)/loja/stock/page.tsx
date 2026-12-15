@@ -10,6 +10,7 @@ import { getDb } from "@/lib/db";
 import { shopSettings } from "@/lib/db/schema";
 import { dateTime } from "@/lib/backoffice/format";
 import { vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
+import { vendusCatalogSync } from "@/lib/vendus/sync";
 
 export const metadata = { title: "Loja · Stock" };
 
@@ -25,7 +26,10 @@ export default async function StockPage({ searchParams }: Props) {
   const low = all.filter((r) => r.active && r.stock <= LOW_STOCK);
   const rows = baixo ? low : all;
   const vendus = vendusStockEnabled();
-  const [settings] = vendus ? await getDb().select({ at: shopSettings.stockSyncedAt }).from(shopSettings).where(eq(shopSettings.id, 1)) : [];
+  const [settings] = vendus
+    ? await getDb().select({ at: shopSettings.stockSyncedAt, problems: shopSettings.vendusProblems }).from(shopSettings).where(eq(shopSettings.id, 1))
+    : [];
+  const twoWay = vendusCatalogSync();
   const unlinked = all.filter((r) => r.vendusError);
 
   return (
@@ -46,6 +50,23 @@ export default async function StockPage({ searchParams }: Props) {
             </p>
             <StockSyncButton />
           </div>
+          {twoWay && (
+            <p className="bo-muted" style={{ marginBottom: 16 }}>
+              Os produtos também se sincronizam com o Vendus nos dois sentidos: nome, preço, IVA e ativo. Um produto
+              criado no Vendus na categoria <strong>Loja</strong> aparece aqui como rascunho, para lhe juntar fotos,
+              texto em inglês e peso antes de o publicar.
+            </p>
+          )}
+          {settings?.problems && settings.problems.length > 0 && (
+            <div className="bo-msg warn" style={{ marginBottom: 16 }}>
+              <p>Na última sincronização com o Vendus:</p>
+              <ul>
+                {settings.problems.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {unlinked.length > 0 && (
             <p className="bo-msg warn" style={{ marginBottom: 16 }}>
               {unlinked.length} artigo(s) sem ligação ao Vendus: o stock deles não é atualizado. Abra o produto e

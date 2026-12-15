@@ -206,6 +206,23 @@ export async function documentHtml(cfg: VendusConfig, id: number, second = false
 }
 
 /** IVA de um produto da loja (taxa em %) no formato do Vendus. 0% = isento (motivo em VENDUS_SHOP_EXEMPTION, por omissão M07). */
+/** Taxa de IVA (%) de um produto do Vendus (inverso de taxForRate). */
+export function rateForTax(taxId: string | undefined): number | null {
+  switch ((taxId ?? "").toUpperCase()) {
+    case "NOR":
+      return 23;
+    case "INT":
+      return 13;
+    case "RED":
+      return 6;
+    case "ISE":
+    case "NS":
+      return 0;
+    default:
+      return null;
+  }
+}
+
 export function taxForRate(rate: number): VendusTax {
   if (rate >= 23) return { id: "NOR" };
   if (rate >= 13) return { id: "INT" };
@@ -243,6 +260,10 @@ export type VendusProduct = {
   reference: string;
   title: string;
   gross_price: string;
+  type_id?: string;
+  tax_id?: string;
+  tax_exemption?: string;
+  category_id?: number | null;
   stock_control: number;
   stock: number;
   stock_store?: { store_id: number; qty: number }[] | null;
@@ -254,11 +275,13 @@ export type VendusProductInput = {
   unit_id?: number;
   title: string;
   gross_price: number;
-  type_id: "P";
+  /** P = produto (loja), S = serviço (bilhetes). */
+  type_id: "P" | "S";
   tax_id: string;
   tax_exemption?: string;
-  stock_control: 1;
-  stock_type: "M";
+  category_id?: number;
+  stock_control: 0 | 1;
+  stock_type?: "M";
   status: "on" | "off";
 };
 
@@ -339,4 +362,22 @@ export function productStock(p: VendusProduct, storeId?: number): number {
     return p.stock_store.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
   }
   return Number(p.stock) || 0;
+}
+
+export type VendusCategory = { id: number; title: string; status: string };
+
+const categoryCache = new Map<string, number>();
+/** Id da categoria de produtos com este nome; cria-a se não existir. */
+export async function categoryId(cfg: VendusConfig, title: string): Promise<number> {
+  const cached = categoryCache.get(title);
+  if (cached) return cached;
+  const all = await call<VendusCategory[]>(cfg, "/products/categories/").catch((e) => {
+    if (noData(e)) return [] as VendusCategory[];
+    throw e;
+  });
+  const norm = (x: string) => x.trim().toLowerCase();
+  let cat = all.find((c) => norm(c.title) === norm(title) && c.status !== "delete");
+  if (!cat) cat = await call<VendusCategory>(cfg, "/products/categories/", { method: "POST", body: JSON.stringify({ title, status: "on" }) });
+  categoryCache.set(title, Number(cat.id));
+  return Number(cat.id);
 }

@@ -394,6 +394,7 @@ export async function duplicateShopProduct(id: string) {
         vendusStock: null,
         vendusSyncedAt: null,
         vendusError: null,
+        vendusSync: null,
       })
       .returning({ id: shopProducts.id });
     const imgs = await t
@@ -421,6 +422,7 @@ export async function duplicateShopProduct(id: string) {
             vendusStock: null,
             vendusSyncedAt: null,
             vendusError: null,
+            vendusSync: null,
           })),
         );
     const cats = await t
@@ -590,7 +592,7 @@ export async function saveShopVariant(
       await retireFromVendus([p]);
       await db
         .update(shopProducts)
-        .set({ vendusProductId: null, vendusStock: null, vendusSyncedAt: null })
+        .set({ vendusProductId: null, vendusStock: null, vendusSyncedAt: null, vendusSync: null })
         .where(eq(shopProducts.id, productId));
     }
   }

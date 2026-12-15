@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { imageFromForm } from "./image-field";
 import { getDb } from "@/lib/db";
 import { auditLog, closures, orderLines, products, ticketTypes } from "@/lib/db/schema";
+import { pushTicketToVendus, retireTicketFromVendus } from "@/lib/bilheteira/vendus-tickets.server";
 
 /** Edição do catálogo e das datas fechadas (só Administração). */
 
@@ -147,11 +148,14 @@ export async function saveTicket(productSlug: string, id: string | null, _: Form
     groupOf: groupOf.length ? groupOf : null,
   };
   const db = getDb();
+  const ticketId = id ?? `t${randomBytes(5).toString("hex")}`;
   if (id) await db.update(ticketTypes).set(values).where(and(eq(ticketTypes.id, id), eq(ticketTypes.productSlug, productSlug)));
-  else await db.insert(ticketTypes).values({ id: `t${randomBytes(5).toString("hex")}`, productSlug, ...values });
+  else await db.insert(ticketTypes).values({ id: ticketId, productSlug, ...values });
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: id ? "ticket-update" : "ticket-create", details: { productSlug, id, ...values } });
+  const vendusError = await pushTicketToVendus(ticketId);
   revalidatePath(`/backoffice/bilheteira/catalogo/${productSlug}`);
-  return { ok: id ? "Bilhete guardado." : "Bilhete criado." };
+  const saved = id ? "Bilhete guardado." : "Bilhete criado.";
+  return vendusError ? { error: `${saved} Mas o Vendus não aceitou: ${vendusError}` } : { ok: saved };
 }
 
 /** Apaga um tipo de bilhete sem vendas; com vendas só se pode desativar. */
@@ -159,8 +163,13 @@ export async function deleteTicket(productSlug: string, id: string) {
   const staff = await requireAdmin();
   const db = getDb();
   const [{ n }] = await db.select({ n: count() }).from(orderLines).where(eq(orderLines.ticketTypeId, id));
-  if (n > 0) await db.update(ticketTypes).set({ active: false }).where(eq(ticketTypes.id, id));
-  else await db.delete(ticketTypes).where(eq(ticketTypes.id, id));
+  if (n > 0) {
+    await db.update(ticketTypes).set({ active: false }).where(eq(ticketTypes.id, id));
+    await pushTicketToVendus(id);
+  } else {
+    const [gone] = await db.delete(ticketTypes).where(eq(ticketTypes.id, id)).returning({ vendusProductId: ticketTypes.vendusProductId });
+    await retireTicketFromVendus(gone?.vendusProductId ?? null);
+  }
   await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: n > 0 ? "ticket-deactivate" : "ticket-delete", details: { productSlug, id } });
   revalidatePath(`/backoffice/bilheteira/catalogo/${productSlug}`);
 }

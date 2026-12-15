@@ -23,6 +23,10 @@ import {
 
 /* ---------- Catálogo (editável no backoffice) ---------- */
 
+
+/** Último estado comum entre o site e o Vendus (preço em cêntimos, IVA em %). */
+export type VendusSnapshot = { title: string; price: number; vat?: number; on: boolean };
+
 export const productGroup = pgEnum("product_group", ["publico", "escolas"]);
 
 /** Visita à venda. Textos em listas de parágrafos { pt, en? }. */
@@ -104,6 +108,10 @@ export const ticketTypes = pgTable(
     groupOf: jsonb("group_of").$type<string[] | null>(),
     /** Pede comprovativo na receção (sénior, estudante, jornalista…). */
     requiresId: boolean("requires_id").notNull().default(false),
+    /** Produto (serviço) correspondente no Vendus, categoria "Bilhetes", referência bilhete-<id>. */
+    vendusProductId: bigint("vendus_product_id", { mode: "number" }),
+    vendusSync: jsonb("vendus_sync").$type<VendusSnapshot | null>(),
+    vendusError: text("vendus_error"),
   },
   (t) => [index("ticket_types_product_idx").on(t.productSlug)],
 );
@@ -659,6 +667,8 @@ export const shopProducts = pgTable(
     vendusStock: integer("vendus_stock"),
     vendusSyncedAt: timestamp("vendus_synced_at", { withTimezone: true }),
     vendusError: text("vendus_error"),
+    /** Valores (nome, preço, IVA, ativo) na última sincronização com o Vendus: base para saber que lado mudou. */
+    vendusSync: jsonb("vendus_sync").$type<VendusSnapshot | null>(),
     /** Selo "Novo" até esta data. */
     newUntil: date("new_until"),
     pickupOnly: boolean("pickup_only").notNull().default(false),
@@ -715,6 +725,8 @@ export const shopVariants = pgTable(
     vendusStock: integer("vendus_stock"),
     vendusSyncedAt: timestamp("vendus_synced_at", { withTimezone: true }),
     vendusError: text("vendus_error"),
+    /** Valores (nome, preço, IVA, ativo) na última sincronização com o Vendus: base para saber que lado mudou. */
+    vendusSync: jsonb("vendus_sync").$type<VendusSnapshot | null>(),
   },
   (t) => [index("shop_variants_product_idx").on(t.productId)],
 );
@@ -790,6 +802,8 @@ export const shopSettings = pgTable("shop_settings", {
   noticeEn: text("notice_en"),
   /** Última sincronização completa do stock com o Vendus. */
   stockSyncedAt: timestamp("stock_synced_at", { withTimezone: true }),
+  /** Problemas da última sincronização do catálogo com o Vendus (ex.: bilhete sem visita). */
+  vendusProblems: jsonb("vendus_problems").$type<string[]>(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
