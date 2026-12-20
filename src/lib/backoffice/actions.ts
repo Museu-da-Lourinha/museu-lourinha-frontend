@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
-import { requireAdmin, requireStaff, type Staff } from "@/lib/auth/session";
+import { requireAdmin, requireSignedIn, requireStaff, type Staff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { auditLog, orderLines, orders, tickets } from "@/lib/db/schema";
+import { auditLog, orderLines, orders, tickets, user as staffUser } from "@/lib/db/schema";
 import { sendTicketsEmail } from "@/lib/bilheteira/orders.server";
 import { invoiceOrder } from "@/lib/bilheteira/invoice.server";
 import { lisbonToday } from "@/lib/bilheteira/availability";
@@ -200,7 +200,9 @@ export async function createStaffUser(_: unknown, form: FormData): Promise<{ err
   const role = form.get("role") === "admin" ? "admin" : "user";
   if (!email || !name || password.length < 10) return { error: "Preencha nome, email e uma password com pelo menos 10 caracteres." };
   try {
-    await getAuth().api.createUser({ body: { email, name, password, role }, headers: await headers() });
+    const created = await getAuth().api.createUser({ body: { email, name, password, role }, headers: await headers() });
+    // A password inicial é dada pelo administrador: a pessoa escolhe a sua no primeiro login.
+    await getDb().update(staffUser).set({ mustChangePassword: true }).where(eq(staffUser.id, created.user.id));
   } catch (e) {
     return { error: `Não foi possível criar: ${(e as Error).message}` };
   }
@@ -231,7 +233,35 @@ export async function resetStaffPassword(userId: string, form: FormData) {
   const staff = await requireAdmin();
   const newPassword = String(form.get("password") ?? "");
   if (newPassword.length < 10) return;
-  await getAuth().api.setUserPassword({ body: { userId, newPassword }, headers: await headers() });
+  const h = await headers();
+  await getAuth().api.setUserPassword({ body: { userId, newPassword }, headers: h });
+  // Password dada pelo administrador: a pessoa escolhe uma nova no próximo login, e as sessões
+  // abertas noutros computadores terminam (a não ser que seja a própria conta do administrador).
+  if (userId !== staff.id) {
+    await getDb().update(staffUser).set({ mustChangePassword: true }).where(eq(staffUser.id, userId));
+    await getAuth().api.revokeUserSessions({ body: { userId }, headers: h });
+  }
   await audit(staff, "user-password", null, { userId });
   revalidatePath("/backoffice/utilizadores");
+}
+
+/* ---------- A minha password (qualquer utilizador) ---------- */
+
+export async function changeOwnPassword(_: unknown, form: FormData): Promise<{ error?: string }> {
+  const staff = await requireSignedIn();
+  const currentPassword = String(form.get("current") ?? "");
+  const newPassword = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  if (newPassword.length < 10) return { error: "A nova password tem de ter pelo menos 10 caracteres." };
+  if (newPassword !== confirm) return { error: "As duas passwords novas não são iguais." };
+  if (newPassword === currentPassword) return { error: "A nova password tem de ser diferente da atual." };
+  try {
+    // Termina as sessões noutros computadores; esta continua aberta.
+    await getAuth().api.changePassword({ body: { currentPassword, newPassword, revokeOtherSessions: true }, headers: await headers() });
+  } catch {
+    return { error: "A password atual está errada." };
+  }
+  await getDb().update(staffUser).set({ mustChangePassword: false }).where(eq(staffUser.id, staff.id));
+  await audit(staff, "password-change", null);
+  redirect("/backoffice?password=ok");
 }

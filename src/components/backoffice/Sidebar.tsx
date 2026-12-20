@@ -134,6 +134,7 @@ export function Sidebar({ groups, user, signOut }: Props) {
           <span>
             {user.name}
             <small>{user.role}</small>
+            <Link href="/backoffice/password">Alterar password</Link>
           </span>
           <form action={signOut}>
             <button type="submit">Sair</button>

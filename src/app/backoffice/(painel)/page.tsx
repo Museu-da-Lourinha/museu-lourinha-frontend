@@ -11,8 +11,9 @@ import { openTill } from "@/lib/caixa/till.server";
 export const metadata = { title: "Início" };
 
 /** Página inicial do backoffice: atalhos para as tarefas do dia a dia da receção. */
-export default async function InicioPage() {
+export default async function InicioPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const staff = await requireStaff();
+  const passwordChanged = (await searchParams).password === "ok";
   const today = lisbonToday().date;
   const [y, m, d] = today.split("-").map(Number);
   const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
@@ -22,6 +23,7 @@ export default async function InicioPage() {
     <>
       <h1 className="bo-h1">Olá, {staff.name.split(" ")[0]}</h1>
       <p className="bo-sub">{dateLong(today)}</p>
+      {passwordChanged && <p className="bo-msg ok" role="status">Password guardada.</p>}
 
       <div className="bo-home-actions">
         {SITE_V2 && (

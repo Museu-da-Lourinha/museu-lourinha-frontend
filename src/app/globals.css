@@ -1543,6 +1543,39 @@
   .bo-login .bo-form {
     padding: 26px 28px 30px;
   }
+  .bo-login-note {
+    margin: 0;
+    padding: 22px 28px 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bo-login-note + .bo-form {
+    padding-top: 18px;
+  }
+  .bo-login-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0 28px 24px;
+    font-size: 14px;
+  }
+  .bo-login-foot a,
+  .bo-login-foot button {
+    color: var(--azulao);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bo-side-user a {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bo-side-user a:hover {
+    color: #fff;
+  }
 
   .bo-checkin {
     max-width: 760px;

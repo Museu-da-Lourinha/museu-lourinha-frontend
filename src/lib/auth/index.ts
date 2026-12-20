@@ -22,6 +22,8 @@ export function createAuth({ allowSignUp = false } = {}) {
     emailAndPassword: { enabled: true, disableSignUp: !allowSignUp, minPasswordLength: 10 },
     session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
     advanced: { cookiePrefix: "ml-backoffice" },
+    // Password dada por um administrador: obriga a escolher uma nova no próximo login.
+    user: { additionalFields: { mustChangePassword: { type: "boolean", required: false, defaultValue: false, input: false } } },
     plugins: [admin({ defaultRole: "user", adminRoles: ["admin"] }), nextCookies()],
   });
 }

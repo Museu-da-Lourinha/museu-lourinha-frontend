@@ -1,13 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 import { redirect } from "next/navigation";
-import { currentStaff } from "@/lib/auth/session";
+import { sessionStaff } from "@/lib/auth/session";
 import { LoginForm } from "@/components/backoffice/LoginForm";
 
 export const metadata = { title: "Entrar" };
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  if (await currentStaff()) redirect("/backoffice");
+  if (await sessionStaff()) redirect("/backoffice");
   return (
     <main className="bo-login">
       <div className="bo-login-box">
