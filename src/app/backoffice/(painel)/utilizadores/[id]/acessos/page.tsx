@@ -45,7 +45,7 @@ export default async function AcessosPage({ params, searchParams }: { params: Pr
       )}
       <div className="bo-section">
         <p className="bo-muted" style={{ marginBottom: 16 }}>
-          A pessoa só vê no menu as áreas marcadas, e as outras páginas ficam bloqueadas. &quot;Início&quot; aparece sempre. Gerir contas
+          A pessoa só vê no menu as áreas marcadas, e as outras páginas ficam bloqueadas. &quot;Dashboard&quot; aparece sempre. Gerir contas
           (Utilizadores) é só para a Administração.
         </p>
         <PermissionsForm

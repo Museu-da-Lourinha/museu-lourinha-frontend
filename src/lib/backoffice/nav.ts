@@ -10,7 +10,7 @@ import { SITE_V2 } from "@/lib/features";
  * pessoa escolhem-se em Utilizadores. `fullOnly`: só para quem tem acesso total.
  */
 export type NavItem = { href: string; label: string; perm: string; fullOnly?: boolean };
-/** `flat`: grupo de um só item, mostrado como link direto no topo do menu (como "Início"). */
+/** `flat`: grupo de um só item, mostrado como link direto no topo do menu (como "Dashboard"). */
 export type NavGroup = {
   key: string;
   label: string;

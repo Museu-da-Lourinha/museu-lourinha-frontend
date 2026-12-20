@@ -50,7 +50,7 @@ export function Sidebar({ groups, user, signOut, viewAs }: Props) {
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
   const isOpen = (g: NavGroup) =>
     groupOpen[g.key] ?? g.items.some((i) => i.href === active);
-  /** Grupos de um só item, mostrados como link direto (como "Início"). */
+  /** Grupos de um só item, mostrados como link direto (como "Dashboard"). */
   const flatLinks = (gs: NavGroup[]) =>
     gs
       .flatMap((g) => g.items)
@@ -103,7 +103,7 @@ export function Sidebar({ groups, user, signOut, viewAs }: Props) {
             href="/backoffice"
             onClick={() => setOpen(false)}
           >
-            Início
+            Dashboard
           </Link>
           {flatLinks(groups.filter((g) => g.flat && !g.bottom))}
           {groups

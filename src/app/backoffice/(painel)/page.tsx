@@ -8,7 +8,7 @@ import { pendingTasks } from "@/lib/backoffice/tasks";
 import { SITE_V2 } from "@/lib/features";
 import { openTill } from "@/lib/caixa/till.server";
 
-export const metadata = { title: "Início" };
+export const metadata = { title: "Dashboard" };
 
 /** Página inicial do backoffice: atalhos, tarefas por fazer e o calendário das visitas. */
 export default async function InicioPage({

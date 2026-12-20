@@ -195,8 +195,8 @@ export function CalendarDialog({
  * Calendário com as visitas escolares, as pré-reservas, os feriados e o calendário do
  * Museu (quando ligado). Ao clicar num dia, o painel à direita mostra a maré baixa, a
  * previsão do tempo, as marcações e o botão "Pré-reservar este dia", que abre o
- * formulário nesse painel. Usado no modal (`CalendarDialog`) e direto na página Início.
- * Com `formInModal` (Início), "Pré-reservar este dia" abre o formulário num modal.
+ * formulário nesse painel. Usado no modal (`CalendarDialog`) e direto no Dashboard.
+ * Com `formInModal` (Dashboard), "Pré-reservar este dia" abre o formulário num modal.
  */
 export function Calendar({
   activities,
