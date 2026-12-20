@@ -1,9 +1,10 @@
 "use server";
 
-import { and, gte, inArray, lte, ne } from "drizzle-orm";
+import { and, asc, gte, inArray, lte, ne, or } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { schoolNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { dateTime } from "@/lib/backoffice/format";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
 import { externalCalendar, type ExternalEvent } from "@/lib/external-calendar";
 import { portugueseHolidays } from "@/lib/holidays";
@@ -71,6 +72,23 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
     weatherForecast(),
   ]);
 
+  // Notas internas das visitas e pré-reservas do mês (por ordem cronológica).
+  const notes =
+    visits.length || pres.length
+      ? await db
+          .select()
+          .from(schoolNotes)
+          .where(
+            or(
+              visits.length ? inArray(schoolNotes.visitId, visits.map((v) => v.id)) : undefined,
+              pres.length ? inArray(schoolNotes.prebookingId, pres.map((p) => p.id)) : undefined,
+            ),
+          )
+          .orderBy(asc(schoolNotes.createdAt))
+      : [];
+  const notesOf = (key: "visitId" | "prebookingId", id: string) => notes.filter((n) => n[key] === id);
+  const notesText = (ns: typeof notes) => ns.map((n) => `${dateTime(n.createdAt)} · ${n.authorName}: ${n.body}`).join("\n") || null;
+
   const days: CalendarDay[] = [];
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
@@ -110,7 +128,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
             ["Professor", v.teacher],
             ["Telemóvel", v.mobile],
             ["Email", v.email],
-            ["Notas", v.notes],
+            ["Notas", notesText(notesOf("visitId", v.id))],
           ]),
         })),
       ...pres
@@ -122,14 +140,14 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
           title: p.kind === "grupo" ? `Grupo · ${p.email}` : (p.schoolName ?? p.email),
           activity: p.activity,
           students: p.students,
-          notes: p.notes,
+          notes: notesOf("prebookingId", p.id).at(-1)?.body ?? null,
           details: rows([
             ["Estado", PRE_STATUS[p.status] ?? p.status],
             ["Atividade", p.activity],
             [p.kind === "grupo" ? "Pessoas" : "Alunos", p.students],
             ["Email", p.email],
             ["Telefone", p.phone],
-            ["Notas", p.notes],
+            ["Notas", notesText(notesOf("prebookingId", p.id))],
           ]),
         })),
     ];

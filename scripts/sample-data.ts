@@ -12,7 +12,7 @@
 import { randomBytes } from "node:crypto";
 import { and, count, eq, inArray, not, like } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { closures, orders, orderLines, schoolVisits, tickets } from "@/lib/db/schema";
+import { closures, orders, orderLines, schoolNotes, schoolVisits, tickets } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { quote } from "@/lib/bilheteira/order";
 import { markPaid } from "@/lib/bilheteira/orders.server";
@@ -167,7 +167,7 @@ async function main() {
   for (const [name, year, students, companions, activity, teacher, status, inDays] of schools) {
     let date = addDays(today, inDays);
     while ([0, 1, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay())) date = addDays(date, 1);
-    await db.insert(schoolVisits).values({
+    const [visit] = await db.insert(schoolVisits).values({
       status,
       visitDate: date,
       arrival: "09:30",
@@ -183,9 +183,10 @@ async function main() {
       teacher,
       mobile: `91${int(1000000, 9999999)}`,
       email: `${slug(teacher.replace(/^Prof\.ª? /, ""))}@example.com`,
-      notes: status === "confirmada" ? "Confirmado por telefone. Guia: Carla." : status === "recusada" ? "Sem guias disponíveis nessa data; propor outra." : null,
       createdAt: new Date(Date.now() - int(1, 6) * 86400_000),
-    });
+    }).returning();
+    const note = status === "confirmada" ? "Confirmado por telefone. Guia: Carla." : status === "recusada" ? "Sem guias disponíveis nessa data; propor outra." : null;
+    if (note) await db.insert(schoolNotes).values({ visitId: visit.id, body: note, authorName: "Receção" });
   }
 
   // Dias em que o Museu fecha (feriados reais).

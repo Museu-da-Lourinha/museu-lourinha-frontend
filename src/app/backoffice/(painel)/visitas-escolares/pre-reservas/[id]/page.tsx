@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { schoolPrebookings } from "@/lib/db/schema";
+import { schoolNotes, schoolPrebookings } from "@/lib/db/schema";
 import { dateLong, dateTime } from "@/lib/backoffice/format";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { prebookingLink } from "@/lib/school-prebookings";
-import { cancelSchoolPrebooking, resendSchoolPrebooking, savePrebookingNotes } from "@/lib/backoffice/school-visit-actions";
+import { cancelSchoolPrebooking, resendSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
+import { SchoolNotes } from "@/components/backoffice/SchoolNotes";
 
 export const metadata = { title: "Pré-reserva" };
 
@@ -28,6 +29,7 @@ export default async function PreReservaPage({ params }: { params: Promise<{ id:
   const db = getDb();
   const [p] = await db.select().from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
   if (!p) notFound();
+  const notes = await db.select().from(schoolNotes).where(eq(schoolNotes.prebookingId, id)).orderBy(asc(schoolNotes.createdAt));
   const group = p.kind === "grupo";
   const today = lisbonToday().date;
   const open = (p.status === "enviada" || p.status === "marcada") && p.visitDate > today;
@@ -106,25 +108,14 @@ export default async function PreReservaPage({ params }: { params: Promise<{ id:
 
       <div className="bo-section" style={{ maxWidth: 760 }}>
         <h2 className="bo-h2">Notas internas</h2>
-        {p.visitId ? (
-          <>
-            {p.notes && <p style={{ whiteSpace: "pre-wrap" }}>{p.notes}</p>}
-            <p className="bo-muted">
-              A escola já enviou o formulário: as notas estão no <Link href={`/backoffice/visitas-escolares/${p.visitId}`}>pedido de visita</Link>.
-            </p>
-          </>
-        ) : (
-          <form action={savePrebookingNotes.bind(null, p.id)} className="bo-form">
-            <label>
-              Notas internas (não são enviadas à escola)
-              <textarea defaultValue={p.notes ?? ""} maxLength={2000} name="notes" rows={5} />
-            </label>
-            <div className="bo-row-actions">
-              <button className="btn btn-az" type="submit">
-                Guardar notas
-              </button>
-            </div>
-          </form>
+        <SchoolNotes
+          target={{ prebookingId: p.id }}
+          notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))}
+        />
+        {p.visitId && (
+          <p className="bo-muted" style={{ marginTop: 12 }}>
+            A escola já enviou o formulário: estas notas aparecem também no <Link href={`/backoffice/visitas-escolares/${p.visitId}`}>pedido de visita</Link>.
+          </p>
         )}
       </div>
     </>

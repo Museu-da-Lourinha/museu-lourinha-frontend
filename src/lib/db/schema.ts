@@ -505,8 +505,6 @@ export const schoolVisits = pgTable(
     mobile: text("mobile").notNull(),
     email: text("email").notNull(),
     locale: text("locale").notNull().default("pt"),
-    /** Notas internas do Museu (não são enviadas à escola). */
-    notes: text("notes"),
     /** Pagamento recebido (registado no backoffice; mais tarde, pela ifthenpay). */
     paidAt: timestamp("paid_at", { withTimezone: true }),
     paidBy: text("paid_by"),
@@ -535,7 +533,7 @@ export type SchoolVisit = typeof schoolVisits.$inferSelect;
  *   Quando o pagamento da visita fica registado, passa a "confirmada" (reserva confirmada).
  * - "grupo": grupo não escolar (ex.: amigos): só email, telefone e nº de pessoas, sem
  *   email nem formulário (estado "marcada").
- * Notas internas no campo "notes" (passam para o pedido quando a escola envia o formulário).
+ * Notas internas em school_notes (continuam no pedido quando a escola envia o formulário).
  */
 export const schoolPrebookingStatus = pgEnum("school_prebooking_status", [
   "enviada",
@@ -566,8 +564,6 @@ export const schoolPrebookings = pgTable(
     activity: text("activity"),
     /** Idioma do email e do link. */
     locale: text("locale").notNull().default("pt"),
-    /** Notas internas do Museu (passam para o pedido de visita quando a escola o envia). */
-    notes: text("notes"),
     visitId: uuid("visit_id").references(() => schoolVisits.id, { onDelete: "set null" }),
     createdBy: text("created_by"),
     sentAt: timestamp("sent_at", { withTimezone: true }),
@@ -580,6 +576,27 @@ export const schoolPrebookings = pgTable(
 );
 
 export type SchoolPrebooking = typeof schoolPrebookings.$inferSelect;
+
+/**
+ * Notas internas de uma pré-reserva e/ou do pedido de visita (cada nota com quem a
+ * escreveu e quando). As notas da pré-reserva passam a estar também no pedido
+ * quando a escola envia o formulário (visit_id preenchido).
+ */
+export const schoolNotes = pgTable(
+  "school_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    prebookingId: uuid("prebooking_id").references(() => schoolPrebookings.id, { onDelete: "cascade" }),
+    visitId: uuid("visit_id").references(() => schoolVisits.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    authorId: text("author_id"),
+    authorName: text("author_name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("school_notes_prebooking_idx").on(t.prebookingId, t.createdAt), index("school_notes_visit_idx").on(t.visitId, t.createdAt)],
+);
+
+export type SchoolNote = typeof schoolNotes.$inferSelect;
 
 /* ---------- Loja Online (catálogo editável no backoffice; docs/PLAN-loja-online.md) ---------- */
 

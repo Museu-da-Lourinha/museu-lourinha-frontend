@@ -1,7 +1,7 @@
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { schoolPrebookings, schoolVisits, type SchoolVisit } from "@/lib/db/schema";
+import { schoolNotes, schoolPrebookings, schoolVisits, type SchoolVisit } from "@/lib/db/schema";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { sendMail } from "@/lib/bilheteira/email/send";
 import ptMessages from "../../messages/pt.json";
@@ -102,13 +102,10 @@ export async function createSchoolVisit(input: SchoolVisitInput, ip: string | nu
       .update(schoolPrebookings)
       .set({ status: "preenchida", visitId: row.id, filledAt: new Date() })
       .where(and(eq(schoolPrebookings.token, input.pre), eq(schoolPrebookings.status, "enviada")))
-      .returning({ id: schoolPrebookings.id, notes: schoolPrebookings.notes });
+      .returning({ id: schoolPrebookings.id });
     fromPrebooking = done.length > 0;
-    // As notas internas da pré-reserva passam para o pedido (o mesmo campo "Notas internas").
-    if (done[0]?.notes) {
-      await db.update(schoolVisits).set({ notes: done[0].notes }).where(eq(schoolVisits.id, row.id));
-      row.notes = done[0].notes;
-    }
+    // As notas internas da pré-reserva passam a aparecer também no pedido.
+    if (done[0]) await db.update(schoolNotes).set({ visitId: row.id }).where(eq(schoolNotes.prebookingId, done[0].id));
   }
 
   try {

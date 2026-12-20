@@ -46,10 +46,6 @@ export function SchoolVisitForm({ visit: v }: { visit: SchoolVisit }) {
           <input defaultValue={v.companions} min={0} name="companions" required type="number" />
         </label>
       </div>
-      <label>
-        Notas internas <small className="bo-muted">só para a equipa (ex.: guia, preço combinado, contactos feitos)</small>
-        <textarea defaultValue={v.notes ?? ""} name="notes" rows={5} />
-      </label>
       {state.error && (
         <p className="bo-msg bad" role="alert">
           {state.error}

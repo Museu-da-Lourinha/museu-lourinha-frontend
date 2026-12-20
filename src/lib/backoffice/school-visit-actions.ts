@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { auditLog, schoolNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
 import { newPrebookingToken, prebookingLink, sendPrebookingEmail } from "@/lib/school-prebookings";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
@@ -30,17 +30,15 @@ export async function updateSchoolVisit(id: string, _: FormState, f: FormData): 
   const students = Number(str(f, "students"));
   const companions = Number(str(f, "companions"));
   if (!Number.isInteger(students) || students < 1 || !Number.isInteger(companions) || companions < 0) return { error: "Número de alunos ou acompanhantes inválido." };
-  const notes = str(f, "notes") || null;
 
   const db = getDb();
   const [prev] = await db.select().from(schoolVisits).where(eq(schoolVisits.id, id));
   if (!prev) return { error: "Pedido não encontrado." };
-  await db.update(schoolVisits).set({ status, visitDate, arrival, endTime, students, companions, notes }).where(eq(schoolVisits.id, id));
+  await db.update(schoolVisits).set({ status, visitDate, arrival, endTime, students, companions }).where(eq(schoolVisits.id, id));
 
   const changes: Record<string, [unknown, unknown]> = {};
   for (const [k, v] of Object.entries({ status, visitDate, arrival, endTime, students, companions }))
     if (prev[k as keyof typeof prev] !== v) changes[k] = [prev[k as keyof typeof prev], v];
-  if (prev.notes !== notes) changes.notes = ["…", "…"];
   if (Object.keys(changes).length)
     await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-visit-update", details: { id, school: prev.schoolName, changes } });
   revalidatePath("/backoffice/visitas-escolares");
@@ -172,10 +170,10 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
       visitDate,
       activity,
       locale,
-      notes: note || null,
       createdBy: staff.email,
     })
     .returning();
+  if (note) await db.insert(schoolNotes).values({ prebookingId: pb.id, body: note, authorId: staff.id, authorName: staff.name });
   await db.insert(auditLog).values({
     userId: staff.id,
     userEmail: staff.email,
@@ -199,17 +197,35 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
   return { ok: `Pré-reserva criada e email enviado para ${email}.` };
 }
 
-/** Notas internas de uma pré-reserva (o mesmo campo que passa para o pedido de visita). */
-export async function savePrebookingNotes(id: string, f: FormData) {
+/**
+ * Acrescenta uma nota interna (com quem e quando) a uma pré-reserva ou a um pedido de
+ * visita. As duas ficam ligadas: a nota aparece na pré-reserva e no pedido que veio dela.
+ */
+export async function addSchoolNote(target: { prebookingId?: string; visitId?: string }, _: FormState, f: FormData): Promise<FormState> {
   const staff = await requirePerm("visitas");
-  const notes = str(f, "notes").slice(0, NOTE_MAX);
+  const body = str(f, "note");
+  if (!body) return { error: "Escreva a nota." };
+  if (body.length > NOTE_MAX) return { error: `A nota tem de ter no máximo ${NOTE_MAX} caracteres.` };
   const db = getDb();
-  const [pb] = await db.select({ id: schoolPrebookings.id, notes: schoolPrebookings.notes }).from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
-  if (!pb || (pb.notes ?? "") === notes) return;
-  await db.update(schoolPrebookings).set({ notes: notes || null }).where(eq(schoolPrebookings.id, id));
-  await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-notes", details: { id } });
-  revalidatePath(`/backoffice/visitas-escolares/pre-reservas/${id}`);
+  let prebookingId: string | null = null;
+  let visitId: string | null = null;
+  if (target.prebookingId) {
+    const [pb] = await db.select({ id: schoolPrebookings.id, visitId: schoolPrebookings.visitId }).from(schoolPrebookings).where(eq(schoolPrebookings.id, target.prebookingId));
+    if (!pb) return { error: "Pré-reserva não encontrada." };
+    prebookingId = pb.id;
+    visitId = pb.visitId;
+  } else if (target.visitId) {
+    const [v] = await db.select({ id: schoolVisits.id }).from(schoolVisits).where(eq(schoolVisits.id, target.visitId));
+    if (!v) return { error: "Pedido não encontrado." };
+    visitId = v.id;
+    const [pb] = await db.select({ id: schoolPrebookings.id }).from(schoolPrebookings).where(eq(schoolPrebookings.visitId, v.id)).limit(1);
+    prebookingId = pb?.id ?? null;
+  } else return { error: "Nota sem destino." };
+  await db.insert(schoolNotes).values({ prebookingId, visitId, body, authorId: staff.id, authorName: staff.name });
+  if (prebookingId) revalidatePath(`/backoffice/visitas-escolares/pre-reservas/${prebookingId}`);
+  if (visitId) revalidatePath(`/backoffice/visitas-escolares/${visitId}`);
   revalidatePath("/backoffice/visitas-escolares");
+  return { ok: "Nota acrescentada." };
 }
 
 export async function resendSchoolPrebooking(id: string) {

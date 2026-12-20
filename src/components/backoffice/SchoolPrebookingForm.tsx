@@ -93,7 +93,7 @@ export function SchoolPrebookingForm({
         </>
       )}
       <label>
-        Notas internas (opcional)
+        Nota interna (opcional)
         <textarea maxLength={2000} name="note" rows={3} />
       </label>
       {state.error && (
