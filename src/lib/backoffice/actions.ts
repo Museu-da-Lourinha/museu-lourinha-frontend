@@ -259,6 +259,7 @@ export async function resetStaffPassword(userId: string, form: FormData) {
   }
   await audit(staff, "user-password", null, { userId });
   revalidatePath("/backoffice/utilizadores");
+  redirect("/backoffice/utilizadores?temp=1");
 }
 
 /** Envia à pessoa um link para escolher uma nova password (o administrador nunca a conhece). */

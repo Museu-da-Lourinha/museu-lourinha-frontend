@@ -1361,14 +1361,14 @@
     font-size: 13.5px;
     font-weight: 600;
   }
-  .bo-rowmenu {
-    display: inline-grid;
-    justify-items: end;
-    text-align: left;
+  .bo-scroll:has(> .bo-users) {
+    overflow: visible;
   }
-  .bo-rowmenu > summary {
-    list-style: none;
-    cursor: pointer;
+  .bo-dropmenu {
+    position: relative;
+    display: inline-block;
+  }
+  .bo-dropmenu-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1379,54 +1379,62 @@
     font-weight: 700;
     font-size: 13px;
   }
-  .bo-rowmenu > summary::-webkit-details-marker {
-    display: none;
-  }
-  .bo-rowmenu > summary::after {
+  .bo-dropmenu-btn::after {
     content: "▾";
     font-size: 11px;
   }
-  .bo-rowmenu[open] > summary {
+  .bo-dropmenu-btn[aria-expanded="true"] {
     background: var(--azulao);
     color: #fff;
   }
-  .bo-rowmenu[open] > summary::after {
-    content: "▴";
-  }
-  .bo-rowmenu-panel {
-    display: grid;
-    gap: 14px;
-    margin-top: 10px;
-    padding: 14px 16px;
-    background: var(--paper);
+  .bo-dropmenu-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    min-width: 250px;
+    padding: 6px 0;
+    background: #fff;
     border: 1px solid var(--line);
-    min-width: 280px;
-    white-space: normal;
+    box-shadow: 0 10px 30px rgba(15, 23, 51, 0.14);
+    text-align: left;
+    white-space: nowrap;
   }
-  .bo-rowmenu-group {
-    display: grid;
-    gap: 6px;
-    justify-items: start;
+  .bo-dropmenu-list form {
+    margin: 0;
   }
-  .bo-rowmenu-label {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .bo-dropmenu-list a,
+  .bo-dropmenu-list button {
+    display: block;
+    width: 100%;
+    padding: 9px 16px;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
   }
-  .bo-rowmenu-inline {
-    display: flex;
-    gap: 6px;
+  .bo-dropmenu-list a:hover,
+  .bo-dropmenu-list button:hover {
+    background: rgba(37, 64, 143, 0.07);
+    color: var(--azulao);
   }
-  .bo-rowmenu-inline input {
-    width: 190px;
+  .bo-dropmenu-list form:last-child {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .bo-dropmenu-list .is-danger {
+    color: #b3261e;
+  }
+  .bo-dropmenu-list .is-danger:hover {
+    background: rgba(179, 38, 30, 0.07);
+    color: #b3261e;
   }
   @media (max-width: 640px) {
-    .bo-scroll:has(> .bo-users) {
-      overflow: visible;
-    }
     .bo-users,
     .bo-users tbody {
       display: block;
@@ -1459,16 +1467,9 @@
       width: auto;
       white-space: normal;
     }
-    .bo-users .bo-rowmenu {
-      display: grid;
-      justify-items: start;
-    }
-    .bo-rowmenu-panel {
-      min-width: 0;
-    }
-    .bo-rowmenu-inline input {
-      width: 100%;
-      min-width: 0;
+    .bo-users .bo-dropmenu-list {
+      left: 0;
+      right: auto;
     }
   }
   .bo-badge {
