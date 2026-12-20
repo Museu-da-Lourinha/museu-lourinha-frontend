@@ -37,7 +37,7 @@ export default async function PreReservaPage({ params }: { params: Promise<{ id:
   return (
     <>
       <p className="bo-sub">
-        <Link href="/backoffice/visitas-escolares">← Visitas escolares</Link>
+        <Link href="/backoffice/visitas-escolares">← Gestão de Reservas</Link>
       </p>
       <h1 className="bo-h1">{group ? "Pré-reserva de grupo" : "Pré-reserva de escola"}</h1>
       <p className="bo-sub">

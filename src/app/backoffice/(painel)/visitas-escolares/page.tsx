@@ -10,7 +10,7 @@ import { mailConfigured } from "@/lib/bilheteira/email/send";
 import { EditLink } from "@/components/backoffice/EditLink";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 
-export const metadata = { title: "Visitas escolares" };
+export const metadata = { title: "Gestão de Reservas" };
 
 const TONE = { pendente: "warn", confirmada: "ok", recusada: "bad", cancelada: "mute" } as const;
 const TABS = [
@@ -80,7 +80,7 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
     <>
       <div className="bo-title-row">
         <div>
-          <h1 className="bo-h1">Visitas escolares</h1>
+          <h1 className="bo-h1">Gestão de Reservas</h1>
           <p className="bo-sub">
             Pedidos de marcação feitos no site (página Visitar) e pré-reservas feitas pela equipa. O Museu recebe também um email por cada pedido.
           </p>

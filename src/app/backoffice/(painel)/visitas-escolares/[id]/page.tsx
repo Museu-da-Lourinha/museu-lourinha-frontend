@@ -39,7 +39,7 @@ export default async function SchoolVisitPage({ params }: Props) {
   return (
     <>
       <p className="bo-sub">
-        <Link href="/backoffice/visitas-escolares">← Visitas escolares</Link>
+        <Link href="/backoffice/visitas-escolares">← Gestão de Reservas</Link>
       </p>
       <h1 className="bo-h1">{v.schoolName}</h1>
       <p className="bo-sub">
