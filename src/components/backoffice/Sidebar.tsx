@@ -13,15 +13,19 @@ const subscribe = (cb: () => void) => {
 };
 import type { NavGroup } from "@/lib/backoffice/nav";
 import { NotificationBell, useTasks } from "@/components/backoffice/NotificationBell";
+import { ViewAsSwitch } from "@/components/backoffice/ViewAsSwitch";
+import type { Role } from "@/lib/auth/session";
 
 type Props = {
   groups: NavGroup[];
   user: { name: string; role: string };
   signOut: () => Promise<void>;
+  /** Só para contas de Desenvolvimento. */
+  viewAs?: { current: Role; set: (role: Role) => Promise<void> };
 };
 
 /** Menu lateral por temas. No telemóvel abre por cima, com o botão "Menu". */
-export function Sidebar({ groups, user, signOut }: Props) {
+export function Sidebar({ groups, user, signOut, viewAs }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const tasks = useTasks();
@@ -130,6 +134,7 @@ export function Sidebar({ groups, user, signOut }: Props) {
               </div>
             ))}
         </nav>
+        {viewAs && <ViewAsSwitch current={viewAs.current} setViewAs={viewAs.set} />}
         <div className="bo-side-user">
           <span>
             {user.name}

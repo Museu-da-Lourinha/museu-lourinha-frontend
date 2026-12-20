@@ -3,11 +3,11 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { LINK_HOURS, createPasswordToken, sendPasswordLinkEmail } from "@/lib/auth/password-links";
-import { requireAdmin, requireSignedIn, requireStaff, type Staff } from "@/lib/auth/session";
+import { VIEW_AS_COOKIE, asRole, requireAdmin, requireDeveloper, requireSignedIn, requireStaff, type Role, type Staff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, orderLines, orders, tickets, user as staffUser } from "@/lib/db/schema";
 import { sendTicketsEmail } from "@/lib/bilheteira/orders.server";
@@ -199,8 +199,9 @@ export async function createStaffUser(_: unknown, form: FormData): Promise<{ err
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
   const temporary = String(form.get("password") ?? "");
-  const role = form.get("role") === "admin" ? "admin" : "user";
+  const role = asRole(String(form.get("role") ?? ""));
   if (!email || !name) return { error: "Preencha o nome e o email." };
+  if (role === "developer" && staff.realRole !== "developer") return { error: "Só o Desenvolvimento pode criar contas de Desenvolvimento." };
   if (temporary && temporary.length < 10) return { error: "A password temporária tem de ter pelo menos 10 caracteres (ou deixe em branco para enviar um convite)." };
   // Sem password temporária: a conta fica com uma password aleatória que ninguém conhece,
   // e a pessoa recebe um convite por email para escolher a sua.
@@ -227,9 +228,18 @@ export async function createStaffUser(_: unknown, form: FormData): Promise<{ err
   return { ok: `Conta criada. ${email} recebeu um email para escolher a password (válido ${LINK_HOURS.invite} horas).` };
 }
 
-export async function setStaffRole(userId: string, role: "admin" | "user") {
+/** Contas de Desenvolvimento só são geridas por quem é Desenvolvimento. */
+async function canManage(staff: Staff, userId: string): Promise<boolean> {
+  if (userId === staff.id) return false;
+  if (staff.realRole === "developer") return true;
+  const [u] = await getDb().select({ role: staffUser.role }).from(staffUser).where(eq(staffUser.id, userId));
+  return Boolean(u) && asRole(u.role) !== "developer";
+}
+
+export async function setStaffRole(userId: string, role: Role) {
   const staff = await requireAdmin();
-  if (userId === staff.id) return;
+  if (!(await canManage(staff, userId))) return;
+  if (role === "developer" && staff.realRole !== "developer") return;
   await getAuth().api.setRole({ body: { userId, role }, headers: await headers() });
   await audit(staff, "user-role", null, { userId, role });
   revalidatePath("/backoffice/utilizadores");
@@ -237,7 +247,7 @@ export async function setStaffRole(userId: string, role: "admin" | "user") {
 
 export async function setStaffBlocked(userId: string, blocked: boolean) {
   const staff = await requireAdmin();
-  if (userId === staff.id) return;
+  if (!(await canManage(staff, userId))) return;
   const h = await headers();
   if (blocked) await getAuth().api.banUser({ body: { userId }, headers: h });
   else await getAuth().api.unbanUser({ body: { userId }, headers: h });
@@ -245,8 +255,28 @@ export async function setStaffBlocked(userId: string, blocked: boolean) {
   revalidatePath("/backoffice/utilizadores");
 }
 
+/**
+ * "Ver como" (só Desenvolvimento): o backoffice passa a comportar-se como o papel
+ * escolhido (menu, páginas e ações). "developer" volta à vista completa.
+ */
+export async function setViewAs(role: Role) {
+  await requireDeveloper();
+  const jar = await cookies();
+  if (role === "developer") jar.delete(VIEW_AS_COOKIE);
+  else
+    jar.set(VIEW_AS_COOKIE, role, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 12,
+    });
+  redirect("/backoffice");
+}
+
 export async function resetStaffPassword(userId: string, form: FormData) {
   const staff = await requireAdmin();
+  if (userId !== staff.id && !(await canManage(staff, userId))) return;
   const newPassword = String(form.get("password") ?? "");
   if (newPassword.length < 10) return;
   const h = await headers();
@@ -265,6 +295,7 @@ export async function resetStaffPassword(userId: string, form: FormData) {
 /** Envia à pessoa um link para escolher uma nova password (o administrador nunca a conhece). */
 export async function sendStaffPasswordLink(userId: string): Promise<void> {
   const staff = await requireAdmin();
+  if (!(await canManage(staff, userId))) return;
   const [u] = await getDb().select().from(staffUser).where(eq(staffUser.id, userId));
   if (!u || u.banned) return;
   await sendPasswordLinkEmail(u, await createPasswordToken(u.id, LINK_HOURS.admin), "admin");

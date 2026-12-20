@@ -1013,6 +1013,61 @@
     background: #fff;
     color: var(--azulao);
   }
+  .bo-viewas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 22px 14px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .bo-viewas div {
+    display: flex;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+  }
+  .bo-viewas button {
+    flex: 1;
+    padding: 5px 4px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+  }
+  .bo-viewas button + button {
+    border-left: 1.5px solid rgba(255, 255, 255, 0.4);
+  }
+  .bo-viewas button[aria-pressed="true"] {
+    background: var(--lima);
+    color: var(--azulao);
+  }
+  .bo-viewas button:disabled {
+    opacity: 0.6;
+  }
+  .bo-viewas-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--lima);
+    color: var(--azulao);
+    font-size: 15px;
+  }
+  .bo-viewas-banner button {
+    border: 1.5px solid var(--azulao);
+    padding: 6px 12px;
+    font-family: var(--display);
+    font-weight: 700;
+    color: var(--azulao);
+  }
+  .bo-viewas-banner button:hover {
+    background: var(--azulao);
+    color: #fff;
+  }
   .bo-mobilebar,
   .bo-side-backdrop {
     display: none;

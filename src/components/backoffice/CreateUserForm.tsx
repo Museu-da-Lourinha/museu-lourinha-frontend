@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { createStaffUser } from "@/lib/backoffice/actions";
 import { Select } from "@/components/backoffice/Select";
 
-export function CreateUserForm() {
+export function CreateUserForm({ canCreateDeveloper = false }: { canCreateDeveloper?: boolean }) {
   const [state, action, pending] = useActionState(createStaffUser, {});
   return (
     <form action={action} className="bo-form">
@@ -23,7 +23,11 @@ export function CreateUserForm() {
         </label>
         <label>
           Papel
-          <Select name="role" defaultValue="user" options={[{ value: "user", label: "Receção" }, { value: "admin", label: "Administração" }]} />
+          <Select name="role" defaultValue="user" options={[
+              { value: "user", label: "Receção" },
+              { value: "admin", label: "Administração" },
+              ...(canCreateDeveloper ? [{ value: "developer", label: "Desenvolvimento" }] : []),
+            ]} />
         </label>
         <button className="btn btn-az" disabled={pending} type="submit">
           Criar conta

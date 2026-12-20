@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { ROLE_LABEL, asRole, requireAdmin, type Role } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
 import { dateTime } from "@/lib/backoffice/format";
@@ -21,7 +21,12 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
       <h1 className="bo-h1">Utilizadores</h1>
       <p className="bo-sub">
         <strong>Receção</strong>: check-in, encomendas, fatura e reenvio de emails. <strong>Administração</strong>: tudo, incluindo
-        reembolsos e contas.
+        reembolsos e contas.{" "}
+        {me.realRole === "developer" && (
+          <>
+            <strong>Desenvolvimento</strong>: o mesmo que a Administração, e pode ver o backoffice como os outros papéis.
+          </>
+        )}
       </p>
       {linkSentTo && (
         <p className="bo-msg ok" role="status">
@@ -35,7 +40,7 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
       )}
       <div className="bo-section">
         <h2 className="bo-h2">Nova conta</h2>
-        <CreateUserForm />
+        <CreateUserForm canCreateDeveloper={me.realRole === "developer"} />
       </div>
       <div className="bo-section bo-scroll">
         <table className="bo-table bo-users">
@@ -51,7 +56,11 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
           <tbody>
             {users.map((u) => {
               const self = u.id === me.id;
-              const isAdmin = u.role === "admin";
+              const role = asRole(u.role);
+              const manageable = !self && (me.realRole === "developer" || role !== "developer");
+              const otherRoles = (["user", "admin", "developer"] as Role[]).filter(
+                (r) => r !== role && (r !== "developer" || me.realRole === "developer"),
+              );
               return (
                 <tr className={u.banned ? "is-blocked" : undefined} key={u.id}>
                   <td>
@@ -59,7 +68,7 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
                     {self && <span className="bo-muted"> (eu)</span>}
                     <span className="bo-users-email">{u.email}</span>
                   </td>
-                  <td>{isAdmin ? "Administração" : "Receção"}</td>
+                  <td>{ROLE_LABEL[role]}</td>
                   <td>
                     <span className={`bo-badge ${u.banned ? "bad" : "ok"}`}>{u.banned ? "Bloqueada" : "Ativa"}</span>
                   </td>
@@ -67,7 +76,7 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
                   <td className="bo-users-actions">
                     {self ? (
                       <Link href="/backoffice/password">Alterar a minha password</Link>
-                    ) : (
+                    ) : !manageable ? null : (
                       <DropMenu label="Gerir">
                         {!u.banned && (
                           <form action={sendStaffPasswordLink.bind(null, u.id)}>
@@ -81,11 +90,13 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
                             Definir password temporária
                           </Link>
                         )}
-                        <form action={setStaffRole.bind(null, u.id, isAdmin ? "user" : "admin")}>
-                          <button role="menuitem" type="submit">
-                            {isAdmin ? "Passar a receção" : "Passar a administração"}
-                          </button>
-                        </form>
+                        {otherRoles.map((r) => (
+                          <form action={setStaffRole.bind(null, u.id, r)} key={r}>
+                            <button role="menuitem" type="submit">
+                              Passar a {ROLE_LABEL[r].toLowerCase()}
+                            </button>
+                          </form>
+                        ))}
                         <form action={setStaffBlocked.bind(null, u.id, !u.banned)}>
                           <button className={u.banned ? undefined : "is-danger"} role="menuitem" type="submit">
                             {u.banned ? "Desbloquear" : "Bloquear"}

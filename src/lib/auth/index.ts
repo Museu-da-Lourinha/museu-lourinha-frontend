@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
+import { adminAc, userAc } from "better-auth/plugins/admin/access";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { account, session, user, verification } from "@/lib/db/auth-schema";
@@ -12,8 +13,9 @@ import { sendPasswordLinkEmail } from "./password-links";
  *
  * - Não há registo público: as contas são criadas por um administrador
  *   (backoffice → Utilizadores) ou, a primeira, com `npm run backoffice:admin`.
- * - Papéis (plugin admin): "admin" = administração (tudo); "user" = receção
- *   (check-in, encomendas, fatura).
+ * - Papéis (plugin admin): "user" = receção (check-in, encomendas, fatura);
+ *   "admin" = administração (tudo); "developer" = desenvolvimento (o mesmo que a
+ *   administração, mais o "Ver como"). Ver src/lib/auth/session.ts.
  *
  * Variáveis: BETTER_AUTH_SECRET (≥ 32 caracteres aleatórios) e BETTER_AUTH_URL (URL do site).
  */
@@ -41,7 +43,14 @@ export function createAuth({ allowSignUp = false } = {}) {
     advanced: { cookiePrefix: "ml-backoffice" },
     // Password dada por um administrador: obriga a escolher uma nova no próximo login.
     user: { additionalFields: { mustChangePassword: { type: "boolean", required: false, defaultValue: false, input: false } } },
-    plugins: [admin({ defaultRole: "user", adminRoles: ["admin"] }), nextCookies()],
+    plugins: [
+      admin({
+        defaultRole: "user",
+        adminRoles: ["admin", "developer"],
+        roles: { user: userAc, admin: adminAc, developer: adminAc },
+      }),
+      nextCookies(),
+    ],
   });
 }
 
