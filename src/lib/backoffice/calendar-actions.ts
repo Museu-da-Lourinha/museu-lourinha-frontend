@@ -8,12 +8,23 @@ import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
 import { externalCalendar, type ExternalEvent } from "@/lib/external-calendar";
 import { portugueseHolidays } from "@/lib/holidays";
 import { weatherForecast, type DayWeather } from "@/lib/weather";
+import { STATUS_LABEL } from "@/lib/school-visits";
 
-export type CalendarItem =
+/** Linhas (rótulo, valor) do popup que aparece ao passar o rato numa marcação do calendário. */
+export type CalendarDetails = [string, string][];
+
+export type CalendarItem = (
   | { kind: "visit"; id: string; title: string; time: string; status: string; activity: string; students: number }
   | { kind: "pre"; id: string; group: boolean; title: string; activity: string | null; students: number; notes: string | null }
   | { kind: "ext"; id: string; title: string; time: string | null; location: string | null }
-  | { kind: "holiday"; id: string; title: string };
+  | { kind: "holiday"; id: string; title: string }
+) & { details: CalendarDetails };
+
+/** Tira as linhas sem valor. */
+const rows = (r: [string, string | number | null | undefined | false][]): CalendarDetails =>
+  r.filter((x): x is [string, string | number] => x[1] !== null && x[1] !== undefined && x[1] !== false && x[1] !== "").map(([k, v]) => [k, String(v)]);
+
+const PRE_STATUS: Record<string, string> = { enviada: "À espera do formulário da escola", marcada: "Marcada" };
 
 /** `weather` só existe nos próximos 16 dias (previsão do Open-Meteo). */
 export type CalendarDay = { date: string; tides: LowTideWindow[]; weather: DayWeather | null; items: CalendarItem[] };
@@ -64,13 +75,44 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
     const items: CalendarItem[] = [
-      ...holidays.filter(([h]) => h === date).map(([h, name]) => ({ kind: "holiday" as const, id: h, title: name })),
+      ...holidays
+        .filter(([h]) => h === date)
+        .map(([h, name]) => ({ kind: "holiday" as const, id: h, title: name, details: rows([["Feriado nacional", name]]) })),
       ...(external ?? [])
         .filter((e) => e.date === date)
-        .map((e) => ({ kind: "ext" as const, id: e.id, title: e.subject, time: e.allDay ? null : `${e.start}–${e.end}`, location: e.location })),
+        .map((e) => ({
+          kind: "ext" as const,
+          id: e.id,
+          title: e.subject,
+          time: e.allDay ? null : `${e.start}–${e.end}`,
+          location: e.location,
+          details: rows([
+            ["Hora", e.allDay ? "Dia inteiro" : `${e.start}–${e.end}`],
+            ["Local", e.location],
+          ]),
+        })),
       ...visits
         .filter((v) => v.visitDate === date)
-        .map((v) => ({ kind: "visit" as const, id: v.id, title: v.schoolName, time: `${v.arrival}–${v.endTime}`, status: v.status, activity: v.activity, students: v.students })),
+        .map((v) => ({
+          kind: "visit" as const,
+          id: v.id,
+          title: v.schoolName,
+          time: `${v.arrival}–${v.endTime}`,
+          status: v.status,
+          activity: v.activity,
+          students: v.students,
+          details: rows([
+            ["Estado", `${STATUS_LABEL[v.status] ?? v.status}${v.paidAt ? " · pago" : ""}`],
+            ["Hora", `${v.arrival}–${v.endTime}`],
+            ["Atividade", v.activity],
+            ["Ano", v.schoolYear],
+            ["Alunos", `${v.students}${v.companions ? ` + ${v.companions} acompanhantes` : ""}`],
+            ["Professor", v.teacher],
+            ["Telemóvel", v.mobile],
+            ["Email", v.email],
+            ["Notas", v.notes],
+          ]),
+        })),
       ...pres
         .filter((p) => p.visitDate === date)
         .map((p) => ({
@@ -81,6 +123,14 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
           activity: p.activity,
           students: p.students,
           notes: p.notes,
+          details: rows([
+            ["Estado", PRE_STATUS[p.status] ?? p.status],
+            ["Atividade", p.activity],
+            [p.kind === "grupo" ? "Pessoas" : "Alunos", p.students],
+            ["Email", p.email],
+            ["Telefone", p.phone],
+            ["Notas", p.notes],
+          ]),
         })),
     ];
     // Feriados primeiro, depois por hora; sem hora (dia inteiro, pré-reservas) no fim.

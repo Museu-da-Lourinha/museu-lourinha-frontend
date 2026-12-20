@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   loadCalendarMonth,
   type CalendarDay,
+  type CalendarItem,
   type CalendarMonth,
 } from "@/lib/backoffice/calendar-actions";
 import type { WeatherIcon as WeatherIconKind } from "@/lib/weather";
@@ -212,6 +213,8 @@ export function Calendar({
   const formRef = useRef<HTMLDialogElement>(null);
   /** Dia do formulário no modal (só com `formInModal`). */
   const [modalDate, setModalDate] = useState<string | null>(null);
+  /** Marcação com o rato por cima (popup com os detalhes) e a posição da etiqueta. */
+  const [hover, setHover] = useState<{ item: CalendarItem; rect: DOMRect } | null>(null);
   const [month, setMonth] = useState(() => todayLisbon().slice(0, 7));
   const [data, setData] = useState<CalendarMonth | null>(null);
   const [error, setError] = useState(false);
@@ -241,6 +244,12 @@ export function Calendar({
       alive = false;
     };
   }, []);
+
+  const selectDay = (date: string) => {
+    setSelected(date);
+    setFormDate(null);
+    setDone(null);
+  };
 
   const startForm = (date: string) => {
     setSelected(date);
@@ -390,17 +399,16 @@ export function Calendar({
                 className="bo-cal-hit"
                 aria-pressed={d.date === selected}
                 aria-label={`${dayLabel(d.date)}${d.items.length ? `, ${d.items.length} marcaç${d.items.length === 1 ? "ão" : "ões"}` : ""}`}
-                onClick={() => {
-                  setSelected(d.date);
-                  setFormDate(null);
-                  setDone(null);
-                }}
+                onClick={() => selectDay(d.date)}
               />
               <span className="bo-cal-n">{Number(d.date.slice(8))}</span>
               {d.items.slice(0, 3).map((it) => (
                 <span
                   key={it.kind + it.id}
                   className={`bo-cal-chip k-${it.kind}`}
+                  onMouseEnter={(e) => setHover({ item: it, rect: e.currentTarget.getBoundingClientRect() })}
+                  onMouseLeave={() => setHover(null)}
+                  onClick={() => selectDay(d.date)}
                 >
                   {"time" in it && it.time ? `${it.time.slice(0, 5)} ` : ""}
                   {it.title}
@@ -595,6 +603,7 @@ export function Calendar({
           )}
         </aside>
       </div>
+      {hover && <ItemPopup item={hover.item} rect={hover.rect} />}
       {formInModal && (
         <dialog
           ref={formRef}
@@ -634,5 +643,44 @@ export function Calendar({
         </dialog>
       )}
     </>
+  );
+}
+
+const KIND_LABEL = (it: CalendarItem) =>
+  it.kind === "visit" ? "Visita escolar" : it.kind === "pre" ? (it.group ? "Pré-reserva de grupo" : "Pré-reserva") : it.kind === "holiday" ? "Feriado" : "Calendário do Museu";
+
+/** Popup com os detalhes de uma marcação, junto à etiqueta (por baixo, ou por cima se não couber). */
+function ItemPopup({ item, rect }: { item: CalendarItem; rect: DOMRect }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const below = rect.bottom + 6;
+    const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below;
+    setPos({ left, top });
+  }, [rect]);
+  return (
+    <div
+      ref={ref}
+      className={`bo-cal-pop k-${item.kind}`}
+      role="tooltip"
+      style={pos ? { left: pos.left, top: pos.top } : { left: rect.left, top: rect.bottom + 6, visibility: "hidden" }}
+    >
+      <p className="bo-cal-pop-kind">{KIND_LABEL(item)}</p>
+      <p className="bo-cal-pop-title">{item.title}</p>
+      {item.details.length > 0 && (
+        <dl>
+          {item.details.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v.length > 280 ? `${v.slice(0, 280)}…` : v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
   );
 }

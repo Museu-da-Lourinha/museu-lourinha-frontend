@@ -3494,6 +3494,72 @@
   .bo-cal-list li {
     background-color: #fff;
   }
+  /* Etiquetas das marcações: recebem o rato (popup com detalhes); o clique escolhe o dia. */
+  .bo-cal-cell > .bo-cal-chip {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .bo-cal-pop {
+    position: fixed;
+    z-index: 1000;
+    width: max-content;
+    max-width: min(340px, calc(100vw - 16px));
+    padding: 12px 14px;
+    background: #fff;
+    border-top: 4px solid;
+    box-shadow: 0 10px 30px rgba(15, 23, 51, 0.22);
+    font-size: 14px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .bo-cal-pop.k-visit,
+  .bo-cal-pop.k-pre,
+  .bo-cal-pop.k-ext,
+  .bo-cal-pop.k-holiday {
+    background-color: #fff;
+  }
+  .bo-cal-pop.k-visit {
+    border-top-color: var(--azulao);
+  }
+  .bo-cal-pop.k-pre {
+    border-top-color: #c9b400;
+  }
+  .bo-cal-pop.k-ext {
+    border-top-color: #0f6cbd;
+  }
+  .bo-cal-pop.k-holiday {
+    border-top-color: var(--laranja, #d25e39);
+  }
+  .bo-cal-pop-kind {
+    margin: 0;
+    font: 700 12px/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .bo-cal-pop-title {
+    margin: 2px 0 8px;
+    font: 700 17px/1.25 var(--display);
+    color: var(--azulao);
+  }
+  .bo-cal-pop dl {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+  }
+  .bo-cal-pop dl > div {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 8px;
+  }
+  .bo-cal-pop dt {
+    color: var(--muted);
+  }
+  .bo-cal-pop dd {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .bo-cal-more {
     color: var(--muted);
   }
