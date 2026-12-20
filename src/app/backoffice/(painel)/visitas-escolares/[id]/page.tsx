@@ -70,6 +70,15 @@ export default async function SchoolVisitPage({ params }: Props) {
           <p className="bo-muted" style={{ marginTop: 14 }}>
             O professor aceitou a declaração de responsabilidade.
           </p>
+          <div className="bo-notes-block">
+            <h3 className="bo-h3">Notas internas</h3>
+            {pre && (
+              <p className="bo-muted">
+                Inclui as notas da <Link href={`/backoffice/visitas-escolares/pre-reservas/${pre.id}`}>pré-reserva</Link> feita a {dateTime(pre.createdAt)}.
+              </p>
+            )}
+            <SchoolNotes target={{ visitId: v.id }} notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))} />
+          </div>
         </section>
         <section className="bo-section">
           <h2 className="bo-h2">Gestão</h2>
@@ -112,17 +121,6 @@ export default async function SchoolVisitPage({ params }: Props) {
           <SchoolVisitForm visit={v} />
         </section>
       </div>
-
-      <section className="bo-section" style={{ maxWidth: 760 }}>
-        <h2 className="bo-h2">Notas internas</h2>
-        {pre && (
-          <p className="bo-muted" style={{ marginBottom: 12 }}>
-            Este pedido veio de uma <Link href={`/backoffice/visitas-escolares/pre-reservas/${pre.id}`}>pré-reserva</Link> feita a {dateTime(pre.createdAt)}; as
-            notas de lá estão aqui também.
-          </p>
-        )}
-        <SchoolNotes target={{ visitId: v.id }} notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))} />
-      </section>
 
       {staff.can("extra.apagar") && (
         <form action={deleteSchoolVisit.bind(null, v.id)} style={{ marginTop: 20 }}>

@@ -61,7 +61,10 @@ export function SchoolVisitForm({ visit: v }: { visit: SchoolVisit }) {
           {pending ? "A guardar…" : "Guardar"}
         </button>
       </div>
-      <p className="bo-muted">Guardar não envia email à escola. Para confirmar com email use A mudança de estado não envia email à escola: confirme ou recuse por email ou telefone (os contactos estão ao lado).quot;Confirmar e enviar emailA mudança de estado não envia email à escola: confirme ou recuse por email ou telefone (os contactos estão ao lado).quot;, acima; para recusar, contacte a escola (os contactos estão ao lado).</p>
+      <p className="bo-muted">
+        Guardar não envia email à escola. Para confirmar com email use &quot;Confirmar e enviar email&quot;, acima; para recusar, contacte a escola (os contactos
+        estão ao lado).
+      </p>
     </form>
   );
 }

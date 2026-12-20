@@ -104,19 +104,18 @@ export default async function PreReservaPage({ params }: { params: Promise<{ id:
             </form>
           </div>
         )}
-      </div>
-
-      <div className="bo-section" style={{ maxWidth: 760 }}>
-        <h2 className="bo-h2">Notas internas</h2>
-        <SchoolNotes
-          target={{ prebookingId: p.id }}
-          notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))}
-        />
-        {p.visitId && (
-          <p className="bo-muted" style={{ marginTop: 12 }}>
-            A escola já enviou o formulário: estas notas aparecem também no <Link href={`/backoffice/visitas-escolares/${p.visitId}`}>pedido de visita</Link>.
-          </p>
-        )}
+        <div className="bo-notes-block">
+          <h3 className="bo-h3">Notas internas</h3>
+          {p.visitId && (
+            <p className="bo-muted">
+              Também aparecem no <Link href={`/backoffice/visitas-escolares/${p.visitId}`}>pedido de visita</Link>.
+            </p>
+          )}
+          <SchoolNotes
+            target={{ prebookingId: p.id }}
+            notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))}
+          />
+        </div>
       </div>
     </>
   );

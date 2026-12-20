@@ -1113,9 +1113,16 @@
   .bo-paybox p {
     margin: 0 0 10px;
   }
+  /* Notas internas dentro do painel do pedido / da pré-reserva, separadas por uma linha. */
+  .bo-notes-block {
+    margin-top: 22px;
+  }
+  .bo-notes-block > .bo-muted {
+    margin: 0 0 10px;
+  }
   .bo-notes-list {
     list-style: none;
-    margin: 0;
+    margin: 8px 0 0;
     padding: 0;
     display: grid;
     gap: 10px;
