@@ -30,11 +30,11 @@ export function DropMenu({ label, children }: { label: string; children: React.R
       <button aria-expanded={open} aria-haspopup="menu" className="bo-dropmenu-btn" onClick={() => setOpen((o) => !o)} type="button">
         {label}
       </button>
-      {open && (
-        <div className="bo-dropmenu-list" role="menu" onClick={() => setOpen(false)}>
-          {children}
-        </div>
-      )}
+      {/* Fica sempre no DOM (só escondida): se a lista saísse ao clicar, o formulário da
+          opção escolhida desaparecia antes de ser enviado e a ação não corria. */}
+      <div className="bo-dropmenu-list" hidden={!open} role="menu" onClick={() => setOpen(false)}>
+        {children}
+      </div>
     </div>
   );
 }

@@ -262,6 +262,8 @@ export async function setStaffRole(userId: string, role: Role) {
   await getAuth().api.setRole({ body: { userId, role }, headers: await headers() });
   await audit(staff, "user-role", null, { userId, role });
   revalidatePath("/backoffice/utilizadores");
+  // Acesso por áreas: a seguir escolhem-se as áreas.
+  if (role === "user") redirect(`/backoffice/utilizadores/${userId}/acessos`);
 }
 
 export async function setStaffBlocked(userId: string, blocked: boolean) {

@@ -1477,6 +1477,9 @@
     background: var(--azulao);
     color: #fff;
   }
+  .bo-dropmenu-list[hidden] {
+    display: none !important;
+  }
   .bo-dropmenu-list {
     position: absolute;
     right: 0;
