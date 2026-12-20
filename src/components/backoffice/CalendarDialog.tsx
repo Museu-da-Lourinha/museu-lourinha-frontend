@@ -356,9 +356,11 @@ export function CalendarDialog({
                               </a>
                             )}
                             {it.kind === "pre" && (
-                              <span>
-                                <b>Pré-reserva</b> {it.title} · {it.activity} · {it.students} alunos
-                              </span>
+                              <a href={`/backoffice/visitas-escolares/pre-reservas/${it.id}`}>
+                                <b>{it.group ? "Pré-reserva de grupo" : "Pré-reserva"}</b> {it.group ? it.title.replace(/^Grupo · /, "") : it.title}
+                                {it.activity ? ` · ${it.activity}` : ""} · {it.students} {it.group ? "pessoas" : "alunos"}
+                                {it.notes > 0 && ` · ${it.notes} ${it.notes === 1 ? "nota" : "notas"}`}
+                              </a>
                             )}
                             {it.kind === "holiday" && (
                               <span>

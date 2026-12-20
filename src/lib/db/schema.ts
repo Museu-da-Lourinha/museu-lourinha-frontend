@@ -507,6 +507,9 @@ export const schoolVisits = pgTable(
     locale: text("locale").notNull().default("pt"),
     /** Notas internas do Museu (não são enviadas à escola). */
     notes: text("notes"),
+    /** Pagamento recebido (registado no backoffice; mais tarde, pela ifthenpay). */
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paidBy: text("paid_by"),
     clientIp: text("client_ip"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -525,15 +528,24 @@ export const schoolVisits = pgTable(
 export type SchoolVisit = typeof schoolVisits.$inferSelect;
 
 /**
- * Pré-reserva de visita escolar: a equipa regista o essencial (contactos, alunos,
- * data, atividade) e a escola recebe por email um link para o formulário, com
- * esses dados já preenchidos. Quando a escola envia o formulário, fica ligada ao pedido.
+ * Pré-reserva feita pela equipa no calendário. Dois tipos (`kind`):
+ * - "escola": regista o essencial (contactos, alunos, data, atividade) e a escola recebe
+ *   por email um link para o formulário, com esses dados já preenchidos. Quando a escola
+ *   envia o formulário, fica ligada ao pedido (estado enviada → preenchida).
+ *   Quando o pagamento da visita fica registado, passa a "confirmada" (reserva confirmada).
+ * - "grupo": grupo não escolar (ex.: amigos): só email, telefone e nº de pessoas, sem
+ *   email nem formulário (estado "marcada").
+ * Notas internas em prebooking_notes.
  */
 export const schoolPrebookingStatus = pgEnum("school_prebooking_status", [
   "enviada",
   "preenchida",
   "cancelada",
+  "marcada",
+  "confirmada",
 ]);
+
+export type PrebookingKind = "escola" | "grupo";
 
 export const schoolPrebookings = pgTable(
   "school_prebookings",
@@ -542,12 +554,14 @@ export const schoolPrebookings = pgTable(
     /** Segredo do link enviado por email. */
     token: text("token").notNull().unique(),
     status: schoolPrebookingStatus("status").notNull().default("enviada"),
+    kind: text("kind").$type<PrebookingKind>().notNull().default("escola"),
     email: text("email").notNull(),
     phone: text("phone").notNull(),
+    /** Nº de alunos (escola) ou de pessoas (grupo). */
     students: integer("students").notNull(),
     visitDate: date("visit_date").notNull(),
-    /** Atividade (texto em PT, da lista do formulário). */
-    activity: text("activity").notNull(),
+    /** Atividade (texto em PT, da lista do formulário). Só nas de escola. */
+    activity: text("activity"),
     /** Idioma do email e do link. */
     locale: text("locale").notNull().default("pt"),
     visitId: uuid("visit_id").references(() => schoolVisits.id, { onDelete: "set null" }),
@@ -562,6 +576,24 @@ export const schoolPrebookings = pgTable(
 );
 
 export type SchoolPrebooking = typeof schoolPrebookings.$inferSelect;
+
+/** Notas internas de uma pré-reserva (quem escreveu e quando). */
+export const prebookingNotes = pgTable(
+  "prebooking_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    prebookingId: uuid("prebooking_id")
+      .notNull()
+      .references(() => schoolPrebookings.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    authorId: text("author_id"),
+    authorName: text("author_name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("prebooking_notes_prebooking_idx").on(t.prebookingId, t.createdAt)],
+);
+
+export type PrebookingNote = typeof prebookingNotes.$inferSelect;
 
 /* ---------- Loja Online (catálogo editável no backoffice; docs/PLAN-loja-online.md) ---------- */
 

@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { and, asc, desc, eq, gte, ilike, lt, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lt, or, type SQL } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { schoolPrebookings, schoolVisits, type SchoolPrebooking, type SchoolVisit } from "@/lib/db/schema";
 import { dateLong, dateTime } from "@/lib/backoffice/format";
 import { lisbonToday } from "@/lib/bilheteira/availability";
 import { ACTIVITIES, STATUS_LABEL } from "@/lib/school-visits";
-import { prebookingLink } from "@/lib/school-prebookings";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
-import { cancelSchoolPrebooking, resendSchoolPrebooking } from "@/lib/backoffice/school-visit-actions";
 import { EditLink } from "@/components/backoffice/EditLink";
-import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 import { CalendarDialog } from "@/components/backoffice/CalendarDialog";
 
 export const metadata = { title: "Visitas escolares" };
@@ -18,7 +15,7 @@ export const metadata = { title: "Visitas escolares" };
 const TONE = { pendente: "warn", confirmada: "ok", recusada: "bad", cancelada: "mute" } as const;
 const TABS = [
   ["pendentes", "Pendentes"],
-  ["proximas", "Confirmadas (próximas)"],
+  ["proximas", "Confirmadas e grupos (próximas)"],
   ["passadas", "Passadas"],
   ["todas", "Todas"],
 ] as const;
@@ -53,10 +50,15 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
   if (tab === "todas") order = [desc(schoolVisits.createdAt)];
   if (like) where.push(or(ilike(schoolVisits.schoolName, like), ilike(schoolVisits.teacher, like), ilike(schoolVisits.email, like), ilike(schoolVisits.nif, like))!);
 
-  // Pré-reservas: por preencher em "Pendentes"; em "Todas" também as canceladas (as preenchidas já são pedidos).
-  const preWhere: SQL[] = [tab === "todas" ? ne(schoolPrebookings.status, "preenchida") : eq(schoolPrebookings.status, "enviada")];
+  // Pré-reservas de escola por preencher em "Pendentes"; as de grupo (marcadas) em "Próximas" e
+  // "Passadas"; em "Todas" também as canceladas (as preenchidas já são pedidos).
+  const preWhere: SQL[] = [];
+  if (tab === "pendentes") preWhere.push(eq(schoolPrebookings.status, "enviada"));
+  if (tab === "proximas") preWhere.push(eq(schoolPrebookings.status, "marcada"), gte(schoolPrebookings.visitDate, today));
+  if (tab === "passadas") preWhere.push(eq(schoolPrebookings.status, "marcada"), lt(schoolPrebookings.visitDate, today));
+  if (tab === "todas") preWhere.push(inArray(schoolPrebookings.status, ["enviada", "marcada", "cancelada"]));
   if (like) preWhere.push(or(ilike(schoolPrebookings.email, like), ilike(schoolPrebookings.phone, like))!);
-  const showPre = tab === "pendentes" || tab === "todas";
+  const showPre = true;
 
   const [visits, pres, pend, preCount] = await Promise.all([
     db.select().from(schoolVisits).where(and(...where)).orderBy(...order).limit(300),
@@ -67,6 +69,8 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
 
   const rows: Row[] = [...visits.map((v) => ({ kind: "visit" as const, v })), ...pres.map((p) => ({ kind: "pre" as const, p }))];
   if (tab === "todas") rows.sort((a, b) => +(b.kind === "visit" ? b.v.createdAt : b.p.createdAt) - +(a.kind === "visit" ? a.v.createdAt : a.p.createdAt));
+  else if (tab === "passadas")
+    rows.sort((a, b) => (b.kind === "visit" ? b.v.visitDate : b.p.visitDate).localeCompare(a.kind === "visit" ? a.v.visitDate : a.p.visitDate));
   else rows.sort((a, b) => (a.kind === "visit" ? a.v.visitDate : a.p.visitDate).localeCompare(b.kind === "visit" ? b.v.visitDate : b.p.visitDate));
 
   const mailOff = !mailConfigured() && process.env.VERCEL_ENV === "production";
@@ -164,6 +168,7 @@ function VisitRow({ v }: { v: SchoolVisit }) {
       </td>
       <td>
         <span className={`bo-badge ${TONE[v.status]}`}>{STATUS_LABEL[v.status]}</span>
+        {v.paidAt && <div className="bo-muted">Paga</div>}
       </td>
       <td className="bo-muted">{dateTime(v.createdAt)}</td>
       <td className="bo-act">
@@ -173,50 +178,50 @@ function VisitRow({ v }: { v: SchoolVisit }) {
   );
 }
 
-/** Pré-reserva por preencher: só tem os dados que a equipa registou. */
+/** Pré-reserva: de escola (à espera do formulário) ou de grupo (só os dados registados). */
 function PreRow({ p, today }: { p: SchoolPrebooking; today: string }) {
-  const open = p.status === "enviada";
-  const expired = open && p.visitDate <= today;
+  const group = p.kind === "grupo";
+  const open = p.status === "enviada" || p.status === "marcada";
+  const expired = p.status === "enviada" && p.visitDate <= today;
+  const href = `/backoffice/visitas-escolares/pre-reservas/${p.id}`;
   return (
     <tr>
-      <td>{dateLong(p.visitDate)}</td>
+      <td>
+        <Link href={href}>{dateLong(p.visitDate)}</Link>
+      </td>
       <td className="bo-muted">—</td>
       <td className="bo-muted">
-        À espera do formulário
+        {group ? "Grupo (não escolar)" : "À espera do formulário"}
         <div>
-          {p.email} · {p.locale.toUpperCase()}
+          {p.email}
+          {!group && ` · ${p.locale.toUpperCase()}`}
         </div>
       </td>
-      <td style={{ maxWidth: 280 }}>{p.activity}</td>
-      <td className="num">{p.students}</td>
+      <td style={{ maxWidth: 280 }}>{p.activity ?? <span className="bo-muted">—</span>}</td>
+      <td className="num">
+        {p.students}
+        {group && <div className="bo-muted">pessoas</div>}
+      </td>
       <td>
         <span className="bo-muted" style={{ whiteSpace: "nowrap" }}>{p.phone}</span>
       </td>
       <td>
         <span className={`bo-badge ${open && !expired ? "info" : "mute"}`}>
-          {p.status === "cancelada" ? "Pré-reserva cancelada" : expired ? "Pré-reserva (expirada)" : "Pré-reserva"}
+          {p.status === "cancelada"
+            ? "Pré-reserva cancelada"
+            : expired
+              ? "Pré-reserva (expirada)"
+              : group
+                ? "Pré-reserva de grupo"
+                : "Pré-reserva"}
         </span>
       </td>
       <td className="bo-muted">
         {dateTime(p.createdAt)}
-        <div>{p.sentAt ? `email ${dateTime(p.sentAt)}` : "email não enviado"}</div>
+        {!group && <div>{p.sentAt ? `email ${dateTime(p.sentAt)}` : "email não enviado"}</div>}
       </td>
       <td className="bo-act">
-        {open && !expired && (
-          <div className="bo-row-actions" style={{ flexWrap: "nowrap", whiteSpace: "nowrap" }}>
-            <a className="bo-btn-sm" href={prebookingLink(p)} rel="noopener" target="_blank">
-              Abrir link
-            </a>
-            <form action={resendSchoolPrebooking.bind(null, p.id)}>
-              <button className="bo-btn-sm" type="submit">
-                Reenviar
-              </button>
-            </form>
-            <form action={cancelSchoolPrebooking.bind(null, p.id)}>
-              <ConfirmButton message="Cancelar esta pré-reserva? O link do email deixa de preencher o formulário.">Cancelar</ConfirmButton>
-            </form>
-          </div>
-        )}
+        <EditLink href={href} label={`pré-reserva de ${p.email}`} />
       </td>
     </tr>
   );

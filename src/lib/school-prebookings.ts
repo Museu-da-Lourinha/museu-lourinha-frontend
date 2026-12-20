@@ -37,11 +37,12 @@ export async function prebookingPrefill(token: string): Promise<PrebookingPrefil
       and(
         eq(schoolPrebookings.token, token),
         eq(schoolPrebookings.status, "enviada"),
+        eq(schoolPrebookings.kind, "escola"),
         gt(schoolPrebookings.visitDate, lisbonToday().date),
       ),
     );
   if (!pb) return null;
-  const i = ACTIVITIES.indexOf(pb.activity);
+  const i = pb.activity ? ACTIVITIES.indexOf(pb.activity) : -1;
   return { date: pb.visitDate, students: pb.students, activity: i >= 0 ? i : null, email: pb.email, mobile: pb.phone };
 }
 
@@ -61,8 +62,8 @@ export async function sendPrebookingEmail(pb: SchoolPrebooking) {
   );
   const date = d.charAt(0).toUpperCase() + d.slice(1);
   // A atividade está guardada em PT; no email em inglês usa-se a tradução da mesma posição da lista.
-  const i = ACTIVITIES.indexOf(pb.activity);
-  const activity = i >= 0 ? (tf.raw("activities") as string[])[i] ?? pb.activity : pb.activity;
+  const i = pb.activity ? ACTIVITIES.indexOf(pb.activity) : -1;
+  const activity = i >= 0 ? (tf.raw("activities") as string[])[i] ?? pb.activity! : (pb.activity ?? "");
 
   const rows: [string, string][] = [
     [t("date"), date],

@@ -176,6 +176,13 @@
       "when": 1797791937582,
       "tag": "0024_staff_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797793325683,
+      "tag": "0025_prebooking_groups_notes_payment",
+      "breakpoints": true
     }
   ]
 }

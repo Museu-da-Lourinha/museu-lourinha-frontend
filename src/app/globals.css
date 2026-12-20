@@ -1080,6 +1080,60 @@
     color: var(--muted);
     font-size: 13px;
   }
+  .bo-seg {
+    display: flex;
+    border: 1.5px solid var(--azulao);
+  }
+  .bo-seg button {
+    flex: 1;
+    padding: 8px 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    color: var(--azulao);
+  }
+  .bo-seg button + button {
+    border-left: 1.5px solid var(--azulao);
+  }
+  .bo-seg button[aria-pressed="true"] {
+    background: var(--azulao);
+    color: #fff;
+  }
+  .bo-paybox {
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    background: var(--paper);
+    border-left: 4px solid var(--azulao);
+  }
+  .bo-paybox h3 {
+    margin: 0 0 6px;
+    font-family: var(--display);
+    font-weight: 700;
+    color: var(--azulao);
+  }
+  .bo-paybox p {
+    margin: 0 0 10px;
+  }
+  .bo-notes-list {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .bo-notes-list li {
+    padding: 10px 14px;
+    background: var(--paper);
+    border-left: 3px solid var(--azulao);
+  }
+  .bo-notes-meta {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .bo-notes-body {
+    margin: 0;
+    white-space: pre-wrap;
+  }
   .bo-viewas-banner {
     display: flex;
     flex-wrap: wrap;

@@ -1,9 +1,9 @@
 "use server";
 
-import { and, gte, lte, ne, eq } from "drizzle-orm";
+import { and, count, gte, inArray, lte, ne } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { prebookingNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
 import { externalCalendar, type ExternalEvent } from "@/lib/external-calendar";
 import { portugueseHolidays } from "@/lib/holidays";
@@ -11,7 +11,7 @@ import { weatherForecast, type DayWeather } from "@/lib/weather";
 
 export type CalendarItem =
   | { kind: "visit"; id: string; title: string; time: string; status: string; activity: string; students: number }
-  | { kind: "pre"; id: string; title: string; activity: string; students: number }
+  | { kind: "pre"; id: string; group: boolean; title: string; activity: string | null; students: number; notes: number }
   | { kind: "ext"; id: string; title: string; time: string | null; location: string | null }
   | { kind: "holiday"; id: string; title: string };
 
@@ -47,7 +47,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
     db
       .select()
       .from(schoolPrebookings)
-      .where(and(gte(schoolPrebookings.visitDate, from), lte(schoolPrebookings.visitDate, to), eq(schoolPrebookings.status, "enviada"))),
+      .where(and(gte(schoolPrebookings.visitDate, from), lte(schoolPrebookings.visitDate, to), inArray(schoolPrebookings.status, ["enviada", "marcada"]))),
     ext
       ? ext.events(from, to).then(
           (e): ExternalEvent[] | null => e,
@@ -59,6 +59,17 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
       : Promise.resolve([] as ExternalEvent[]),
     weatherForecast(),
   ]);
+
+  // Nº de notas de cada pré-reserva do mês.
+  const noteCount = new Map<string, number>();
+  if (pres.length) {
+    const rows = await db
+      .select({ id: prebookingNotes.prebookingId, n: count() })
+      .from(prebookingNotes)
+      .where(inArray(prebookingNotes.prebookingId, pres.map((p) => p.id)))
+      .groupBy(prebookingNotes.prebookingId);
+    for (const r of rows) noteCount.set(r.id, Number(r.n));
+  }
 
   const days: CalendarDay[] = [];
   for (let d = 1; d <= last; d++) {
@@ -73,7 +84,15 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
         .map((v) => ({ kind: "visit" as const, id: v.id, title: v.schoolName, time: `${v.arrival}–${v.endTime}`, status: v.status, activity: v.activity, students: v.students })),
       ...pres
         .filter((p) => p.visitDate === date)
-        .map((p) => ({ kind: "pre" as const, id: p.id, title: p.email, activity: p.activity, students: p.students })),
+        .map((p) => ({
+          kind: "pre" as const,
+          id: p.id,
+          group: p.kind === "grupo",
+          title: p.kind === "grupo" ? `Grupo · ${p.email}` : p.email,
+          activity: p.activity,
+          students: p.students,
+          notes: noteCount.get(p.id) ?? 0,
+        })),
     ];
     // Feriados primeiro, depois por hora; sem hora (dia inteiro, pré-reservas) no fim.
     const key = (i: CalendarItem) => (i.kind === "holiday" ? "00" : "time" in i && i.time ? i.time : "99");

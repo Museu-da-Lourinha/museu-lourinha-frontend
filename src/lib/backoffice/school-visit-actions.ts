@@ -1,11 +1,11 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { auditLog, prebookingNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
 import { newPrebookingToken, prebookingLink, sendPrebookingEmail } from "@/lib/school-prebookings";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
@@ -46,6 +46,36 @@ export async function updateSchoolVisit(id: string, _: FormState, f: FormData): 
   revalidatePath("/backoffice/visitas-escolares");
   revalidatePath(`/backoffice/visitas-escolares/${id}`);
   return { ok: "Guardado." };
+}
+
+/**
+ * Pagamento da visita recebido (registado à mão até haver pagamento pela ifthenpay):
+ * o pedido fica pago (e confirmado, se ainda estava pendente) e a pré-reserva
+ * ligada passa a "confirmada" (reserva confirmada). Não envia emails.
+ */
+export async function setSchoolVisitPaid(id: string, paid: boolean) {
+  const staff = await requirePerm("visitas");
+  const db = getDb();
+  const [v] = await db.select().from(schoolVisits).where(eq(schoolVisits.id, id));
+  if (!v) return;
+  if (paid) {
+    await db
+      .update(schoolVisits)
+      .set({ paidAt: new Date(), paidBy: staff.name, ...(v.status === "pendente" ? { status: "confirmada" as const } : {}) })
+      .where(eq(schoolVisits.id, id));
+    await db.update(schoolPrebookings).set({ status: "confirmada" }).where(and(eq(schoolPrebookings.visitId, id), eq(schoolPrebookings.status, "preenchida")));
+  } else {
+    await db.update(schoolVisits).set({ paidAt: null, paidBy: null }).where(eq(schoolVisits.id, id));
+    await db.update(schoolPrebookings).set({ status: "preenchida" }).where(and(eq(schoolPrebookings.visitId, id), eq(schoolPrebookings.status, "confirmada")));
+  }
+  await db.insert(auditLog).values({
+    userId: staff.id,
+    userEmail: staff.email,
+    action: paid ? "school-visit-paid" : "school-visit-unpaid",
+    details: { id, school: v.schoolName },
+  });
+  revalidatePath("/backoffice/visitas-escolares");
+  revalidatePath(`/backoffice/visitas-escolares/${id}`);
 }
 
 /**
@@ -94,39 +124,68 @@ export async function deleteSchoolVisit(id: string) {
 
 /* ---------- Pré-reservas ---------- */
 
+const NOTE_MAX = 2000;
+
+/** Guarda uma nota interna numa pré-reserva (com quem e quando). */
+async function insertNote(prebookingId: string, body: string, staff: { id: string; name: string }) {
+  await getDb().insert(prebookingNotes).values({ prebookingId, body, authorId: staff.id, authorName: staff.name });
+}
+
 /**
- * Nova pré-reserva: guarda os dados e envia à escola o email com o link para o
- * formulário já preenchido. A receção e a Administração podem fazê-lo.
+ * Nova pré-reserva, de dois tipos ("kind"):
+ * - escola: guarda os dados e envia à escola o email com o link para o formulário já preenchido;
+ * - grupo (não escolar, ex.: amigos): só email, telefone e nº de pessoas; não envia email.
+ * Pode levar logo uma primeira nota interna.
  */
 export async function createSchoolPrebooking(_: FormState, f: FormData): Promise<FormState> {
   const staff = await requirePerm("visitas");
+  const kind = str(f, "kind") === "grupo" ? "grupo" : "escola";
   const email = str(f, "email").toLowerCase();
   const phone = str(f, "phone");
   const students = Number(str(f, "students"));
   const visitDate = str(f, "visitDate");
-  const activityIdx = Number(str(f, "activity"));
   const locale = str(f, "locale") === "en" ? "en" : "pt";
+  const note = str(f, "note");
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { error: "Email inválido." };
   if (phone.length < 6 || phone.length > 40) return { error: "Telefone inválido." };
-  if (!Number.isInteger(students) || students < 1 || students > 1000) return { error: "Número de alunos inválido." };
+  if (!Number.isInteger(students) || students < 1 || students > 1000)
+    return { error: kind === "grupo" ? "Número de pessoas inválido." : "Número de alunos inválido." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) return { error: "Escolha a data da visita." };
   if (visitDate <= lisbonToday().date) return { error: "A data da visita tem de ser a partir de amanhã." };
-  const activity = str(f, "activity") === "" ? undefined : ACTIVITIES[activityIdx];
-  if (!activity) return { error: "Escolha a atividade." };
+  if (note.length > NOTE_MAX) return { error: `A nota tem de ter no máximo ${NOTE_MAX} caracteres.` };
+  let activity: string | null = null;
+  if (kind === "escola") {
+    activity = str(f, "activity") === "" ? null : (ACTIVITIES[Number(str(f, "activity"))] ?? null);
+    if (!activity) return { error: "Escolha a atividade." };
+  }
 
   const db = getDb();
   const [pb] = await db
     .insert(schoolPrebookings)
-    .values({ token: newPrebookingToken(), email, phone, students, visitDate, activity, locale, createdBy: staff.email })
+    .values({
+      token: newPrebookingToken(),
+      kind,
+      status: kind === "grupo" ? "marcada" : "enviada",
+      email,
+      phone,
+      students,
+      visitDate,
+      activity,
+      locale,
+      createdBy: staff.email,
+    })
     .returning();
+  if (note) await insertNote(pb.id, note, staff);
   await db.insert(auditLog).values({
     userId: staff.id,
     userEmail: staff.email,
     action: "school-prebooking-create",
-    details: { id: pb.id, email, visitDate, activity },
+    details: { id: pb.id, kind, email, visitDate, activity },
   });
   revalidatePath("/backoffice/visitas-escolares");
+
+  if (kind === "grupo") return { ok: `Pré-reserva de grupo guardada (${students} ${students === 1 ? "pessoa" : "pessoas"}).` };
 
   if (!mailConfigured() && process.env.VERCEL_ENV === "production")
     return { error: `Pré-reserva guardada, mas o envio de emails ainda não está configurado no site. Envie este link à escola: ${prebookingLink(pb)}` };
@@ -141,11 +200,25 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
   return { ok: `Pré-reserva criada e email enviado para ${email}.` };
 }
 
+/** Nota interna numa pré-reserva (fica com o nome de quem a escreveu e a hora). */
+export async function addPrebookingNote(id: string, _: FormState, f: FormData): Promise<FormState> {
+  const staff = await requirePerm("visitas");
+  const body = str(f, "note");
+  if (!body) return { error: "Escreva a nota." };
+  if (body.length > NOTE_MAX) return { error: `A nota tem de ter no máximo ${NOTE_MAX} caracteres.` };
+  const [pb] = await getDb().select({ id: schoolPrebookings.id }).from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
+  if (!pb) return { error: "Pré-reserva não encontrada." };
+  await insertNote(id, body, staff);
+  revalidatePath(`/backoffice/visitas-escolares/pre-reservas/${id}`);
+  revalidatePath("/backoffice/visitas-escolares");
+  return { ok: "Nota guardada." };
+}
+
 export async function resendSchoolPrebooking(id: string) {
   const staff = await requirePerm("visitas");
   const db = getDb();
   const [pb] = await db.select().from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
-  if (!pb || pb.status !== "enviada") return;
+  if (!pb || pb.status !== "enviada" || pb.kind !== "escola") return;
   if (!mailConfigured() && process.env.VERCEL_ENV === "production") return;
   await sendPrebookingEmail(pb);
   await db.update(schoolPrebookings).set({ sentAt: new Date() }).where(eq(schoolPrebookings.id, id));
@@ -159,7 +232,7 @@ export async function cancelSchoolPrebooking(id: string) {
   const [pb] = await db
     .update(schoolPrebookings)
     .set({ status: "cancelada" })
-    .where(and(eq(schoolPrebookings.id, id), eq(schoolPrebookings.status, "enviada")))
+    .where(and(eq(schoolPrebookings.id, id), inArray(schoolPrebookings.status, ["enviada", "marcada"])))
     .returning({ email: schoolPrebookings.email });
   if (pb) await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-cancel", details: { id, email: pb.email } });
   revalidatePath("/backoffice/visitas-escolares");
