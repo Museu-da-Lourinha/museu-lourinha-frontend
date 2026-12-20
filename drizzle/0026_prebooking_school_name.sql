@@ -1,0 +1,1 @@
+ALTER TABLE "school_prebookings" ADD COLUMN "school_name" text;

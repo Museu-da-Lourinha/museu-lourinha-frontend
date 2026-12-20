@@ -88,7 +88,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
           kind: "pre" as const,
           id: p.id,
           group: p.kind === "grupo",
-          title: p.kind === "grupo" ? `Grupo · ${p.email}` : p.email,
+          title: p.kind === "grupo" ? `Grupo · ${p.email}` : (p.schoolName ?? p.email),
           activity: p.activity,
           students: p.students,
           notes: noteCount.get(p.id) ?? 0,

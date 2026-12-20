@@ -7,7 +7,7 @@ import { Select } from "@/components/backoffice/Select";
 
 /**
  * Nova pré-reserva, de escola ou de grupo (não escolar).
- * - Escola: email, telefone, nº de alunos, data e atividade. Ao guardar, a escola recebe
+ * - Escola: nome da escola, email, telefone, nº de alunos, data e atividade. Ao guardar, a escola recebe
  *   um email com o link para o formulário já preenchido.
  * - Grupo (ex.: amigos): só email, telefone e nº de pessoas; não segue email.
  * Nos dois casos pode levar logo uma nota interna.
@@ -51,6 +51,12 @@ export function SchoolPrebookingForm({
         Data da visita
         <input defaultValue={date} min={minDate} name="visitDate" required type="date" />
       </label>
+      {school && (
+        <label>
+          Nome da escola
+          <input autoComplete="off" maxLength={200} minLength={2} name="schoolName" required type="text" />
+        </label>
+      )}
       <label>
         {school ? "Email da escola / professor" : "Email"}
         <input autoComplete="off" maxLength={200} name="email" required type="email" />

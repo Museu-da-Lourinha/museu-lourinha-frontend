@@ -24,6 +24,7 @@ export type PrebookingPrefill = {
   date: string;
   students: number;
   activity: number | null;
+  schoolName: string | null;
   email: string;
   mobile: string;
 };
@@ -43,7 +44,7 @@ export async function prebookingPrefill(token: string): Promise<PrebookingPrefil
     );
   if (!pb) return null;
   const i = pb.activity ? ACTIVITIES.indexOf(pb.activity) : -1;
-  return { date: pb.visitDate, students: pb.students, activity: i >= 0 ? i : null, email: pb.email, mobile: pb.phone };
+  return { date: pb.visitDate, students: pb.students, activity: i >= 0 ? i : null, schoolName: pb.schoolName, email: pb.email, mobile: pb.phone };
 }
 
 const esc = (s: string) =>
@@ -66,6 +67,7 @@ export async function sendPrebookingEmail(pb: SchoolPrebooking) {
   const activity = i >= 0 ? (tf.raw("activities") as string[])[i] ?? pb.activity! : (pb.activity ?? "");
 
   const rows: [string, string][] = [
+    ...(pb.schoolName ? [[tf("fields.schoolName"), pb.schoolName] as [string, string]] : []),
     [t("date"), date],
     [t("activity"), activity],
     [t("students"), String(pb.students)],

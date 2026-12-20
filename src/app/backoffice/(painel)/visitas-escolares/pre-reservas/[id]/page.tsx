@@ -46,6 +46,12 @@ export default async function PreReservaPage({ params }: { params: Promise<{ id:
 
       <div className="bo-section" style={{ maxWidth: 760 }}>
         <dl className="bo-dl">
+          {!group && p.schoolName && (
+            <>
+              <dt>Escola</dt>
+              <dd>{p.schoolName}</dd>
+            </>
+          )}
           <dt>Email</dt>
           <dd>
             <a href={`mailto:${p.email}`}>{p.email}</a>

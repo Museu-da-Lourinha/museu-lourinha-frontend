@@ -191,7 +191,8 @@ function PreRow({ p, today }: { p: SchoolPrebooking; today: string }) {
       </td>
       <td className="bo-muted">—</td>
       <td className="bo-muted">
-        {group ? "Grupo (não escolar)" : "À espera do formulário"}
+        {group ? "Grupo (não escolar)" : p.schoolName ? <strong>{p.schoolName}</strong> : null}
+        {!group && <div>À espera do formulário</div>}
         <div>
           {p.email}
           {!group && ` · ${p.locale.toUpperCase()}`}

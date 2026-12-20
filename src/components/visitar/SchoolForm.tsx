@@ -33,7 +33,7 @@ const FIELDS = {
   ],
 } as const;
 
-type Prefill = { date: string; students: number; activity: number | null; email: string; mobile: string };
+type Prefill = { date: string; students: number; activity: number | null; schoolName: string | null; email: string; mobile: string };
 
 type ErrorCode = "invalid" | "past-date" | "end-before-arrival" | "too-many" | "server";
 const ERROR_KEY: Record<ErrorCode, string> = {

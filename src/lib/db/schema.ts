@@ -555,6 +555,8 @@ export const schoolPrebookings = pgTable(
     token: text("token").notNull().unique(),
     status: schoolPrebookingStatus("status").notNull().default("enviada"),
     kind: text("kind").$type<PrebookingKind>().notNull().default("escola"),
+    /** Nome da escola. Só nas de escola. */
+    schoolName: text("school_name"),
     email: text("email").notNull(),
     phone: text("phone").notNull(),
     /** Nº de alunos (escola) ou de pessoas (grupo). */

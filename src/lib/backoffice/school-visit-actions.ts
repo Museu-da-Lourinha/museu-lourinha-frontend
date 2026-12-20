@@ -155,7 +155,10 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
   if (visitDate <= lisbonToday().date) return { error: "A data da visita tem de ser a partir de amanhã." };
   if (note.length > NOTE_MAX) return { error: `A nota tem de ter no máximo ${NOTE_MAX} caracteres.` };
   let activity: string | null = null;
+  let schoolName: string | null = null;
   if (kind === "escola") {
+    schoolName = str(f, "schoolName");
+    if (schoolName.length < 2 || schoolName.length > 200) return { error: "Escreva o nome da escola." };
     activity = str(f, "activity") === "" ? null : (ACTIVITIES[Number(str(f, "activity"))] ?? null);
     if (!activity) return { error: "Escolha a atividade." };
   }
@@ -167,6 +170,7 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
       token: newPrebookingToken(),
       kind,
       status: kind === "grupo" ? "marcada" : "enviada",
+      schoolName,
       email,
       phone,
       students,
@@ -181,7 +185,7 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
     userId: staff.id,
     userEmail: staff.email,
     action: "school-prebooking-create",
-    details: { id: pb.id, kind, email, visitDate, activity },
+    details: { id: pb.id, kind, schoolName, email, visitDate, activity },
   });
   revalidatePath("/backoffice/visitas-escolares");
 
