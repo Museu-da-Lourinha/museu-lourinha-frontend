@@ -3288,6 +3288,18 @@
       align-self: start;
     }
   }
+  /* Calendário direto na página Início. */
+  .bo-cal-inline {
+    margin-top: 32px;
+    padding: 20px 24px 24px;
+    background: #fff;
+    border-top: 4px solid var(--azulao);
+  }
+  @media (max-width: 640px) {
+    .bo-cal-inline {
+      padding: 14px 12px 18px;
+    }
+  }
   .bo-cal-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
