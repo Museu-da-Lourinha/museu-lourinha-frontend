@@ -46,8 +46,11 @@ export const SchoolVisitInput = z.object({
   email: z.email().max(200),
   accept: z.literal(true),
   locale: z.enum(["pt", "en"]),
-  /** Armadilha para robôs: tem de vir vazio. */
-  website: z.string().max(0).optional(),
+  /**
+   * Armadilha para robôs: tem de vir vazio. Não se chama "website": o Chrome
+   * preenchia-o com o preenchimento automático e o pedido era recusado.
+   */
+  sf_hp: z.string().max(0).optional(),
   /** Token da pré-reserva (link enviado pelo Museu), se o formulário veio daí. */
   pre: z.string().trim().max(64).optional(),
 });

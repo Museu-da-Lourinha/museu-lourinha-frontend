@@ -222,7 +222,7 @@ export function SchoolVisitDialog({
                 )}
                 {group("contact", <div className="grid2">{FIELDS.contact.map(field)}</div>)}
                 {/* Armadilha para robôs: invisível e fora do Tab. */}
-                <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sf-hp" />
+                <input name="sf_hp" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sf-hp" />
                 <div className="decl">
                   <h4>{t("declTitle")}</h4>
                   {(t.raw("decl") as string[]).map((p) => (
@@ -234,7 +234,7 @@ export function SchoolVisitDialog({
                 </div>
                 {error && (
                   <p className="sf-error" id={`${uid}-err`} role="alert" tabIndex={-1}>
-                    {t(`errors.${ERROR_KEY[error.code]}`)}
+                    {t(`errors.${error.code === "invalid" && !error.fields.includes("nif") ? "invalidFields" : ERROR_KEY[error.code]}`)}
                   </p>
                 )}
                 <button className="btn btn-az" type="submit" disabled={state === "sending"} aria-busy={state === "sending"}>

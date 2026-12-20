@@ -480,6 +480,7 @@
         },
         "errors": {
           "invalid": "Please check the highlighted fields (the NIF has 9 digits).",
+          "invalidFields": "Please check the highlighted fields.",
           "pastDate": "The visit date must be tomorrow or later.",
           "endBeforeArrival": "The end time must be after the arrival time.",
           "tooMany": "We have already received several requests from you today. For other bookings, please contact the Museum.",

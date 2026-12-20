@@ -85,7 +85,8 @@ const JoinInput = z
     postalCode: z.string().trim().min(4).max(20),
     city: z.string().trim().min(2).max(100),
     consent: z.literal("on"),
-    website: z.string().max(0).optional(),
+    /** Armadilha para robôs (ver SchoolVisitInput). */
+    sf_hp: z.string().max(0).optional(),
   })
   .refine((v) => v.tier !== "jovem" || v.birthDate, { path: ["birthDate"] });
 

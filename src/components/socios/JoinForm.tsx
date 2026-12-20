@@ -116,7 +116,7 @@ export function JoinForm({ locale, tiers, initialTier, year }: { locale: string;
           </div>
         )}
 
-        <input aria-hidden="true" autoComplete="off" className="sf-hp" name="website" tabIndex={-1} />
+        <input aria-hidden="true" autoComplete="off" className="sf-hp" name="sf_hp" tabIndex={-1} />
         <label className="check">
           <input name="consent" required type="checkbox" {...bad("consent")} />
           <span>{t("consent")}</span>

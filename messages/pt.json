@@ -483,6 +483,7 @@
         },
         "errors": {
           "invalid": "Verifique os campos assinalados (o NIF tem 9 algarismos).",
+          "invalidFields": "Verifique os campos assinalados.",
           "pastDate": "A data da visita tem de ser a partir de amanhã.",
           "endBeforeArrival": "A hora de fim tem de ser depois da hora de chegada.",
           "tooMany": "Já recebemos vários pedidos seus hoje. Para outras marcações, contacte o Museu.",
