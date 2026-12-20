@@ -7,6 +7,8 @@ export async function POST(req: Request) {
   const parsed = SchoolVisitInput.safeParse(body);
   if (!parsed.success) {
     const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? "")))].filter(Boolean);
+    // Só os nomes dos campos (sem valores), para perceber pedidos recusados nos registos.
+    console.warn("[visitas-escolares] pedido recusado", fields.join(","));
     return NextResponse.json({ error: "invalid", fields }, { status: 422 });
   }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;

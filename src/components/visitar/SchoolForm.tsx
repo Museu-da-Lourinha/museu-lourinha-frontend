@@ -235,6 +235,12 @@ export function SchoolVisitDialog({
                 {error && (
                   <p className="sf-error" id={`${uid}-err`} role="alert" tabIndex={-1}>
                     {t(`errors.${error.code === "invalid" && !error.fields.includes("nif") ? "invalidFields" : ERROR_KEY[error.code]}`)}
+                    {error.code === "invalid" && error.fields.length > 0 && (
+                      <>
+                        {" "}
+                        ({error.fields.map((k) => (k === "accept" ? t("declTitle") : t.has(`fields.${k}`) ? t(`fields.${k}`) : k)).join(", ")})
+                      </>
+                    )}
                   </p>
                 )}
                 <button className="btn btn-az" type="submit" disabled={state === "sending"} aria-busy={state === "sending"}>
