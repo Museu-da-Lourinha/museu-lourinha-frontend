@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -31,15 +32,14 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
         <CreateUserForm />
       </div>
       <div className="bo-section bo-scroll">
-        <table className="bo-table">
+        <table className="bo-table bo-users">
           <thead>
             <tr>
-              <th>Nome</th>
-              <th>Email</th>
+              <th>Pessoa</th>
               <th>Papel</th>
               <th>Estado</th>
               <th>Criada</th>
-              <th>Password</th>
+              <th aria-label="Ações" />
             </tr>
           </thead>
           <tbody>
@@ -47,56 +47,67 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
               const self = u.id === me.id;
               const isAdmin = u.role === "admin";
               return (
-                <tr key={u.id}>
+                <tr className={u.banned ? "is-blocked" : undefined} key={u.id}>
                   <td>
-                    {u.name}
+                    <strong>{u.name}</strong>
                     {self && <span className="bo-muted"> (eu)</span>}
+                    <span className="bo-users-email">{u.email}</span>
                   </td>
-                  <td>{u.email}</td>
-                  <td>
-                    {isAdmin ? "Administração" : "Receção"}
-                    {!self && (
-                      <form action={setStaffRole.bind(null, u.id, isAdmin ? "user" : "admin")}>
-                        <button className="bo-btn-sm" type="submit">
-                          {isAdmin ? "Passar a receção" : "Passar a administração"}
-                        </button>
-                      </form>
-                    )}
-                  </td>
+                  <td>{isAdmin ? "Administração" : "Receção"}</td>
                   <td>
                     <span className={`bo-badge ${u.banned ? "bad" : "ok"}`}>{u.banned ? "Bloqueada" : "Ativa"}</span>
-                    {!self && (
-                      <form action={setStaffBlocked.bind(null, u.id, !u.banned)}>
-                        <button className={`bo-btn-sm${u.banned ? "" : " bad"}`} type="submit">
-                          {u.banned ? "Desbloquear" : "Bloquear"}
-                        </button>
-                      </form>
-                    )}
                   </td>
                   <td className="bo-muted">{dateTime(u.createdAt)}</td>
-                  <td>
-                    {!u.banned && !self && (
-                      <form action={sendStaffPasswordLink.bind(null, u.id)}>
-                        <button className="bo-btn-sm" title="A pessoa recebe um email para escolher uma nova password" type="submit">
-                          Enviar link
-                        </button>
-                      </form>
+                  <td className="bo-users-actions">
+                    {self ? (
+                      <Link href="/backoffice/password">Alterar a minha password</Link>
+                    ) : (
+                      <details className="bo-rowmenu">
+                        <summary>Gerir</summary>
+                        <div className="bo-rowmenu-panel">
+                          {!u.banned && (
+                            <div className="bo-rowmenu-group">
+                              <span className="bo-rowmenu-label">Password</span>
+                              <form action={sendStaffPasswordLink.bind(null, u.id)}>
+                                <button className="bo-btn-sm" type="submit">
+                                  Enviar link por email
+                                </button>
+                              </form>
+                              <form action={resetStaffPassword.bind(null, u.id)} className="bo-rowmenu-inline">
+                                <input
+                                  aria-label={`Password temporária para ${u.email}`}
+                                  autoComplete="off"
+                                  minLength={10}
+                                  name="password"
+                                  placeholder="ou password temporária"
+                                  required
+                                  type="text"
+                                />
+                                <button className="bo-btn-sm" type="submit">
+                                  Definir
+                                </button>
+                              </form>
+                            </div>
+                          )}
+                          <div className="bo-rowmenu-group">
+                            <span className="bo-rowmenu-label">Papel</span>
+                            <form action={setStaffRole.bind(null, u.id, isAdmin ? "user" : "admin")}>
+                              <button className="bo-btn-sm" type="submit">
+                                {isAdmin ? "Passar a receção" : "Passar a administração"}
+                              </button>
+                            </form>
+                          </div>
+                          <div className="bo-rowmenu-group">
+                            <span className="bo-rowmenu-label">Acesso</span>
+                            <form action={setStaffBlocked.bind(null, u.id, !u.banned)}>
+                              <button className={`bo-btn-sm${u.banned ? "" : " bad"}`} type="submit">
+                                {u.banned ? "Desbloquear" : "Bloquear"}
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      </details>
                     )}
-                    <form action={resetStaffPassword.bind(null, u.id)} style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                      <input
-                        aria-label={`Password temporária para ${u.email}`}
-                        autoComplete="off"
-                        minLength={10}
-                        name="password"
-                        placeholder="Password temporária"
-                        required
-                        style={{ width: 170 }}
-                        type="text"
-                      />
-                      <button className="bo-btn-sm" title="A pessoa tem de a trocar no próximo login" type="submit">
-                        Definir
-                      </button>
-                    </form>
                   </td>
                 </tr>
               );
