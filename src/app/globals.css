@@ -3394,13 +3394,18 @@
     border-color: #c9b400;
     background-color: #c9b400;
   }
-  .k-outlook {
+  .k-ext {
     border-color: #0f6cbd;
     background-color: #0f6cbd;
   }
+  .k-holiday {
+    border-color: var(--laranja, #d25e39);
+    background-color: var(--laranja, #d25e39);
+  }
   .bo-cal-chip.k-visit,
   .bo-cal-chip.k-pre,
-  .bo-cal-chip.k-outlook,
+  .bo-cal-chip.k-ext,
+  .bo-cal-chip.k-holiday,
   .bo-cal-list li {
     background-color: #fff;
   }

@@ -5,21 +5,28 @@ import { requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
-import { outlookConfigured, outlookEvents, type OutlookEvent } from "@/lib/outlook";
+import { externalCalendar, type ExternalEvent } from "@/lib/external-calendar";
+import { portugueseHolidays } from "@/lib/holidays";
 import { weatherForecast, type DayWeather } from "@/lib/weather";
 
 export type CalendarItem =
   | { kind: "visit"; id: string; title: string; time: string; status: string; activity: string; students: number }
   | { kind: "pre"; id: string; title: string; activity: string; students: number }
-  | { kind: "outlook"; id: string; title: string; time: string | null; location: string | null };
+  | { kind: "ext"; id: string; title: string; time: string | null; location: string | null }
+  | { kind: "holiday"; id: string; title: string };
 
 /** `weather` só existe nos próximos 16 dias (previsão do Open-Meteo). */
 export type CalendarDay = { date: string; tides: LowTideWindow[]; weather: DayWeather | null; items: CalendarItem[] };
-export type CalendarMonth = { month: string; days: CalendarDay[]; outlook: "on" | "off" | "error" };
+export type CalendarMonth = {
+  month: string;
+  days: CalendarDay[];
+  /** Calendário externo (Google Calendar ou Outlook): nome e estado. */
+  external: { name: string | null; status: "on" | "off" | "error" };
+};
 
 /**
  * Um mês do calendário do backoffice: visitas escolares, pré-reservas,
- * eventos do Outlook (se ligado), janelas de maré baixa e previsão do tempo de cada dia.
+ * feriados, eventos do calendário externo (Google ou Outlook, se ligado), janelas de maré baixa e previsão do tempo de cada dia.
  */
 export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   await requireStaff();
@@ -29,8 +36,10 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   const from = `${month}-01`;
   const to = `${month}-${String(last).padStart(2, "0")}`;
   const db = getDb();
+  const ext = externalCalendar();
+  const holidays = portugueseHolidays(y);
 
-  const [visits, pres, outlook, weather] = await Promise.all([
+  const [visits, pres, external, weather] = await Promise.all([
     db
       .select()
       .from(schoolVisits)
@@ -39,15 +48,15 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
       .select()
       .from(schoolPrebookings)
       .where(and(gte(schoolPrebookings.visitDate, from), lte(schoolPrebookings.visitDate, to), eq(schoolPrebookings.status, "enviada"))),
-    outlookConfigured()
-      ? outlookEvents(from, to).then(
-          (e): OutlookEvent[] | null => e,
+    ext
+      ? ext.events(from, to).then(
+          (e): ExternalEvent[] | null => e,
           (err) => {
-            console.error("[calendário] Outlook falhou", err);
+            console.error(`[calendário] ${ext.name} falhou`, err);
             return null;
           },
         )
-      : Promise.resolve([] as OutlookEvent[]),
+      : Promise.resolve([] as ExternalEvent[]),
     weatherForecast(),
   ]);
 
@@ -55,9 +64,10 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
     const items: CalendarItem[] = [
-      ...(outlook ?? [])
+      ...holidays.filter(([h]) => h === date).map(([h, name]) => ({ kind: "holiday" as const, id: h, title: name })),
+      ...(external ?? [])
         .filter((e) => e.date === date)
-        .map((e) => ({ kind: "outlook" as const, id: e.id, title: e.subject, time: e.allDay ? null : `${e.start}–${e.end}`, location: e.location })),
+        .map((e) => ({ kind: "ext" as const, id: e.id, title: e.subject, time: e.allDay ? null : `${e.start}–${e.end}`, location: e.location })),
       ...visits
         .filter((v) => v.visitDate === date)
         .map((v) => ({ kind: "visit" as const, id: v.id, title: v.schoolName, time: `${v.arrival}–${v.endTime}`, status: v.status, activity: v.activity, students: v.students })),
@@ -65,8 +75,10 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
         .filter((p) => p.visitDate === date)
         .map((p) => ({ kind: "pre" as const, id: p.id, title: p.email, activity: p.activity, students: p.students })),
     ];
-    items.sort((a, b) => ("time" in a && a.time ? a.time : "99").localeCompare("time" in b && b.time ? b.time : "99"));
+    // Feriados primeiro, depois por hora; sem hora (dia inteiro, pré-reservas) no fim.
+    const key = (i: CalendarItem) => (i.kind === "holiday" ? "00" : "time" in i && i.time ? i.time : "99");
+    items.sort((a, b) => key(a).localeCompare(key(b)));
     days.push({ date, tides: lowTideWindows(date), weather: weather[date] ?? null, items });
   }
-  return { month, days, outlook: !outlookConfigured() ? "off" : outlook ? "on" : "error" };
+  return { month, days, external: { name: ext?.name ?? null, status: !ext ? "off" : external ? "on" : "error" } };
 }

@@ -8,7 +8,9 @@
  * mostra só os dados do site.
  */
 
-export type OutlookEvent = { id: string; subject: string; date: string; start: string | null; end: string | null; allDay: boolean; location: string | null };
+import type { ExternalEvent } from "@/lib/external-calendar";
+
+export type OutlookEvent = ExternalEvent;
 
 export const outlookConfigured = () =>
   Boolean(process.env.MS_TENANT_ID && process.env.MS_CLIENT_ID && process.env.MS_CLIENT_SECRET && process.env.MS_CALENDAR_USER);

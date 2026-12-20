@@ -200,12 +200,21 @@ export function CalendarDialog({
             <li>
               <i className="k-pre" /> Pré-reserva
             </li>
+            {data?.external.name && (
+              <li>
+                <i className="k-ext" /> {data.external.name}
+              </li>
+            )}
             <li>
-              <i className="k-outlook" /> Outlook
+              <i className="k-holiday" /> Feriado
             </li>
           </ul>
-          {data?.outlook === "off" && <p className="bo-muted bo-cal-note">O calendário do Outlook ainda não está ligado: por agora aparecem só as visitas e as pré-reservas.</p>}
-          {data?.outlook === "error" && <p className="bo-msg bad">Não foi possível ler o calendário do Outlook. As visitas e as marés estão atualizadas.</p>}
+          {data?.external.status === "off" && (
+            <p className="bo-muted bo-cal-note">O calendário do Museu ainda não está ligado: por agora aparecem só as visitas, as pré-reservas e os feriados.</p>
+          )}
+          {data?.external.status === "error" && (
+            <p className="bo-msg bad">Não foi possível ler o {data.external.name}. As visitas e as marés estão atualizadas.</p>
+          )}
           {error && <p className="bo-msg bad">Não foi possível carregar o calendário. Tente de novo.</p>}
 
           <div className="bo-cal-body">
@@ -351,7 +360,12 @@ export function CalendarDialog({
                                 <b>Pré-reserva</b> {it.title} · {it.activity} · {it.students} alunos
                               </span>
                             )}
-                            {it.kind === "outlook" && (
+                            {it.kind === "holiday" && (
+                              <span>
+                                <b>Feriado</b> {it.title}
+                              </span>
+                            )}
+                            {it.kind === "ext" && (
                               <span>
                                 <b>{it.time ?? "Dia inteiro"}</b> {it.title}
                                 {it.location ? ` · ${it.location}` : ""}
