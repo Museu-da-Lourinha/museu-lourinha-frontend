@@ -18,8 +18,8 @@ export function CreateUserForm() {
           <input name="email" required type="email" />
         </label>
         <label>
-          Password inicial
-          <input minLength={10} name="password" required type="text" />
+          Password temporária (opcional)
+          <input autoComplete="off" minLength={10} name="password" placeholder="Em branco = convite" type="text" />
         </label>
         <label>
           Papel
@@ -29,6 +29,10 @@ export function CreateUserForm() {
           Criar conta
         </button>
       </div>
+      <p className="bo-muted">
+        Sem password temporária, a pessoa recebe um email para escolher a sua (válido 72 horas). Com password temporária (para quem não
+        tem acesso ao email), tem de a trocar no primeiro login.
+      </p>
       {state.error && <p className="bo-msg bad">{state.error}</p>}
       {state.ok && <p className="bo-msg ok">{state.ok}</p>}
     </form>

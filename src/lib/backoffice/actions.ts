@@ -1,10 +1,12 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
+import { LINK_HOURS, createPasswordToken, sendPasswordLinkEmail } from "@/lib/auth/password-links";
 import { requireAdmin, requireSignedIn, requireStaff, type Staff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, orderLines, orders, tickets, user as staffUser } from "@/lib/db/schema";
@@ -196,19 +198,33 @@ export async function createStaffUser(_: unknown, form: FormData): Promise<{ err
   const staff = await requireAdmin();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
-  const password = String(form.get("password") ?? "");
+  const temporary = String(form.get("password") ?? "");
   const role = form.get("role") === "admin" ? "admin" : "user";
-  if (!email || !name || password.length < 10) return { error: "Preencha nome, email e uma password com pelo menos 10 caracteres." };
+  if (!email || !name) return { error: "Preencha o nome e o email." };
+  if (temporary && temporary.length < 10) return { error: "A password temporária tem de ter pelo menos 10 caracteres (ou deixe em branco para enviar um convite)." };
+  // Sem password temporária: a conta fica com uma password aleatória que ninguém conhece,
+  // e a pessoa recebe um convite por email para escolher a sua.
+  const invite = !temporary;
+  const password = temporary || randomBytes(24).toString("base64url");
+  let userId: string;
   try {
     const created = await getAuth().api.createUser({ body: { email, name, password, role }, headers: await headers() });
-    // A password inicial é dada pelo administrador: a pessoa escolhe a sua no primeiro login.
-    await getDb().update(staffUser).set({ mustChangePassword: true }).where(eq(staffUser.id, created.user.id));
+    userId = created.user.id;
+    // A password temporária é dada pelo administrador: a pessoa escolhe a sua no primeiro login.
+    if (!invite) await getDb().update(staffUser).set({ mustChangePassword: true }).where(eq(staffUser.id, userId));
   } catch (e) {
     return { error: `Não foi possível criar: ${(e as Error).message}` };
   }
-  await audit(staff, "user-create", null, { email, role });
+  await audit(staff, "user-create", null, { email, role, invite });
   revalidatePath("/backoffice/utilizadores");
-  return { ok: `Conta criada para ${email}.` };
+  if (!invite) return { ok: `Conta criada para ${email}. No primeiro login vai ter de escolher uma password nova.` };
+  try {
+    await sendPasswordLinkEmail({ name, email }, await createPasswordToken(userId, LINK_HOURS.invite), "invite");
+  } catch (e) {
+    console.error("[backoffice] convite não enviado:", (e as Error).message);
+    return { error: `Conta criada, mas o email de convite falhou. Use "Enviar link" outra vez ou defina uma password temporária.` };
+  }
+  return { ok: `Conta criada. ${email} recebeu um email para escolher a password (válido ${LINK_HOURS.invite} horas).` };
 }
 
 export async function setStaffRole(userId: string, role: "admin" | "user") {
@@ -243,6 +259,16 @@ export async function resetStaffPassword(userId: string, form: FormData) {
   }
   await audit(staff, "user-password", null, { userId });
   revalidatePath("/backoffice/utilizadores");
+}
+
+/** Envia à pessoa um link para escolher uma nova password (o administrador nunca a conhece). */
+export async function sendStaffPasswordLink(userId: string): Promise<void> {
+  const staff = await requireAdmin();
+  const [u] = await getDb().select().from(staffUser).where(eq(staffUser.id, userId));
+  if (!u || u.banned) return;
+  await sendPasswordLinkEmail(u, await createPasswordToken(u.id, LINK_HOURS.admin), "admin");
+  await audit(staff, "user-password-link", null, { userId });
+  redirect(`/backoffice/utilizadores?link=${encodeURIComponent(u.email)}`);
 }
 
 /* ---------- Esqueci-me da password (sem sessão) ---------- */

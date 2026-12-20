@@ -3,14 +3,15 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
 import { dateTime } from "@/lib/backoffice/format";
-import { resetStaffPassword, setStaffBlocked, setStaffRole } from "@/lib/backoffice/actions";
+import { resetStaffPassword, sendStaffPasswordLink, setStaffBlocked, setStaffRole } from "@/lib/backoffice/actions";
 import { CreateUserForm } from "@/components/backoffice/CreateUserForm";
 
 export const metadata = { title: "Utilizadores" };
 
 /** Contas do backoffice (só administração). */
-export default async function UtilizadoresPage() {
+export default async function UtilizadoresPage({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
   const me = await requireAdmin();
+  const linkSentTo = (await searchParams).link;
   const users = await getDb().select().from(user).orderBy(desc(user.createdAt));
 
   return (
@@ -20,6 +21,11 @@ export default async function UtilizadoresPage() {
         <strong>Receção</strong>: check-in, encomendas, fatura e reenvio de emails. <strong>Administração</strong>: tudo, incluindo
         reembolsos e contas.
       </p>
+      {linkSentTo && (
+        <p className="bo-msg ok" role="status">
+          Link enviado para {linkSentTo} (válido 24 horas).
+        </p>
+      )}
       <div className="bo-section">
         <h2 className="bo-h2">Nova conta</h2>
         <CreateUserForm />
@@ -33,7 +39,7 @@ export default async function UtilizadoresPage() {
               <th>Papel</th>
               <th>Estado</th>
               <th>Criada</th>
-              <th>Nova password</th>
+              <th>Password</th>
             </tr>
           </thead>
           <tbody>
@@ -69,10 +75,26 @@ export default async function UtilizadoresPage() {
                   </td>
                   <td className="bo-muted">{dateTime(u.createdAt)}</td>
                   <td>
-                    <form action={resetStaffPassword.bind(null, u.id)} style={{ display: "flex", gap: 6 }}>
-                      <input aria-label={`Nova password para ${u.email}`} minLength={10} name="password" required style={{ width: 150 }} type="text" />
-                      <button className="bo-btn-sm" type="submit">
-                        Mudar
+                    {!u.banned && !self && (
+                      <form action={sendStaffPasswordLink.bind(null, u.id)}>
+                        <button className="bo-btn-sm" title="A pessoa recebe um email para escolher uma nova password" type="submit">
+                          Enviar link
+                        </button>
+                      </form>
+                    )}
+                    <form action={resetStaffPassword.bind(null, u.id)} style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                      <input
+                        aria-label={`Password temporária para ${u.email}`}
+                        autoComplete="off"
+                        minLength={10}
+                        name="password"
+                        placeholder="Password temporária"
+                        required
+                        style={{ width: 170 }}
+                        type="text"
+                      />
+                      <button className="bo-btn-sm" title="A pessoa tem de a trocar no próximo login" type="submit">
+                        Definir
                       </button>
                     </form>
                   </td>
