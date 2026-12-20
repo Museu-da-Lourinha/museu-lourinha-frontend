@@ -150,6 +150,9 @@
     "close": "Close"
   },
   "HomePage": {
+    "meta": {
+      "description": "One of Europe's largest collections of Upper Jurassic dinosaurs, with archaeology and ethnography galleries and the Jurassic Garden, in the centre of Lourinhã."
+    },
     "hero": {
       "aria": "Museum image gallery",
       "title": "In the heart of Lourinhã lives a guardian of time: Museu da Lourinhã.",

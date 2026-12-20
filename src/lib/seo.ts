@@ -154,7 +154,7 @@ function yearHours(year: number) {
 }
 
 /** Grafo do Museu (Organization + Museum/TouristAttraction + WebSite), igual em todas as páginas. */
-export function siteJsonLd(locale: string) {
+export function siteJsonLd(locale: string, description?: string) {
   const base = publicSiteUrl();
   const sameAs = ["https://facebook.com/museudalourinha", "https://instagram.com/museulourinha"];
   const address = {
@@ -188,6 +188,7 @@ export function siteJsonLd(locale: string) {
         "@type": ["Museum", "TouristAttraction"],
         "@id": `${base}/#museum`,
         name: SITE_NAME,
+        ...(description ? { description } : {}),
         url: `${base}/${locale}`,
         image: `${base}${DEFAULT_SHARE_IMAGE.url}`,
         logo: `${base}/img/logo-azulao.png`,

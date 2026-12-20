@@ -150,6 +150,9 @@
     "close": "Fechar"
   },
   "HomePage": {
+    "meta": {
+      "description": "Uma das maiores coleções de dinossauros do Jurássico Superior da Europa, com salas de arqueologia e etnografia e o Jardim Jurássico, no centro da Lourinhã."
+    },
     "hero": {
       "aria": "Galeria de imagens do museu",
       "title": "No coração da Lourinhã, vive um guardião do tempo: o Museu da Lourinhã.",

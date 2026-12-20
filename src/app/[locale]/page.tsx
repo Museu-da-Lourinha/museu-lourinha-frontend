@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { excerpt, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import { PageMotion } from "@/components/site/SiteMotion";
@@ -10,11 +10,11 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
-/** Descrição a partir do texto do hero (copy do Museu). */
+/** Descrição para o Google (texto aprovado em 20/12/2026; o hero não muda). */
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "HomePage" });
-  return pageMetadata({ locale, path: "", description: excerpt(t("hero.title"), t("hero.p1"), t("hero.p2")) });
+  return pageMetadata({ locale, path: "", description: t("meta.description") });
 }
 
 export default async function HomePage({ params }: Props) {

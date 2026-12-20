@@ -11,7 +11,7 @@ import { Lightbox } from "@/components/site/Lightbox";
 import { JsonLd } from "@/components/site/JsonLd";
 import { shopIsOpen } from "@/lib/shop/store.server";
 import { SITE_V2 } from "@/lib/features";
-import { DEFAULT_SHARE_IMAGE, SITE_NAME, excerpt, isIndexable, publicSiteUrl, siteJsonLd } from "@/lib/seo";
+import { DEFAULT_SHARE_IMAGE, SITE_NAME, isIndexable, publicSiteUrl, siteJsonLd } from "@/lib/seo";
 
 type Props = {
   children: React.ReactNode;
@@ -29,7 +29,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "HomePage" });
-  const description = excerpt(t("hero.title"), t("hero.p1"), t("hero.p2"));
+  const description = t("meta.description");
   return {
     title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
     description,
@@ -55,11 +55,12 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const tHome = await getTranslations({ locale, namespace: "HomePage" });
   const shopOpen = SITE_V2 && (await shopIsOpen());
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <JsonLd data={siteJsonLd(locale)} />
+      <JsonLd data={siteJsonLd(locale, tHome("meta.description"))} />
       <SiteHeader shopOpen={shopOpen} />
       <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter shopOpen={shopOpen} />
