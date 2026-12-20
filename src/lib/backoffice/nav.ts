@@ -23,7 +23,6 @@ export type NavGroup = {
 export const BACKOFFICE_NAV: NavGroup[] = [
   {
     key: "estatisticas",
-    v2: true,
     label: "Estatísticas",
     flat: true,
     items: [{ href: "/backoffice/estatisticas", label: "Estatísticas", perm: "estatisticas" }],

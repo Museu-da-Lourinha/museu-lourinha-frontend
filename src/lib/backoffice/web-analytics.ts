@@ -4,16 +4,16 @@
  *
  * Variáveis de ambiente:
  * - VERCEL_ANALYTICS_TOKEN: token de acesso da Vercel (obrigatório)
- * - VERCEL_ANALYTICS_PROJECT / VERCEL_ANALYTICS_TEAM: opcionais (por omissão, o projeto do site)
+ * - VERCEL_ANALYTICS_PROJECT / VERCEL_ANALYTICS_TEAM: opcionais (por omissão, o projeto museu-lourinha da equipa do Museu)
  *
  * Limites do plano: no Hobby só há o último mês de dados; no Pro, 12 meses.
  */
 
 const API = "https://api.vercel.com/v1/query/web-analytics";
 const PROJECT =
-  process.env.VERCEL_ANALYTICS_PROJECT ?? "prj_eUEHALthUI9pWkggyfZEMFJQV5EN";
+  process.env.VERCEL_ANALYTICS_PROJECT ?? "prj_vcfLSmbVfA9mwiEoO7pS1zqK2cPh";
 const TEAM =
-  process.env.VERCEL_ANALYTICS_TEAM ?? "team_KwtOxZdQyaIdTVtx0sU7NX4g";
+  process.env.VERCEL_ANALYTICS_TEAM ?? "team_UOu7smsxEATE3oPq6iuCieEU";
 
 export type Range = { from: string; to: string };
 export type Visits = { pageviews: number; visitors: number };
@@ -116,7 +116,9 @@ export async function visitsBy(
     "visits/aggregate",
     {
       since: r.from,
-      until: r.to,
+      // Nos agrupamentos por dimensão a API lê "until" (só data) como 01:00 desse dia, e o
+      // último dia ficava de fora; com o dia seguinte entra inteiro.
+      until: nextDay(r.to),
       by: dim,
       limit: String(limit),
     },

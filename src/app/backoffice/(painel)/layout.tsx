@@ -5,6 +5,7 @@ import { user } from "@/lib/db/auth-schema";
 import { setViewAs, signOut } from "@/lib/backoffice/actions";
 import { navFor } from "@/lib/backoffice/nav";
 import { Sidebar } from "@/components/backoffice/Sidebar";
+import { NoStatsMarker } from "@/components/backoffice/NoStatsMarker";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function PainelLayout({ children }: { children: React.React
   const who = staff.viewingAs ?? ROLE_LABEL[staff.role];
   return (
     <div className="bo-shell">
+      <NoStatsMarker />
       <Sidebar
         groups={navFor(staff.can, staff.isAdmin)}
         signOut={signOut}

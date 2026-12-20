@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requirePerm } from "@/lib/auth/session";
+import { SITE_V2 } from "@/lib/features";
 import {
   activityStats,
   defaultPeriod,
@@ -21,6 +22,8 @@ export const metadata = { title: "Estatísticas" };
 type Props = { searchParams: Promise<{ dias?: string }> };
 
 const PERIODS = [7, 30, 90, 365];
+/** Dia em que o site novo ficou online em museulourinha.org: nada antes disto conta. */
+const LAUNCH = "2026-12-20";
 const num = (n: number) => new Intl.NumberFormat("pt-PT").format(n);
 const pct = (a: number, b: number) =>
   b
@@ -65,8 +68,10 @@ const EN = "startswith(requestPath, '/en')";
 export default async function EstatisticasPage({ searchParams }: Props) {
   await requirePerm("estatisticas");
   const { dias } = await searchParams;
-  const days = PERIODS.includes(Number(dias)) ? Number(dias) : 30;
-  const period = defaultPeriod(days);
+  // Por omissão: desde o lançamento. Os outros períodos também nunca começam antes dele.
+  const days = PERIODS.includes(Number(dias)) ? Number(dias) : null;
+  const raw = defaultPeriod(days ?? 365);
+  const period = days && raw.from > LAUNCH ? raw : { from: LAUNCH, to: raw.to };
   const on = analyticsConfigured();
 
   // No plano gratuito a Vercel só dá os últimos N dias: as visitas ficam nesse limite.
@@ -120,7 +125,7 @@ export default async function EstatisticasPage({ searchParams }: Props) {
     <>
       <h1 className="bo-h1">Estatísticas</h1>
       <p className="bo-sub">
-        Últimos{" "}
+        {days === null ? <strong>Desde o lançamento</strong> : <Link href="/backoffice/estatisticas">Desde o lançamento</Link>} · Últimos{" "}
         {PERIODS.map((d, i) => (
           <span key={d}>
             {i > 0 && " · "}
@@ -132,13 +137,14 @@ export default async function EstatisticasPage({ searchParams }: Props) {
           </span>
         ))}{" "}
         · {dateLong(period.from)} a {dateLong(period.to)}
+        {period.from === LAUNCH && " (o site novo está online desde 20/12/2026)"}
       </p>
 
       {!on && (
         <p className="bo-msg warn" style={{ marginBottom: 20 }}>
           As visitas ao site ainda não aparecem: falta ligar o Vercel Web
-          Analytics a esta página (token da Vercel). Os números da bilheteira e
-          das visitas escolares já estão abaixo.
+          Analytics a esta página (token da Vercel). Os números das visitas
+          escolares já estão abaixo.
         </p>
       )}
       {on && total.ok && clamped && (
@@ -281,113 +287,120 @@ export default async function EstatisticasPage({ searchParams }: Props) {
         </>
       )}
 
-      <h2 className="bo-h2 bo-stats-title">Bilheteira</h2>
-      <div className="bo-kpis">
-        <div className="bo-kpi">
-          <span>Receita</span>
-          <strong>{eur(sales.totals.revenue)}</strong>
-        </div>
-        <div className="bo-kpi">
-          <span>Encomendas pagas</span>
-          <strong>{num(sales.totals.orders)}</strong>
-        </div>
-        <div className="bo-kpi">
-          <span>Bilhetes (pessoas)</span>
-          <strong>{num(sales.totals.seats)}</strong>
-        </div>
-        <div className="bo-kpi">
-          <span>Entradas registadas</span>
-          <strong>{num(activity.checkins)}</strong>
-        </div>
-      </div>
+      {SITE_V2 && (
+        <>
+          <h2 className="bo-h2 bo-stats-title">Bilheteira</h2>
+          <div className="bo-kpis">
+            <div className="bo-kpi">
+              <span>Receita</span>
+              <strong>{eur(sales.totals.revenue)}</strong>
+            </div>
+            <div className="bo-kpi">
+              <span>Encomendas pagas</span>
+              <strong>{num(sales.totals.orders)}</strong>
+            </div>
+            <div className="bo-kpi">
+              <span>Bilhetes (pessoas)</span>
+              <strong>{num(sales.totals.seats)}</strong>
+            </div>
+            <div className="bo-kpi">
+              <span>Entradas registadas</span>
+              <strong>{num(activity.checkins)}</strong>
+            </div>
+          </div>
 
-      <div className="bo-grid2 bo-gap">
-        <div className="bo-section">
-          <h2 className="bo-h2">Do site à compra</h2>
-          <table className="bo-table">
-            <tbody>
-              <tr>
-                <td>Visitantes do site</td>
-                <td className="num">{total.ok ? num(visitors) : "—"}</td>
-                <td className="num bo-muted" />
-              </tr>
-              <tr>
-                <td>Visitantes que abriram a Bilheteira</td>
-                <td className="num">
-                  {bilheteira.ok ? num(ticketVisitors) : "—"}
-                </td>
-                <td className="num bo-muted">
-                  {bilheteira.ok && total.ok
-                    ? pct(ticketVisitors, visitors)
-                    : ""}
-                </td>
-              </tr>
-              <tr>
-                <td>Encomendas iniciadas</td>
-                <td className="num">{num(activity.ordersCreated.all)}</td>
-                <td className="num bo-muted">
-                  {bilheteira.ok
-                    ? pct(activity.ordersCreated.all, ticketVisitors)
-                    : ""}
-                </td>
-              </tr>
-              <tr>
-                <td>Encomendas pagas</td>
-                <td className="num">{num(activity.ordersCreated.paid)}</td>
-                <td className="num bo-muted">
-                  {pct(activity.ordersCreated.paid, activity.ordersCreated.all)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="bo-muted bo-stats-note">
-            A percentagem compara cada passo com o anterior.
-          </p>
-        </div>
-        <div className="bo-section">
-          <h2 className="bo-h2">Por visita</h2>
-          <table className="bo-table">
-            <thead>
-              <tr>
-                <th>Visita</th>
-                <th className="num">Pessoas</th>
-                <th className="num">Receita</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sales.byProduct.map((p) => (
-                <tr key={p.product}>
-                  <td>{p.name}</td>
-                  <td className="num">{num(p.seats)}</td>
-                  <td className="num">{eur(p.revenue)}</td>
-                </tr>
-              ))}
-              {!sales.byProduct.length && (
-                <tr>
-                  <td className="bo-muted" colSpan={3}>
-                    Sem vendas neste período.
-                  </td>
-                </tr>
+          <div className="bo-grid2 bo-gap">
+            <div className="bo-section">
+              <h2 className="bo-h2">Do site à compra</h2>
+              <table className="bo-table">
+                <tbody>
+                  <tr>
+                    <td>Visitantes do site</td>
+                    <td className="num">{total.ok ? num(visitors) : "—"}</td>
+                    <td className="num bo-muted" />
+                  </tr>
+                  <tr>
+                    <td>Visitantes que abriram a Bilheteira</td>
+                    <td className="num">
+                      {bilheteira.ok ? num(ticketVisitors) : "—"}
+                    </td>
+                    <td className="num bo-muted">
+                      {bilheteira.ok && total.ok
+                        ? pct(ticketVisitors, visitors)
+                        : ""}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Encomendas iniciadas</td>
+                    <td className="num">{num(activity.ordersCreated.all)}</td>
+                    <td className="num bo-muted">
+                      {bilheteira.ok
+                        ? pct(activity.ordersCreated.all, ticketVisitors)
+                        : ""}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Encomendas pagas</td>
+                    <td className="num">{num(activity.ordersCreated.paid)}</td>
+                    <td className="num bo-muted">
+                      {pct(
+                        activity.ordersCreated.paid,
+                        activity.ordersCreated.all,
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="bo-muted bo-stats-note">
+                A percentagem compara cada passo com o anterior.
+              </p>
+            </div>
+            <div className="bo-section">
+              <h2 className="bo-h2">Por visita</h2>
+              <table className="bo-table">
+                <thead>
+                  <tr>
+                    <th>Visita</th>
+                    <th className="num">Pessoas</th>
+                    <th className="num">Receita</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sales.byProduct.map((p) => (
+                    <tr key={p.product}>
+                      <td>{p.name}</td>
+                      <td className="num">{num(p.seats)}</td>
+                      <td className="num">{eur(p.revenue)}</td>
+                    </tr>
+                  ))}
+                  {!sales.byProduct.length && (
+                    <tr>
+                      <td className="bo-muted" colSpan={3}>
+                        Sem vendas neste período.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+              {activity.byLocale.length > 0 && (
+                <p className="bo-muted bo-stats-note">
+                  Compras feitas no site em{" "}
+                  {activity.byLocale
+                    .sort((a, b) => b.orders - a.orders)
+                    .map((l) => `${l.locale.toUpperCase()}: ${num(l.orders)}`)
+                    .join(" · ")}
+                  .
+                </p>
               )}
-            </tbody>
-          </table>
-          {activity.byLocale.length > 0 && (
-            <p className="bo-muted bo-stats-note">
-              Compras feitas no site em{" "}
-              {activity.byLocale
-                .sort((a, b) => b.orders - a.orders)
-                .map((l) => `${l.locale.toUpperCase()}: ${num(l.orders)}`)
-                .join(" · ")}
-              .
-            </p>
-          )}
-          <p className="bo-stats-note">
-            <Link href={`/backoffice/bilheteira?dias=${days}`}>
-              Ver vendas em pormenor →
-            </Link>
-          </p>
-        </div>
-      </div>
+              <p className="bo-stats-note">
+                <Link href={`/backoffice/bilheteira?dias=${days}`}>
+                  Ver vendas em pormenor →
+                </Link>
+              </p>
+            </div>
+          </div>
+        </>
+      )}
 
       <h2 className="bo-h2 bo-stats-title">Visitas escolares</h2>
       <div className="bo-kpis">
@@ -411,7 +424,8 @@ export default async function EstatisticasPage({ searchParams }: Props) {
 
       <p className="bo-muted bo-stats-note">
         As visitas ao site vêm do Vercel Web Analytics, sem cookies, e não
-        contam o backoffice. Os números podem demorar alguns minutos a
+        contam o backoffice nem os browsers onde alguém da equipa já entrou no
+        backoffice. Os números podem demorar alguns minutos a
         atualizar. No plano gratuito da Vercel só há dados do último mês.
       </p>
     </>
