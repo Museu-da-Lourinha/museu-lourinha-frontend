@@ -3519,8 +3519,9 @@
   .bo-cal-list li {
     background-color: #fff;
   }
-  /* Etiquetas das marcações: recebem o rato (popup com detalhes); o clique escolhe o dia. */
-  .bo-cal-cell > .bo-cal-chip {
+  /* Etiquetas das visitas e pré-reservas: recebem o rato (popup com detalhes); o clique escolhe o dia. */
+  .bo-cal-cell > .bo-cal-chip.k-visit,
+  .bo-cal-cell > .bo-cal-chip.k-pre {
     pointer-events: auto;
     cursor: pointer;
   }

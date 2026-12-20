@@ -406,9 +406,13 @@ export function Calendar({
                 <span
                   key={it.kind + it.id}
                   className={`bo-cal-chip k-${it.kind}`}
-                  onMouseEnter={(e) => setHover({ item: it, rect: e.currentTarget.getBoundingClientRect() })}
-                  onMouseLeave={() => setHover(null)}
-                  onClick={() => selectDay(d.date)}
+                  {...(it.kind === "visit" || it.kind === "pre"
+                    ? {
+                        onMouseEnter: (e: React.MouseEvent<HTMLSpanElement>) => setHover({ item: it, rect: e.currentTarget.getBoundingClientRect() }),
+                        onMouseLeave: () => setHover(null),
+                        onClick: () => selectDay(d.date),
+                      }
+                    : {})}
                 >
                   {"time" in it && it.time ? `${it.time.slice(0, 5)} ` : ""}
                   {it.title}
