@@ -2645,12 +2645,9 @@
     outline: none;
     border-color: #fff;
   }
+  /* Armadilha anti-robôs: display none (e não só fora do ecrã), para o preenchimento automático do browser não a preencher. */
   .sf-dialog .sf-hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
+    display: none;
   }
   .sf-dialog .sf-error {
     margin-top: 24px;
@@ -3938,12 +3935,9 @@
   .socio-join {
     margin-top: 0;
   }
+  /* Armadilha anti-robôs: display none (e não só fora do ecrã), para o preenchimento automático do browser não a preencher. */
   .socio-join .sf-hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
+    display: none;
   }
   .socio-tiers {
     display: grid;
