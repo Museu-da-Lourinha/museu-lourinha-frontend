@@ -1222,7 +1222,6 @@
     border-bottom: 1px solid var(--line);
   }
   .bo-todo {
-    max-width: 900px;
     margin-top: 32px;
     background: #fff;
     border-top: 4px solid var(--lima);
@@ -3287,6 +3286,50 @@
       max-height: 100%;
       align-self: start;
     }
+  }
+  /* "+ Pré-reservar" num dia do calendário do Início: aparece ao passar o rato (ou no dia selecionado). */
+  .bo-cal-cell > button.bo-cal-cell-pre {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 1;
+    pointer-events: auto;
+    padding: 4px 7px;
+    font: 700 13px/1.2 var(--display);
+    white-space: nowrap;
+    color: #fff;
+    background: var(--azulao);
+    border: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .bo-cal-cell:hover > .bo-cal-cell-pre,
+  .bo-cal-cell.on > .bo-cal-cell-pre,
+  .bo-cal-cell > .bo-cal-cell-pre:focus-visible {
+    opacity: 1;
+  }
+  .bo-cal-cell > .bo-cal-cell-pre:focus-visible {
+    outline: 2px solid var(--lima);
+    outline-offset: 1px;
+  }
+  @media (hover: none), (max-width: 640px) {
+    .bo-cal-cell:not(.on) > .bo-cal-cell-pre {
+      display: none;
+    }
+    .bo-cal-cell > button.bo-cal-cell-pre {
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      padding: 2px 0;
+      font-size: 14px;
+    }
+    .bo-cal-cell-pre span {
+      display: none;
+    }
+  }
+  .bo-pre-modal {
+    width: min(560px, calc(100vw - 32px));
   }
   /* Calendário direto na página Início. */
   .bo-cal-inline {

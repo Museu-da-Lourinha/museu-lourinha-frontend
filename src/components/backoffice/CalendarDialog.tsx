@@ -195,17 +195,24 @@ export function CalendarDialog({
  * Museu (quando ligado). Ao clicar num dia, o painel à direita mostra a maré baixa, a
  * previsão do tempo, as marcações e o botão "Pré-reservar este dia", que abre o
  * formulário nesse painel. Usado no modal (`CalendarDialog`) e direto na página Início.
+ * Com `formInModal` (Início), cada dia livre mostra "Pré-reservar" ao passar o rato
+ * (no telemóvel, no dia selecionado) e o formulário abre num modal.
  */
 export function Calendar({
   activities,
   minDate,
   onClose,
+  formInModal = false,
 }: {
   activities: string[];
   minDate: string;
   onClose?: () => void;
+  formInModal?: boolean;
 }) {
   const titleId = useId();
+  const formRef = useRef<HTMLDialogElement>(null);
+  /** Dia do formulário no modal (só com `formInModal`). */
+  const [modalDate, setModalDate] = useState<string | null>(null);
   const [month, setMonth] = useState(() => todayLisbon().slice(0, 7));
   const [data, setData] = useState<CalendarMonth | null>(null);
   const [error, setError] = useState(false);
@@ -238,8 +245,11 @@ export function Calendar({
 
   const startForm = (date: string) => {
     setSelected(date);
-    setFormDate(date);
     setDone(null);
+    if (formInModal) {
+      setModalDate(date);
+      formRef.current?.showModal();
+    } else setFormDate(date);
   };
 
   const days = data?.month === month ? data.days : null;
@@ -399,6 +409,16 @@ export function Calendar({
               ))}
               {d.items.length > 3 && (
                 <span className="bo-cal-more">+{d.items.length - 3}</span>
+              )}
+              {formInModal && bookable(d.date) && (
+                <button
+                  type="button"
+                  className="bo-cal-cell-pre"
+                  aria-label={`Pré-reservar ${dayLabel(d.date)}`}
+                  onClick={() => startForm(d.date)}
+                >
+                  +<span> Pré-reservar</span>
+                </button>
               )}
             </div>
           ))}
@@ -586,6 +606,44 @@ export function Calendar({
           )}
         </aside>
       </div>
+      {formInModal && (
+        <dialog
+          ref={formRef}
+          className="bo-modal bo-pre-modal"
+          aria-label="Nova pré-reserva"
+          onClick={(e) => e.target === formRef.current && formRef.current?.close()}
+          onClose={() => setModalDate(null)}
+        >
+          {modalDate && (
+            <div className="bo-modal-in">
+              <div className="bo-modal-head">
+                <div>
+                  <h2 className="bo-h2">Nova pré-reserva</h2>
+                  <p className="bo-cal-side-date">{dayLabel(modalDate)}</p>
+                </div>
+                <button type="button" className="bo-modal-x" aria-label="Fechar" onClick={() => formRef.current?.close()}>
+                  <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 24 24" width="20">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+                  </svg>
+                </button>
+              </div>
+              <SchoolPrebookingForm
+                key={modalDate}
+                activities={activities}
+                minDate={minDate}
+                date={modalDate}
+                onCancel={() => formRef.current?.close()}
+                onDone={(msg) => {
+                  setSelected(modalDate);
+                  setDone(msg);
+                  formRef.current?.close();
+                  go(month);
+                }}
+              />
+            </div>
+          )}
+        </dialog>
+      )}
     </>
   );
 }

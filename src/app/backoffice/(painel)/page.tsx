@@ -114,7 +114,7 @@ export default async function InicioPage({
 
       {staff.can("visitas") && (
         <section aria-label="Calendário" className="bo-cal-inline">
-          <Calendar activities={ACTIVITIES} minDate={tomorrow} />
+          <Calendar activities={ACTIVITIES} minDate={tomorrow} formInModal />
         </section>
       )}
     </>
