@@ -37,7 +37,7 @@ function LangSwitch() {
 }
 
 /**
- * Header do site: nav fixa, dropdowns, menu móvel e badge "Protótipo".
+ * Header do site: nav fixa, dropdowns e menu móvel.
  * Réplica 1:1 do protótipo (markup, classes e comportamento de site.js).
  */
 export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
@@ -48,7 +48,6 @@ export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(!isHome);
-  const [protoShown, setProtoShown] = useState(!isHome);
 
   // Nav sólida: sempre nas páginas interiores; na homepage só depois do hero.
   useEffect(() => {
@@ -56,7 +55,6 @@ export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
       const y = window.scrollY,
         h = window.innerHeight * 0.85;
       setScrolled(!isHome || y > h - 120);
-      setProtoShown(!isHome || y > h);
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -209,12 +207,6 @@ export function SiteHeader({ shopOpen = false }: { shopOpen?: boolean }) {
           )}
           <LangSwitch />
         </div>
-      </div>
-
-      {/* Badge de protótipo: retirar antes da versão final. */}
-      <div className={`proto${protoShown ? " show" : ""}`} id="proto">
-        <i />
-        {t("proto")}
       </div>
     </>
   );

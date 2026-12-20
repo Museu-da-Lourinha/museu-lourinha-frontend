@@ -110,6 +110,16 @@ const REDIRECTS: [string, string][] = [
   ...OLD_APP_REDIRECTS,
 ];
 
+/**
+ * Atalhos do alojamento antigo (cPanel) que a equipa usa: museulourinha.org/webmail e /cpanel.
+ * Depois da passagem do domínio para o Vercel seguem para os subdomínios que continuam no
+ * servidor do email. Temporários (302): o destino muda quando o email mudar de servidor.
+ */
+const MAIL_SHORTCUTS = [
+  { source: "/webmail", destination: "https://webmail.museulourinha.org/", permanent: false },
+  { source: "/cpanel", destination: "https://cpanel.museulourinha.org/", permanent: false },
+];
+
 /** Páginas que nunca se indexam, mesmo que alguém as ligue de fora. */
 const NOINDEX_PATHS = [
   "/backoffice/:path*",
@@ -139,8 +149,10 @@ const BACKOFFICE_CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  redirects: async () =>
-    REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+  redirects: async () => [
+    ...MAIL_SHORTCUTS,
+    ...REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+  ],
   experimental: {
     // Fotografias carregadas no backoffice (são reduzidas no servidor antes de guardar).
     serverActions: { bodySizeLimit: "12mb" },

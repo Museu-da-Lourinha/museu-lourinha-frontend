@@ -301,9 +301,6 @@ footer a:hover{color:var(--lima)}
 .f-strip{display:flex;height:10px;margin-top:40px}
 .f-strip i{flex:1}
 
-.proto{position:fixed;left:16px;bottom:16px;z-index:70;background:rgba(15,23,51,.92);color:#fff;font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.08em;padding:9px 14px;border:1px solid rgba(223,218,87,.5);display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(10px);transition:all .5s var(--ease)}
-.proto.show{opacity:1;transform:none}
-.proto i{width:8px;height:8px;background:var(--lima)}
 
 /* Destaque: cartão vertical no canto (imagem em cima, texto por baixo). */
 .destaque{position:fixed;right:16px;bottom:16px;z-index:80;width:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-top:4px solid var(--azulao);box-shadow:0 24px 48px -20px rgba(15,23,51,.4);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
