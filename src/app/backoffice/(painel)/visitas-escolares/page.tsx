@@ -117,10 +117,10 @@ export default async function VisitasEscolaresPage({ searchParams }: Props) {
             <tr>
               <th>Data</th>
               <th>Horário</th>
-              <th>Escola</th>
+              <th>Escola / Grupo</th>
               <th>Atividade</th>
               <th className="num">Alunos</th>
-              <th>Professor</th>
+              <th>Contacto</th>
               <th>Estado</th>
               <th>Recebido</th>
               <th className="bo-act">
