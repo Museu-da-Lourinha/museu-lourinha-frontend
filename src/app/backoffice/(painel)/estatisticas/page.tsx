@@ -22,6 +22,7 @@ export const metadata = { title: "Estatísticas" };
 type Props = { searchParams: Promise<{ dias?: string }> };
 
 const PERIODS = [7, 30, 90, 365];
+const PERIOD_LABEL: Record<number, string> = { 7: "Última semana", 30: "Último mês", 90: "Últimos 3 meses", 365: "Último ano" };
 /** Dia em que o site novo ficou online em museulourinha.org: nada antes disto conta. */
 const LAUNCH = "2026-12-20";
 const num = (n: number) => new Intl.NumberFormat("pt-PT").format(n);
@@ -125,18 +126,19 @@ export default async function EstatisticasPage({ searchParams }: Props) {
     <>
       <h1 className="bo-h1">Estatísticas</h1>
       <p className="bo-sub">
-        {days === null ? <strong>Desde o lançamento</strong> : <Link href="/backoffice/estatisticas">Desde o lançamento</Link>} · Últimos{" "}
-        {PERIODS.map((d, i) => (
+        {PERIODS.map((d) => (
           <span key={d}>
-            {i > 0 && " · "}
             {d === days ? (
-              <strong>{d} dias</strong>
+              <strong>{PERIOD_LABEL[d]}</strong>
             ) : (
-              <Link href={`/backoffice/estatisticas?dias=${d}`}>{d} dias</Link>
+              <Link href={`/backoffice/estatisticas?dias=${d}`}>{PERIOD_LABEL[d]}</Link>
             )}
+            {" · "}
           </span>
-        ))}{" "}
-        · {dateLong(period.from)} a {dateLong(period.to)}
+        ))}
+        {days === null ? <strong>Desde o lançamento</strong> : <Link href="/backoffice/estatisticas">Desde o lançamento</Link>}
+        <br />
+        {dateLong(period.from)} a {dateLong(period.to)}
         {period.from === LAUNCH && " (o site novo está online desde 20/12/2026)"}
       </p>
 
