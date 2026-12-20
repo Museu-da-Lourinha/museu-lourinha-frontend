@@ -113,7 +113,7 @@ const REDIRECTS: [string, string][] = [
 /**
  * Atalhos do alojamento antigo (cPanel) que a equipa usa: museulourinha.org/webmail e /cpanel.
  * Depois da passagem do domínio para o Vercel seguem para os subdomínios que continuam no
- * servidor do email. Temporários (302): o destino muda quando o email mudar de servidor.
+ * servidor do email. Temporários (307): o destino muda quando o email mudar de servidor.
  */
 const MAIL_SHORTCUTS = [
   { source: "/webmail", destination: "https://webmail.museulourinha.org/", permanent: false },
