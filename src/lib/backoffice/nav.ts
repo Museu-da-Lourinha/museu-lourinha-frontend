@@ -16,17 +16,13 @@ export type NavGroup = {
   label: string;
   items: NavItem[];
   flat?: boolean;
+  /** Com `flat`: link direto no fim do menu, depois dos grupos. */
+  bottom?: boolean;
   /** Só no site v2 (bilheteira própria, loja, sócios). Ver src/lib/features.ts. */
   v2?: boolean;
 };
 
 export const BACKOFFICE_NAV: NavGroup[] = [
-  {
-    key: "estatisticas",
-    label: "Estatísticas",
-    flat: true,
-    items: [{ href: "/backoffice/estatisticas", label: "Estatísticas", perm: "estatisticas" }],
-  },
   {
     key: "caixa",
     v2: true,
@@ -95,6 +91,13 @@ export const BACKOFFICE_NAV: NavGroup[] = [
     key: "administracao",
     label: "Administração",
     items: [{ href: "/backoffice/utilizadores", label: "Utilizadores", perm: "utilizadores", fullOnly: true }],
+  },
+  {
+    key: "estatisticas",
+    label: "Estatísticas",
+    flat: true,
+    bottom: true,
+    items: [{ href: "/backoffice/estatisticas", label: "Estatísticas", perm: "estatisticas" }],
   },
 ];
 

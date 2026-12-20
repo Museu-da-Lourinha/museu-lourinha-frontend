@@ -12,7 +12,10 @@ const subscribe = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 import type { NavGroup } from "@/lib/backoffice/nav";
-import { NotificationBell, useTasks } from "@/components/backoffice/NotificationBell";
+import {
+  NotificationBell,
+  useTasks,
+} from "@/components/backoffice/NotificationBell";
 import { ViewAsSwitch } from "@/components/backoffice/ViewAsSwitch";
 
 type Props = {
@@ -20,7 +23,11 @@ type Props = {
   user: { name: string; role: string };
   signOut: () => Promise<void>;
   /** Só para contas de Desenvolvimento. */
-  viewAs?: { current: string; people: { id: string; name: string }[]; set: (view: string) => Promise<void> };
+  viewAs?: {
+    current: string;
+    people: { id: string; name: string }[];
+    set: (view: string) => Promise<void>;
+  };
 };
 
 /** Menu lateral por temas. No telemóvel abre por cima, com o botão "Menu". */
@@ -43,6 +50,21 @@ export function Sidebar({ groups, user, signOut, viewAs }: Props) {
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
   const isOpen = (g: NavGroup) =>
     groupOpen[g.key] ?? g.items.some((i) => i.href === active);
+  /** Grupos de um só item, mostrados como link direto (como "Início"). */
+  const flatLinks = (gs: NavGroup[]) =>
+    gs
+      .flatMap((g) => g.items)
+      .map((i) => (
+        <Link
+          key={i.href}
+          aria-current={i.href === active ? "page" : undefined}
+          className={`bo-side-home${i.href === active ? " on" : ""}`}
+          href={i.href}
+          onClick={() => setOpen(false)}
+        >
+          {i.label}
+        </Link>
+      ));
 
   return (
     <>
@@ -83,20 +105,7 @@ export function Sidebar({ groups, user, signOut, viewAs }: Props) {
           >
             Início
           </Link>
-          {groups
-            .filter((g) => g.flat)
-            .flatMap((g) => g.items)
-            .map((i) => (
-              <Link
-                key={i.href}
-                aria-current={i.href === active ? "page" : undefined}
-                className={`bo-side-home${i.href === active ? " on" : ""}`}
-                href={i.href}
-                onClick={() => setOpen(false)}
-              >
-                {i.label}
-              </Link>
-            ))}
+          {flatLinks(groups.filter((g) => g.flat && !g.bottom))}
           {groups
             .filter((g) => !g.flat)
             .map((g) => (
@@ -132,8 +141,15 @@ export function Sidebar({ groups, user, signOut, viewAs }: Props) {
                 </ul>
               </div>
             ))}
+          {flatLinks(groups.filter((g) => g.flat && g.bottom))}
         </nav>
-        {viewAs && <ViewAsSwitch current={viewAs.current} people={viewAs.people} setViewAs={viewAs.set} />}
+        {viewAs && (
+          <ViewAsSwitch
+            current={viewAs.current}
+            people={viewAs.people}
+            setViewAs={viewAs.set}
+          />
+        )}
         <div className="bo-side-user">
           <span>
             {user.name}
