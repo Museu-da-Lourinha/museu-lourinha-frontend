@@ -3186,8 +3186,36 @@
 
 /* Backoffice: calendário (visitas, pré-reservas, Outlook e marés) num modal. */
 @layer components {
+  /* Tamanho fixo: ao mudar de mês o modal não muda e as setas ficam sempre no mesmo sítio. */
   .bo-cal-modal {
     width: min(1440px, calc(100vw - 32px));
+    height: min(960px, calc(100dvh - 32px));
+  }
+  @media (min-width: 1101px) {
+    .bo-cal-modal .bo-modal-in {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .bo-cal-modal .bo-cal-body {
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .bo-cal-modal .bo-cal {
+      grid-template-rows: auto repeat(6, minmax(0, 1fr));
+      min-height: 0;
+    }
+    .bo-cal-modal .bo-cal-cell {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .bo-cal-modal .bo-cal-side {
+      position: static;
+      overflow: auto;
+      max-height: 100%;
+      align-self: start;
+    }
   }
   .bo-cal-body {
     display: grid;
@@ -3252,9 +3280,11 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+  /* Largura fixa (cabe "Novembro de 2027"): o botão "›" não muda de sítio entre meses. */
   .bo-cal-nav .bo-h2 {
     margin: 0;
-    min-width: 11ch;
+    width: 8.4em;
+    white-space: nowrap;
     text-align: center;
   }
   .bo-cal-legend {

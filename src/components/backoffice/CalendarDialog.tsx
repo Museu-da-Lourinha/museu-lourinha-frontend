@@ -246,6 +246,10 @@ export function CalendarDialog({
                   </div>
                 ),
               )}
+              {/* Sempre 6 semanas: a grelha (e o modal) não mudam de tamanho de mês para mês. */}
+              {Array.from({ length: 42 - lead - new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => (
+                <div key={`t${i}`} className="bo-cal-cell empty" />
+              ))}
             </div>
 
             <aside className="bo-cal-side" aria-label={formDate ? "Nova pré-reserva" : sel ? dayLabel(sel.date) : "Dia"}>
