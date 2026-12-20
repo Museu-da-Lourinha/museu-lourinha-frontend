@@ -195,8 +195,7 @@ export function CalendarDialog({
  * Museu (quando ligado). Ao clicar num dia, o painel à direita mostra a maré baixa, a
  * previsão do tempo, as marcações e o botão "Pré-reservar este dia", que abre o
  * formulário nesse painel. Usado no modal (`CalendarDialog`) e direto na página Início.
- * Com `formInModal` (Início), cada dia livre mostra "Pré-reservar" ao passar o rato
- * (no telemóvel, no dia selecionado) e o formulário abre num modal.
+ * Com `formInModal` (Início), "Pré-reservar este dia" abre o formulário num modal.
  */
 export function Calendar({
   activities,
@@ -409,16 +408,6 @@ export function Calendar({
               ))}
               {d.items.length > 3 && (
                 <span className="bo-cal-more">+{d.items.length - 3}</span>
-              )}
-              {formInModal && bookable(d.date) && (
-                <button
-                  type="button"
-                  className="bo-cal-cell-pre"
-                  aria-label={`Pré-reservar ${dayLabel(d.date)}`}
-                  onClick={() => startForm(d.date)}
-                >
-                  +<span> Pré-reservar</span>
-                </button>
               )}
             </div>
           ))}
