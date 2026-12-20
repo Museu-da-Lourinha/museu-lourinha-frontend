@@ -245,6 +245,57 @@ export async function resetStaffPassword(userId: string, form: FormData) {
   revalidatePath("/backoffice/utilizadores");
 }
 
+/* ---------- Esqueci-me da password (sem sessão) ---------- */
+
+const RESET_WINDOW_MIN = 60;
+const RESET_MAX_PER_EMAIL = 3;
+const RESET_MAX_PER_IP = 10;
+
+/**
+ * Pede o link para repor a password. A resposta é sempre a mesma, exista ou não a conta,
+ * para não revelar que emails têm acesso ao backoffice. Limite: 3 pedidos por email e
+ * 10 por IP numa hora.
+ */
+export async function requestStaffPasswordReset(_: unknown, form: FormData): Promise<{ sent?: boolean; error?: string }> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  if (!email.includes("@")) return { error: "Indique o seu email." };
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "?";
+  const db = getDb();
+  const [f] = await db
+    .select({
+      byEmail: sql<number>`count(*) filter (where ${auditLog.userEmail} = ${email})::int`,
+      byIp: sql<number>`count(*) filter (where ${auditLog.details}->>'ip' = ${ip})::int`,
+    })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, "password-reset-request"), gt(auditLog.createdAt, sql`now() - make_interval(mins => ${RESET_WINDOW_MIN})`)));
+  await db.insert(auditLog).values({ action: "password-reset-request", userEmail: email, details: { ip } });
+  if ((f?.byEmail ?? 0) < RESET_MAX_PER_EMAIL && (f?.byIp ?? 0) < RESET_MAX_PER_IP) {
+    try {
+      await getAuth().api.requestPasswordReset({ body: { email }, headers: h });
+    } catch (e) {
+      console.error("[backoffice] pedido de reposição de password falhou:", (e as Error).message);
+    }
+  }
+  return { sent: true };
+}
+
+/** Define a nova password a partir do link do email. */
+export async function resetStaffPasswordWithToken(_: unknown, form: FormData): Promise<{ error?: string }> {
+  const token = String(form.get("token") ?? "");
+  const newPassword = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  if (!token) return { error: "Link inválido. Peça um novo." };
+  if (newPassword.length < 10) return { error: "A nova password tem de ter pelo menos 10 caracteres." };
+  if (newPassword !== confirm) return { error: "As duas passwords não são iguais." };
+  try {
+    await getAuth().api.resetPassword({ body: { newPassword, token }, headers: await headers() });
+  } catch {
+    return { error: "Este link já foi usado ou expirou. Peça um novo." };
+  }
+  redirect("/backoffice/login?password=reposta");
+}
+
 /* ---------- A minha password (qualquer utilizador) ---------- */
 
 export async function changeOwnPassword(_: unknown, form: FormData): Promise<{ error?: string }> {

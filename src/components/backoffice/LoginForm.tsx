@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "@/lib/backoffice/actions";
 
@@ -19,6 +20,7 @@ export function LoginForm() {
       <button className="btn btn-az" disabled={pending} type="submit">
         {pending ? "A entrar…" : "Entrar"}
       </button>
+      <Link href="/backoffice/password/esqueci">Esqueci-me da password</Link>
     </form>
   );
 }

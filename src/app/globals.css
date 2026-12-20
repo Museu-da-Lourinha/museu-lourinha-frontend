@@ -1543,6 +1543,18 @@
   .bo-login .bo-form {
     padding: 26px 28px 30px;
   }
+  .bo-login .bo-form > a,
+  .bo-login .bo-msg a {
+    justify-self: start;
+    color: var(--azulao);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bo-login-note .bo-msg {
+    display: block;
+  }
   .bo-login-note {
     margin: 0;
     padding: 22px 28px 0;
