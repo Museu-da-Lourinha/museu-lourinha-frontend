@@ -11,7 +11,7 @@ import { currentStaff } from "@/lib/auth/session";
  *   (sem o limite de 4,5 MB das funções); aqui só se autoriza (POST JSON).
  * - Desenvolvimento (sem BLOB_READ_WRITE_TOKEN): recebe o ficheiro (multipart) e
  *   guarda-o em .uploads/, servido por /api/media/….
- * Só para a Administração.
+ * Só para quem gere o GEAL (permissão site.geal).
  */
 const MAX_BYTES = 50 * 1024 * 1024;
 const FOLDERS = ["geal"];
@@ -28,13 +28,13 @@ const slug = (s: string) =>
 
 export async function GET() {
   const staff = await currentStaff();
-  if (!staff?.isAdmin) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!staff?.can("site.geal")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return NextResponse.json({ direct: !!process.env.BLOB_READ_WRITE_TOKEN });
 }
 
 export async function POST(req: Request) {
   const staff = await currentStaff();
-  if (!staff?.isAdmin) return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
+  if (!staff?.can("site.geal")) return NextResponse.json({ error: "Sem permissão." }, { status: 403 });
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const body = (await req.json()) as HandleUploadBody;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import {
   activityStats,
   defaultPeriod,
@@ -63,7 +63,7 @@ const BILHETEIRA =
 const EN = "startswith(requestPath, '/en')";
 
 export default async function EstatisticasPage({ searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("estatisticas");
   const { dias } = await searchParams;
   const days = PERIODS.includes(Number(dias)) ? Number(dias) : 30;
   const period = defaultPeriod(days);

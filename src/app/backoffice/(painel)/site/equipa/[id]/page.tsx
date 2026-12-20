@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { teamMembers } from "@/lib/db/schema";
 import { deleteTeamMember } from "@/lib/backoffice/team-actions";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 export const metadata = { title: "Equipa de investigação" };
 
 export default async function MembroPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.equipa");
   const { id } = await params;
   const isNew = id === "novo";
   let m: typeof teamMembers.$inferSelect | undefined;

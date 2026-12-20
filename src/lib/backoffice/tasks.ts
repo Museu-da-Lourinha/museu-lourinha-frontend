@@ -25,7 +25,8 @@ export type Task = {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
+/** Tarefas pendentes, só das áreas a que a pessoa tem acesso. */
+export async function pendingTasks(can: (perm: string) => boolean): Promise<Task[]> {
   const db = getDb();
   const today = lisbonToday().date;
   const in7 = addDays(today, 7);
@@ -68,13 +69,13 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
         ),
       )
       .then(n),
-    SITE_V2 && isAdmin
+    SITE_V2 && can("loja.stock")
       ? stockRows().then((rows) => rows.filter((r) => r.status === "published" && r.active && r.stock <= LOW_STOCK))
       : Promise.resolve([]),
   ]);
 
   const tasks: Task[] = [];
-  if (visits)
+  if (visits && can("visitas"))
     tasks.push({
       key: "visitas",
       count: visits,
@@ -87,7 +88,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
       href: "/backoffice/visitas-escolares?ver=pendentes",
       urgent: visitsSoon > 0,
     });
-  if (pre)
+  if (pre && can("visitas"))
     tasks.push({
       key: "pre-reservas",
       count: pre,
@@ -98,7 +99,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
       href: "/backoffice/visitas-escolares?ver=pendentes",
       urgent: prePast > 0,
     });
-  if (joins && SITE_V2)
+  if (joins && SITE_V2 && can("socios.lista"))
     tasks.push({
       key: "inscricoes",
       count: joins,
@@ -106,7 +107,7 @@ export async function pendingTasks(isAdmin: boolean): Promise<Task[]> {
       detail: "Inscreveram-se no site mas não pagaram a 1.ª quota",
       href: "/backoffice/socios?ver=pendentes",
     });
-  if (unpaid && SITE_V2)
+  if (unpaid && SITE_V2 && can("socios.quotas"))
     tasks.push({
       key: "quotas",
       count: unpaid,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { siteHighlights } from "@/lib/db/schema";
 import { deleteHighlight } from "@/lib/backoffice/site-actions";
@@ -12,7 +12,7 @@ export const metadata = { title: "Destaque" };
 
 /** Editar um destaque, ou criar (/backoffice/site/destaques/novo). */
 export default async function DestaquePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.destaques");
   const { id } = await params;
   const isNew = id === "novo";
   let h: typeof siteHighlights.$inferSelect | undefined;

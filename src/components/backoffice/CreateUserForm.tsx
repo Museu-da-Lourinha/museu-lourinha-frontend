@@ -22,10 +22,10 @@ export function CreateUserForm({ canCreateDeveloper = false }: { canCreateDevelo
           <input autoComplete="off" minLength={10} name="password" placeholder="Em branco = convite" type="text" />
         </label>
         <label>
-          Papel
+          Acesso
           <Select name="role" defaultValue="user" options={[
-              { value: "user", label: "Receção" },
-              { value: "admin", label: "Administração" },
+              { value: "user", label: "Acesso por áreas" },
+              { value: "admin", label: "Administração (acesso total)" },
               ...(canCreateDeveloper ? [{ value: "developer", label: "Desenvolvimento" }] : []),
             ]} />
         </label>
@@ -35,7 +35,7 @@ export function CreateUserForm({ canCreateDeveloper = false }: { canCreateDevelo
       </div>
       <p className="bo-muted">
         Sem password temporária, a pessoa recebe um email para escolher a sua (válido 72 horas). Com password temporária (para quem não
-        tem acesso ao email), tem de a trocar no primeiro login.
+        tem acesso ao email), tem de a trocar no primeiro login. Com acesso por áreas, a seguir escolhe as áreas.
       </p>
       {state.error && <p className="bo-msg bad">{state.error}</p>}
       {state.ok && <p className="bo-msg ok">{state.ok}</p>}

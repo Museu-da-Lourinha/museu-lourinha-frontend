@@ -3,7 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
@@ -19,7 +19,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").replace(/\r\n/g, 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export async function updateSchoolVisit(id: string, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const status = str(f, "status") as SchoolVisitStatus;
   if (!SCHOOL_VISIT_STATUS.includes(status)) return { error: "Estado inválido." };
   const visitDate = str(f, "visitDate");
@@ -53,7 +53,7 @@ export async function updateSchoolVisit(id: string, _: FormState, f: FormData): 
  * e, se o pedido ainda estava pendente, marca a visita como confirmada.
  */
 export async function sendSchoolVisitConfirmation(id: string, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const subject = str(f, "subject");
   const body = str(f, "body");
   if (!subject || subject.length > 200) return { error: "Escreva o assunto do email." };
@@ -85,7 +85,7 @@ export async function sendSchoolVisitConfirmation(id: string, _: FormState, f: F
 
 /** Apagar (ex.: pedido em duplicado ou spam). Só a Administração. */
 export async function deleteSchoolVisit(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.apagar");
   const [v] = await getDb().delete(schoolVisits).where(eq(schoolVisits.id, id)).returning({ school: schoolVisits.schoolName, date: schoolVisits.visitDate });
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-visit-delete", details: { id, ...v } });
   revalidatePath("/backoffice/visitas-escolares");
@@ -99,7 +99,7 @@ export async function deleteSchoolVisit(id: string) {
  * formulário já preenchido. A receção e a Administração podem fazê-lo.
  */
 export async function createSchoolPrebooking(_: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const email = str(f, "email").toLowerCase();
   const phone = str(f, "phone");
   const students = Number(str(f, "students"));
@@ -142,7 +142,7 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
 }
 
 export async function resendSchoolPrebooking(id: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const db = getDb();
   const [pb] = await db.select().from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
   if (!pb || pb.status !== "enviada") return;
@@ -154,7 +154,7 @@ export async function resendSchoolPrebooking(id: string) {
 }
 
 export async function cancelSchoolPrebooking(id: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const db = getDb();
   const [pb] = await db
     .update(schoolPrebookings)

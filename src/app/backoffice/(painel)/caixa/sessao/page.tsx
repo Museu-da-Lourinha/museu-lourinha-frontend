@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { openTill, recentTills } from "@/lib/caixa/till.server";
 import { TillOpenForm } from "@/components/backoffice/caixa/TillForms";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** Caixa aberta → a sua página; fechada → abrir com o fundo inicial. */
 export default async function SessaoPage() {
-  await requireStaff();
+  await requirePerm("caixa.sessao");
   const open = await openTill();
   if (open) redirect(`/backoffice/caixa/sessoes/${open.id}`);
   const [last] = await recentTills(1);

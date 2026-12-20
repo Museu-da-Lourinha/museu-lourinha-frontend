@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, schoolVisits } from "@/lib/db/schema";
 import { dateTime } from "@/lib/backoffice/format";
@@ -17,7 +17,7 @@ export const metadata = { title: "Pedido de visita escolar" };
 type Props = { params: Promise<{ id: string }> };
 
 export default async function SchoolVisitPage({ params }: Props) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("visitas");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [v] = await getDb().select().from(schoolVisits).where(eq(schoolVisits.id, id));
@@ -82,7 +82,7 @@ export default async function SchoolVisitPage({ params }: Props) {
         </section>
       </div>
 
-      {staff.isAdmin && (
+      {staff.can("extra.apagar") && (
         <form action={deleteSchoolVisit.bind(null, v.id)} style={{ marginTop: 20 }}>
           <ConfirmButton message="Apagar este pedido? Não é possível desfazer.">Apagar pedido</ConfirmButton>
         </form>

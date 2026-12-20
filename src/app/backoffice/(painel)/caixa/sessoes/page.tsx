@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { recentTills } from "@/lib/caixa/till.server";
 import { dateTime, eur } from "@/lib/backoffice/format";
 
@@ -7,7 +7,7 @@ export const metadata = { title: "Histórico de caixa" };
 export const dynamic = "force-dynamic";
 
 export default async function SessoesPage() {
-  await requireStaff();
+  await requirePerm("caixa.sessoes");
   const tills = await recentTills(90);
   return (
     <>

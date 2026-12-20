@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm, requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, gealBodies, gealDocuments } from "@/lib/db/schema";
 import type { FormState } from "./catalog-actions";
@@ -23,7 +23,7 @@ function refreshSite() {
 }
 
 async function log(action: string, details: Record<string, unknown>) {
-  const staff = await requireAdmin();
+  const staff = await requireStaff();
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action, details });
 }
 
@@ -41,7 +41,7 @@ const Members = z
   .max(60);
 
 export async function saveBody(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const titlePt = str(f, "titlePt");
   if (!titlePt) return { error: "O nome do órgão (PT) é obrigatório." };
   let members: z.infer<typeof Members>;
@@ -72,7 +72,7 @@ export async function saveBody(id: string | null, _: FormState, f: FormData): Pr
 }
 
 export async function deleteBody(id: string) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const [b] = await getDb().delete(gealBodies).where(eq(gealBodies.id, id)).returning({ title: gealBodies.titlePt });
   await log("geal-body-delete", { id, title: b?.title });
   refreshSite();
@@ -80,7 +80,7 @@ export async function deleteBody(id: string) {
 }
 
 export async function reorderBodies(ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const all = await getDb().select({ id: gealBodies.id }).from(gealBodies);
   const r = await saveOrder(ids, all.map((x) => x.id), (t, id, sort) => t.update(gealBodies).set({ sort }).where(eq(gealBodies.id, id)));
   if (!r.error) refreshSite();
@@ -92,7 +92,7 @@ export async function reorderBodies(ids: string[]) {
 const FILE_URL = /^(\/ficheiros\/\S+\.pdf|\/api\/media\/geal\/\S+\.pdf|https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/\S+)$/i;
 
 export async function saveDocument(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const year = Number(str(f, "year"));
   if (!Number.isInteger(year) || year < 1980 || year > 2100) return { error: "Ano inválido." };
   const groupPt = str(f, "groupPt");
@@ -126,7 +126,7 @@ export async function saveDocument(id: string | null, _: FormState, f: FormData)
 }
 
 export async function deleteDocument(id: string) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const [d] = await getDb().delete(gealDocuments).where(eq(gealDocuments.id, id)).returning({ year: gealDocuments.year, label: gealDocuments.labelPt });
   await log("geal-doc-delete", { id, ...d });
   refreshSite();
@@ -135,7 +135,7 @@ export async function deleteDocument(id: string) {
 
 /** Nova ordem dos documentos de um grupo, num ano. */
 export async function reorderDocuments(year: number, groupPt: string, ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const db = getDb();
   const group = await db
     .select({ id: gealDocuments.id, sort: gealDocuments.sort })

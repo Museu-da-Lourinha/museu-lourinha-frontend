@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { MemberForm } from "@/components/backoffice/socios/MemberForm";
 
 export const metadata = { title: "Novo sócio" };
 
 export default async function NovoSocioPage() {
-  await requireStaff();
+  await requirePerm("socios.lista");
   return (
     <>
       <p className="bo-sub">

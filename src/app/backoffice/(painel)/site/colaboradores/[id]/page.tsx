@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { museumStaff } from "@/lib/db/schema";
 import { deleteStaff } from "@/lib/backoffice/staff-actions";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 export const metadata = { title: "Colaboradores do Museu" };
 
 export default async function ColaboradorPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.colaboradores");
   const { id } = await params;
   const isNew = id === "novo";
   let p: typeof museumStaff.$inferSelect | undefined;

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getProduct } from "@/lib/bilheteira/catalog.server";
 import { ProductForm } from "@/components/backoffice/ProductForm";
 import { TicketForm } from "@/components/backoffice/TicketForm";
@@ -13,7 +13,7 @@ import { ticketSyncEnabled } from "@/lib/bilheteira/vendus-tickets.server";
 export const metadata = { title: "Editar visita" };
 
 export default async function EditarVisitaPage({ params }: { params: Promise<{ slug: string }> }) {
-  await requireAdmin();
+  await requirePerm("bilheteira.catalogo");
   const { slug } = await params;
   const p = await getProduct(slug, { includeInactive: true });
   if (!p) notFound();

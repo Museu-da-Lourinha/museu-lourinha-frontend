@@ -17,7 +17,7 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
   const today = lisbonToday().date;
   const [y, m, d] = today.split("-").map(Number);
   const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-  const [tasks, till] = await Promise.all([pendingTasks(staff.isAdmin), SITE_V2 ? openTill() : null]);
+  const [tasks, till] = await Promise.all([pendingTasks(staff.can), SITE_V2 && staff.can("caixa.vender") ? openTill() : null]);
 
   return (
     <>
@@ -26,7 +26,7 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
       {passwordChanged && <p className="bo-msg ok" role="status">Password guardada.</p>}
 
       <div className="bo-home-actions">
-        {SITE_V2 && (
+        {SITE_V2 && staff.can("caixa.vender") && (
           <Link className="bo-home-action" href="/backoffice/caixa">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
               <rect x="3" y="11" width="18" height="9" rx="1" />
@@ -36,6 +36,7 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
             <span>{till ? "Bilhetes e loja na receção · caixa aberta" : "Bilhetes e loja na receção · abrir a caixa"}</span>
           </Link>
         )}
+        {staff.can("visitas") && (
         <CalendarDialog activities={ACTIVITIES} minDate={tomorrow} buttonClassName="bo-home-action">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
             <rect x="3" y="5" width="18" height="16" rx="1" />
@@ -44,7 +45,8 @@ export default async function InicioPage({ searchParams }: { searchParams: Promi
           <strong>Pré-reservas</strong>
           <span>Calendário com marés; marcar uma visita escolar</span>
         </CalendarDialog>
-        {SITE_V2 && (
+        )}
+        {SITE_V2 && staff.can("bilheteira.checkin") && (
           <Link className="bo-home-action" href="/backoffice/bilheteira/checkin">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" strokeLinecap="round" />

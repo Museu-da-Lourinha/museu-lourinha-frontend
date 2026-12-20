@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, desc, eq, sql } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, shopOrderLines, shopOrders } from "@/lib/db/schema";
 import { METHOD, STATUS, dateTime, eur } from "@/lib/backoffice/format";
@@ -33,7 +33,7 @@ const ACTION: Record<string, string> = {
 };
 
 export default async function LojaEncomendaPage({ params }: { params: Promise<{ id: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("loja.encomendas");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = getDb();
@@ -69,7 +69,7 @@ export default async function LojaEncomendaPage({ params }: { params: Promise<{ 
       {o.needsAttention && (
         <div className="bo-msg warn" style={{ marginBottom: 20 }}>
           Foi paga depois de expirar e o stock pode não chegar. Confirme se há os artigos; se não houver, contacte o cliente e reembolse.
-          {staff.isAdmin && (
+          {staff.can("extra.problemas") && (
             <form action={resolveShopAttention.bind(null, o.id)} style={{ display: "inline", marginLeft: 10 }}>
               <button className="bo-btn-sm" type="submit">
                 Há stock, resolver
@@ -251,23 +251,23 @@ export default async function LojaEncomendaPage({ params }: { params: Promise<{ 
               )}
             </dd>
           </dl>
-          {staff.isAdmin && (
+          {(staff.can("extra.problemas") || staff.can("extra.reembolsos")) && (
             <div className="bo-form-row" style={{ marginTop: 14 }}>
-              {o.status === "paid" && vendus && !o.invoiceRef && (
+              {staff.can("extra.problemas") && o.status === "paid" && vendus && !o.invoiceRef && (
                 <form action={retryShopInvoice.bind(null, o.id)}>
                   <button className="bo-btn-sm" type="submit">
                     Emitir fatura agora
                   </button>
                 </form>
               )}
-              {o.status === "paid" && (
+              {staff.can("extra.problemas") && o.status === "paid" && (
                 <form action={resendShopEmail.bind(null, o.id)}>
                   <button className="bo-btn-sm" type="submit">
                     Reenviar email ao cliente
                   </button>
                 </form>
               )}
-              {o.status === "pending" && (
+              {staff.can("extra.reembolsos") && o.status === "pending" && (
                 <form action={cancelShopOrder.bind(null, o.id)}>
                   <ConfirmButton confirmLabel="Anular" message={`Anular a encomenda #${o.number}? O cliente deixa de poder pagá-la e o stock volta à loja.`}>
                     Anular encomenda

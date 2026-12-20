@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { gealBodies } from "@/lib/db/schema";
 import { deleteBody } from "@/lib/backoffice/geal-actions";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 export const metadata = { title: "GEAL · Órgão social" };
 
 export default async function BodyPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const { id } = await params;
   let b: typeof gealBodies.$inferSelect | undefined;
   if (id !== "novo") {

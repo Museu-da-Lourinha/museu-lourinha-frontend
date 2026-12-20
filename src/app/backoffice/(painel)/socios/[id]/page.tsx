@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { memberPayments, memberQuotas, members } from "@/lib/db/schema";
 import { dateLong, dateTime, eur, METHOD } from "@/lib/backoffice/format";
@@ -22,7 +22,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: s
 const PAY_STATUS: Record<string, string> = { pending: "À espera", paid: "Pago", expired: "Expirado", cancelled: "Cancelado", refunded: "Reembolsado" };
 
 export default async function SocioPage({ params, searchParams }: Props) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista", "socios.quotas");
   const { id } = await params;
   const { novo } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -204,7 +204,7 @@ export default async function SocioPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      {staff.isAdmin && (
+      {staff.can("extra.apagar") && (
         <form action={deleteMember.bind(null, m.id)} style={{ marginTop: 20 }}>
           <ConfirmButton message={`Apagar ${m.name} e todo o histórico de quotas? Não é possível desfazer. Para quem deixou de ser sócio, use o estado "Inativo".`} confirmLabel="Apagar">
             Apagar sócio

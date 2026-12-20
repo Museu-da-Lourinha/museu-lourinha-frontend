@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { stockHistory, stockRows } from "@/lib/backoffice/shop-queries";
 import { LOW_STOCK } from "@/lib/shop/catalog";
 import { MovesTable } from "@/components/backoffice/loja/MovesTable";
@@ -17,7 +17,7 @@ export const metadata = { title: "Loja · Stock" };
 type Props = { searchParams: Promise<{ baixo?: string }> };
 
 export default async function StockPage({ searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("loja.stock");
   const { baixo } = await searchParams;
   const [all, moves] = await Promise.all([
     stockRows(),

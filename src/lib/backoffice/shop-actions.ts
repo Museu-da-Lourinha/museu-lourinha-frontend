@@ -3,7 +3,7 @@
 import { and, eq, isNull, max, ne, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm, requireStaff } from "@/lib/auth/session";
 import { adjustVendusStock, pushProductToVendus, retireFromVendus, syncStockFromVendus, vendusStockEnabled } from "@/lib/shop/vendus-stock.server";
 import { getDb } from "@/lib/db";
 import {
@@ -41,7 +41,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 async function log(action: string, details: Record<string, unknown>) {
-  const staff = await requireAdmin();
+  const staff = await requireStaff();
   await getDb()
     .insert(auditLog)
     .values({ userId: staff.id, userEmail: staff.email, action, details });
@@ -93,7 +93,7 @@ export async function saveShopCategory(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("loja.categorias");
   const namePt = str(f, "namePt");
   if (!namePt) return { error: "O nome (PT) é obrigatório." };
   const parentRaw = str(f, "parentId");
@@ -181,7 +181,7 @@ async function nextSort(parentId: string | null) {
 }
 
 export async function deleteShopCategory(id: string) {
-  await requireAdmin();
+  await requirePerm("loja.categorias");
   const [c] = await getDb()
     .delete(shopCategories)
     .where(eq(shopCategories.id, id))
@@ -196,7 +196,7 @@ export async function reorderShopCategories(
   parentId: string | null,
   ids: string[],
 ) {
-  await requireAdmin();
+  await requirePerm("loja.categorias");
   const group = await getDb()
     .select({ id: shopCategories.id })
     .from(shopCategories)
@@ -242,7 +242,7 @@ export async function saveShopProduct(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("loja.produtos");
   const namePt = str(f, "namePt");
   if (!namePt) return { error: "O nome (PT) é obrigatório." };
   const price = parseEuro(str(f, "price"));
@@ -352,7 +352,7 @@ export async function saveShopProduct(
 }
 
 export async function deleteShopProduct(id: string) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const db0 = getDb();
   await retireFromVendus([
     ...(await db0.select({ vendusProductId: shopProducts.vendusProductId }).from(shopProducts).where(eq(shopProducts.id, id))),
@@ -370,7 +370,7 @@ export async function deleteShopProduct(id: string) {
 
 /** Cópia em rascunho (fotos, variantes, categorias e coleções), com stock a zero. */
 export async function duplicateShopProduct(id: string) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const db = getDb();
   const [p] = await db
     .select()
@@ -447,7 +447,7 @@ export async function addShopImages(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const files = f
     .getAll("files")
     .filter((x): x is File => x instanceof File && x.size > 0);
@@ -491,7 +491,7 @@ export async function addShopImages(
 }
 
 export async function deleteShopImage(productId: string, imageId: string) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   await getDb()
     .delete(shopProductImages)
     .where(
@@ -505,7 +505,7 @@ export async function deleteShopImage(productId: string, imageId: string) {
 }
 
 export async function reorderShopImages(productId: string, ids: string[]) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const group = await getDb()
     .select({ id: shopProductImages.id })
     .from(shopProductImages)
@@ -531,7 +531,7 @@ export async function saveShopVariant(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("loja.produtos");
   const namePt = str(f, "namePt");
   if (!namePt) return { error: "Nome obrigatório (ex.: M)." };
   const price = parseEuro(str(f, "price"));
@@ -605,7 +605,7 @@ export async function saveShopVariant(
 }
 
 export async function deleteShopVariant(productId: string, id: string) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   await retireFromVendus(
     await getDb()
       .select({ vendusProductId: shopVariants.vendusProductId })
@@ -621,7 +621,7 @@ export async function deleteShopVariant(productId: string, id: string) {
 }
 
 export async function reorderShopVariants(productId: string, ids: string[]) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const group = await getDb()
     .select({ id: shopVariants.id })
     .from(shopVariants)
@@ -648,7 +648,7 @@ export async function adjustShopStock(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("loja.stock", "loja.produtos");
   const reason = STOCK_REASONS.find((r) => r.value === str(f, "reason"));
   if (!reason) return { error: "Escolha o motivo." };
   const raw = str(f, "qty");
@@ -726,7 +726,7 @@ export async function adjustShopStock(
 
 /** Botão "Sincronizar agora" (página Stock): lê o stock de todos os produtos no Vendus. */
 export async function syncShopStockNow(): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("loja.stock");
   try {
     const r = await syncStockFromVendus();
     await log("shop-stock-sync", { updated: r.updated, changed: r.changed.length, unmatched: r.unmatched });
@@ -745,7 +745,7 @@ export async function saveShopSettings(
   _: FormState,
   f: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("loja.definicoes");
   const values = {
     open: f.get("open") === "on",
     noticePt: orNull(str(f, "noticePt").slice(0, 300)),

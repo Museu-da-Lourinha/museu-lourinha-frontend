@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { members } from "@/lib/db/schema";
 import { dateLong } from "@/lib/backoffice/format";
@@ -15,7 +15,7 @@ type Props = { searchParams: Promise<{ ver?: string; q?: string }> };
 
 /** Lista de sócios (Guardiões), com o estado da quota do ano corrente. */
 export default async function SociosPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("socios.lista");
   const sp = await searchParams;
   const year = currentYear();
   const TABS = [

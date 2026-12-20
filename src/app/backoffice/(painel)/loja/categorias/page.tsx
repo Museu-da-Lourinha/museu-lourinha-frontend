@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { catalogCounts, categoryTree } from "@/lib/backoffice/shop-queries";
 import { reorderShopCategories } from "@/lib/backoffice/shop-actions";
 import { Sortable } from "@/components/backoffice/Sortable";
@@ -10,7 +10,7 @@ export const metadata = { title: "Loja · Categorias" };
 const n = (k: number) => `${k} produto${k === 1 ? "" : "s"}`;
 
 export default async function CategoriasPage() {
-  await requireAdmin();
+  await requirePerm("loja.categorias");
   const [tree, counts] = await Promise.all([categoryTree(), catalogCounts()]);
   const edit = (id: string) => `/backoffice/loja/categorias/${id}`;
 

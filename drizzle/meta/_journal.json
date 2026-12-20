@@ -169,6 +169,13 @@
       "when": 1797783812637,
       "tag": "0023_staff_must_change_password",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797791937582,
+      "tag": "0024_staff_permissions",
+      "breakpoints": true
     }
   ]
 }

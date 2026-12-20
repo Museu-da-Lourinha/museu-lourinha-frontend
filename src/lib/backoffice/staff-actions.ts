@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, museumStaff } from "@/lib/db/schema";
 import type { FormState } from "./catalog-actions";
@@ -22,7 +22,7 @@ function refreshSite() {
 }
 
 export async function saveStaff(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.colaboradores");
   const name = str(f, "name");
   const rolePt = str(f, "rolePt");
   if (!name || !rolePt) return { error: "Nome e função (PT) são obrigatórios." };
@@ -44,7 +44,7 @@ export async function saveStaff(id: string | null, _: FormState, f: FormData): P
 }
 
 export async function deleteStaff(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.colaboradores");
   const [m] = await getDb().delete(museumStaff).where(eq(museumStaff.id, id)).returning({ name: museumStaff.name });
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "staff-delete", details: { id, name: m?.name } });
   refreshSite();
@@ -53,7 +53,7 @@ export async function deleteStaff(id: string) {
 
 /** Nova ordem (arrastar no backoffice). */
 export async function reorderStaff(ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.colaboradores");
   const all = await getDb().select({ id: museumStaff.id }).from(museumStaff);
   const r = await saveOrder(ids, all.map((x) => x.id), (t, id, sort) => t.update(museumStaff).set({ sort }).where(eq(museumStaff.id, id)));
   if (!r.error) refreshSite();

@@ -1,7 +1,7 @@
 "use server";
 
 import { and, gte, lte, ne, eq } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
@@ -29,7 +29,7 @@ export type CalendarMonth = {
  * feriados, eventos do calendário externo (Google ou Outlook, se ligado), janelas de maré baixa e previsão do tempo de cada dia.
  */
 export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
-  await requireStaff();
+  await requirePerm("visitas");
   if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Mês inválido");
   const [y, m] = month.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();

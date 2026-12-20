@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { shopSettings } from "@/lib/db/schema";
 import { ShopSettingsForm } from "@/components/backoffice/loja/ShopSettingsForm";
@@ -8,7 +8,7 @@ import { ShopSettingsForm } from "@/components/backoffice/loja/ShopSettingsForm"
 export const metadata = { title: "Loja · Definições" };
 
 export default async function DefinicoesPage() {
-  await requireAdmin();
+  await requirePerm("loja.definicoes");
   const [s] = await getDb()
     .select()
     .from(shopSettings)

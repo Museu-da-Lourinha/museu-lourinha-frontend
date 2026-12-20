@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { formatDuration, fromPrice } from "@/lib/bilheteira/catalog";
 import { sessionLabel } from "@/lib/bilheteira/availability";
@@ -11,7 +11,7 @@ export const metadata = { title: "Catálogo" };
 const DAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export default async function CatalogoPage() {
-  await requireAdmin();
+  await requirePerm("bilheteira.catalogo");
   const all = await loadCatalog();
   return (
     <>

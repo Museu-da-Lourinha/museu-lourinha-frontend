@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { posSalesOn } from "@/lib/caixa/sales.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 import { dateLong, eur } from "@/lib/backoffice/format";
@@ -12,7 +12,7 @@ const METHOD_LABEL: Record<string, string> = { numerario: "Numerário", cartao: 
 type Props = { searchParams: Promise<{ dia?: string }> };
 
 export default async function VendasCaixaPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("caixa.vendas");
   const today = lisbonToday().date;
   const { dia } = await searchParams;
   const day = dia && /^\d{4}-\d{2}-\d{2}$/.test(dia) && dia <= today ? dia : today;

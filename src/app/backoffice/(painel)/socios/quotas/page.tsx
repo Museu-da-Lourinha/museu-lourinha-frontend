@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, eq, sql } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { memberQuotas, members } from "@/lib/db/schema";
 import { dateLong, dateTime, eur } from "@/lib/backoffice/format";
@@ -26,7 +26,7 @@ Museu da Lourinhã`;
 
 /** Quotas de um ano: quem pagou, quem falta, e lembrete por email a quem falta. */
 export default async function QuotasPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("socios.quotas");
   const sp = await searchParams;
   const now = currentYear();
   const year = /^\d{4}$/.test(sp.ano ?? "") ? Number(sp.ano) : now;

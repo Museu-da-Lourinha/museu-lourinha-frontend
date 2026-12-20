@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireStaff } from "@/lib/auth/session";
+import { requirePerm, requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog } from "@/lib/db/schema";
 import { createPosSale, invoicePosSale, PosSaleRejected, type PosSaleInput } from "./sales.server";
@@ -12,7 +12,7 @@ import { issueCreditNote, refundPosSale, RefundRejected, type RefundMethod } fro
 /** Ações da caixa da receção. Toda a equipa vende, abre e fecha a caixa; só a administração reembolsa. Tudo fica no audit_log. */
 
 export async function submitPosSale(input: PosSaleInput): Promise<{ error?: string; id?: string }> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.vender");
   try {
     const s = await createPosSale(input, staff);
     await getDb()
@@ -28,7 +28,7 @@ export async function submitPosSale(input: PosSaleInput): Promise<{ error?: stri
 }
 
 export async function retryPosInvoice(saleId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.vender", "caixa.vendas");
   const result = await invoicePosSale(saleId);
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "pos-invoice-retry", orderId: null, details: { saleId, result } });
   revalidatePath(`/backoffice/caixa/vendas/${saleId}`);
@@ -51,7 +51,7 @@ async function log(action: string, details: unknown) {
 }
 
 export async function openTillAction(_: TillFormState, form: FormData): Promise<TillFormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.vender", "caixa.sessao");
   const amount = cents(form.get("float"));
   if (amount == null) return { error: "Indique o fundo de caixa (pode ser 0)." };
   try {
@@ -66,7 +66,7 @@ export async function openTillAction(_: TillFormState, form: FormData): Promise<
 }
 
 export async function tillMovementAction(_: TillFormState, form: FormData): Promise<TillFormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.vender", "caixa.sessao");
   const kind = form.get("kind") === "saida" ? "saida" : "entrada";
   const amount = cents(form.get("amount"));
   if (amount == null || amount <= 0) return { error: "Indique o valor." };
@@ -83,7 +83,7 @@ export async function tillMovementAction(_: TillFormState, form: FormData): Prom
 }
 
 export async function closeTillAction(_: TillFormState, form: FormData): Promise<TillFormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.sessao", "caixa.vender");
   const counted = cents(form.get("counted"));
   if (counted == null) return { error: "Indique o numerário contado na gaveta." };
   let id: string;
@@ -104,7 +104,7 @@ export async function closeTillAction(_: TillFormState, form: FormData): Promise
 export type RefundInput = { lines: { lineId: string; qty: number }[]; method: RefundMethod; reason: string };
 
 export async function refundPosSaleAction(saleId: string, input: RefundInput): Promise<{ error?: string; ok?: string }> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.reembolsos");
   try {
     const n = await refundPosSale(saleId, input, staff);
     await getDb()
@@ -120,7 +120,7 @@ export async function refundPosSaleAction(saleId: string, input: RefundInput): P
 }
 
 export async function retryCreditNoteAction(noteId: string, back: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.reembolsos");
   const result = await issueCreditNote(noteId);
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "credit-note-retry", orderId: null, details: { noteId, result } });
   revalidatePath(back.startsWith("/backoffice/") ? back : "/backoffice/caixa");

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { asc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { teamMembers } from "@/lib/db/schema";
 import { reorderTeam } from "@/lib/backoffice/team-actions";
@@ -11,7 +11,7 @@ import { EditLink } from "@/components/backoffice/EditLink";
 export const metadata = { title: "Equipa de investigação" };
 
 export default async function EquipaPage() {
-  await requireAdmin();
+  await requirePerm("site.equipa");
   const list = await getDb().select().from(teamMembers).orderBy(asc(teamMembers.sort), asc(teamMembers.namePt));
   return (
     <>

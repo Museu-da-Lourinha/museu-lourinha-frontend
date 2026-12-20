@@ -1,33 +1,37 @@
 "use client";
 
 import { useTransition } from "react";
-import type { Role } from "@/lib/auth/session";
+import { Select } from "@/components/backoffice/Select";
 
-const OPTIONS: { value: Role; label: string }[] = [
-  { value: "developer", label: "Desenv." },
-  { value: "admin", label: "Admin." },
-  { value: "user", label: "Receção" },
-];
-
-/** "Ver como" (só contas de Desenvolvimento): muda o papel com que o backoffice se comporta. */
-export function ViewAsSwitch({ current, setViewAs }: { current: Role; setViewAs: (role: Role) => Promise<void> }) {
+/**
+ * "Ver como" (só contas de Desenvolvimento): ver e usar o backoffice como a
+ * Administração ou como uma pessoa concreta (com as permissões dela).
+ */
+export function ViewAsSwitch({
+  current,
+  people,
+  setViewAs,
+}: {
+  /** "developer", "admin" ou "u:<id>". */
+  current: string;
+  people: { id: string; name: string }[];
+  setViewAs: (view: string) => Promise<void>;
+}) {
   const [pending, start] = useTransition();
   return (
-    <div aria-label="Ver o backoffice como" className="bo-viewas" role="group">
-      <span>Ver como</span>
-      <div>
-        {OPTIONS.map((o) => (
-          <button
-            aria-pressed={o.value === current}
-            disabled={pending}
-            key={o.value}
-            onClick={() => o.value !== current && start(() => setViewAs(o.value))}
-            type="button"
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
+    <div className="bo-viewas" aria-busy={pending}>
+      <span id="bo-viewas-l">Ver como</span>
+      <Select
+        aria-label="Ver o backoffice como"
+        name="viewAs"
+        onChange={(v) => v !== current && start(() => setViewAs(v))}
+        options={[
+          { value: "developer", label: "Desenvolvimento (eu)" },
+          { value: "admin", label: "Administração" },
+          ...people.map((p) => ({ value: `u:${p.id}`, label: p.name })),
+        ]}
+        value={current}
+      />
     </div>
   );
 }

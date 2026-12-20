@@ -8,6 +8,6 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const staff = await currentStaff();
   if (!staff) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const tasks = await pendingTasks(staff.isAdmin);
+  const tasks = await pendingTasks(staff.can);
   return NextResponse.json({ tasks }, { headers: { "Cache-Control": "no-store" } });
 }

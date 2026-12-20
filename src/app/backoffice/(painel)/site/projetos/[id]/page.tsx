@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { researchProjects } from "@/lib/db/schema";
 import { deleteProject } from "@/lib/backoffice/research-actions";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 export const metadata = { title: "Projetos de investigação" };
 
 export default async function ProjetoPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const { id } = await params;
   const isNew = id === "novo";
   let p: typeof researchProjects.$inferSelect | undefined;

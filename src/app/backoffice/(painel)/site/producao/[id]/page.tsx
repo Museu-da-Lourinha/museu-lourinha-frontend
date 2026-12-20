@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { publications } from "@/lib/db/schema";
 import { deletePublication } from "@/lib/backoffice/research-actions";
@@ -13,7 +13,7 @@ export const metadata = { title: "Produção científica" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tipo?: string; ok?: string }> };
 
 export default async function PublicacaoPage({ params, searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("site.producao");
   const { id } = await params;
   const { tipo, ok } = await searchParams;
   const isNew = id === "novo";

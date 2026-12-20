@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import Link from "next/link";
 import { listOrders } from "@/lib/backoffice/queries";
 import { METHOD, STATUS, dateLong, dateTime, eur } from "@/lib/backoffice/format";
@@ -10,7 +10,7 @@ export const metadata = { title: "Encomendas" };
 type Props = { searchParams: Promise<{ q?: string; estado?: string; visita?: string; p?: string }> };
 
 export default async function EncomendasPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("bilheteira.encomendas");
   const sp = await searchParams;
   const { rows, hasMore, page } = await listOrders({ q: sp.q, status: sp.estado, visit: sp.visita, page: Number(sp.p) || 1 });
   const qs = (p: number) => {

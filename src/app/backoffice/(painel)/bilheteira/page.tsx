@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import Link from "next/link";
 import { defaultPeriod, salesStats, sessionOccupancy } from "@/lib/backoffice/queries";
 import { METHOD, dateLong, eur } from "@/lib/backoffice/format";
@@ -9,7 +9,7 @@ export const metadata = { title: "Vendas" };
 type Props = { searchParams: Promise<{ dias?: string }> };
 
 export default async function PainelPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("bilheteira.vendas");
   const { dias } = await searchParams;
   const days = [7, 30, 90, 365].includes(Number(dias)) ? Number(dias) : 30;
   const period = defaultPeriod(days);

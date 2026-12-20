@@ -8,7 +8,9 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/backoffice/socios/fatura/[id] — abre o PDF da fatura de uma quota no Vendus (ligação temporária). */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await currentStaff())) return new Response("unauthorized", { status: 401 });
+  const staff = await currentStaff();
+  if (!staff) return new Response("unauthorized", { status: 401 });
+  if (!["socios.lista", "socios.quotas"].some((p) => staff.can(p))) return new Response("forbidden", { status: 403 });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("not found", { status: 404 });
   const cfg = vendusConfig();

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { desc, asc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { publications } from "@/lib/db/schema";
 import { reorderPublications } from "@/lib/backoffice/research-actions";
@@ -15,7 +15,7 @@ type SP = Promise<{ tipo?: string; q?: string }>;
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export default async function ProducaoPage({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requirePerm("site.producao");
   const { tipo, q = "" } = await searchParams;
   const kind = tipo === "livros" ? "book" : "article";
   const all = await getDb().select().from(publications).orderBy(desc(publications.year), asc(publications.sort));

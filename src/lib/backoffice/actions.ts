@@ -6,8 +6,9 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
+import { ALL_PERMS } from "@/lib/backoffice/nav";
 import { LINK_HOURS, createPasswordToken, sendPasswordLinkEmail } from "@/lib/auth/password-links";
-import { VIEW_AS_COOKIE, asRole, requireAdmin, requireDeveloper, requireSignedIn, requireStaff, type Role, type Staff } from "@/lib/auth/session";
+import { type Role, type Staff, VIEW_AS_COOKIE, asRole, requireAdmin, requireDeveloper, requirePerm, requireSignedIn } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, orderLines, orders, tickets, user as staffUser } from "@/lib/db/schema";
 import { sendTicketsEmail } from "@/lib/bilheteira/orders.server";
@@ -65,7 +66,7 @@ export type CheckInResult =
       orderTickets?: { total: number; used: number } };
 
 export async function checkIn(rawCode: string, opts: { force?: boolean } = {}): Promise<CheckInResult> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.checkin", "bilheteira.encomendas");
   const code = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   const db = getDb();
   const [row] = await db
@@ -105,7 +106,7 @@ export async function checkIn(rawCode: string, opts: { force?: boolean } = {}): 
 const UNDO_CHECKIN_MIN = 15;
 
 export async function undoCheckIn(code: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.checkin", "bilheteira.encomendas");
   const db = getDb();
   const [t] = await db
     .update(tickets)
@@ -114,7 +115,7 @@ export async function undoCheckIn(code: string) {
       and(
         eq(tickets.code, code),
         eq(tickets.status, "used"),
-        staff.isAdmin ? undefined : gt(tickets.usedAt, sql`now() - make_interval(mins => ${UNDO_CHECKIN_MIN})`),
+        staff.can("extra.checkin") ? undefined : gt(tickets.usedAt, sql`now() - make_interval(mins => ${UNDO_CHECKIN_MIN})`),
       ),
     )
     .returning();
@@ -125,7 +126,7 @@ export async function undoCheckIn(code: string) {
 /* ---------- Encomendas ---------- */
 
 export async function markInvoiced(orderId: string, form: FormData) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.encomendas");
   const ref = String(form.get("invoiceRef") ?? "").trim().slice(0, 60);
   if (!ref) return;
   await getDb().update(orders).set({ invoiceRef: ref, invoicedAt: new Date() }).where(eq(orders.id, orderId));
@@ -135,14 +136,14 @@ export async function markInvoiced(orderId: string, form: FormData) {
 
 /** Emite já a fatura no Vendus (quando a emissão automática falhou). */
 export async function issueInvoice(orderId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.encomendas");
   const result = await invoiceOrder(orderId);
   await audit(staff, "invoice-vendus", orderId, { result });
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
 }
 
 export async function resendTicketEmail(orderId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.encomendas");
   // No máximo um reenvio por encomenda a cada 5 minutos (evita encher a caixa do cliente).
   const [recent] = await getDb()
     .select({ n: sql<number>`count(*)::int` })
@@ -155,7 +156,7 @@ export async function resendTicketEmail(orderId: string) {
 }
 
 export async function resolveAttention(orderId: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.problemas");
   await getDb().update(orders).set({ needsAttention: false }).where(eq(orders.id, orderId));
   await audit(staff, "attention-resolved", orderId);
   revalidatePath(`/backoffice/bilheteira/encomendas/${orderId}`);
@@ -168,7 +169,7 @@ export async function resolveAttention(orderId: string) {
  * quando houver chaves, passa a chamar a API Refund.
  */
 export async function refundOrder(orderId: string, form: FormData) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.reembolsos");
   const reason = String(form.get("reason") ?? "").trim().slice(0, 300);
   if (!reason) return;
   const db = getDb();
@@ -218,14 +219,32 @@ export async function createStaffUser(_: unknown, form: FormData): Promise<{ err
   }
   await audit(staff, "user-create", null, { email, role, invite });
   revalidatePath("/backoffice/utilizadores");
-  if (!invite) return { ok: `Conta criada para ${email}. No primeiro login vai ter de escolher uma password nova.` };
-  try {
-    await sendPasswordLinkEmail({ name, email }, await createPasswordToken(userId, LINK_HOURS.invite), "invite");
-  } catch (e) {
-    console.error("[backoffice] convite não enviado:", (e as Error).message);
-    return { error: `Conta criada, mas o email de convite falhou. Use "Enviar link" outra vez ou defina uma password temporária.` };
+  let mailFailed = false;
+  if (invite) {
+    try {
+      await sendPasswordLinkEmail({ name, email }, await createPasswordToken(userId, LINK_HOURS.invite), "invite");
+    } catch (e) {
+      console.error("[backoffice] convite não enviado:", (e as Error).message);
+      mailFailed = true;
+    }
   }
+  // Acesso por áreas: a seguir escolhem-se as áreas (a conta nova não tem nenhuma).
+  if (role === "user") redirect(`/backoffice/utilizadores/${userId}/acessos?novo=${mailFailed ? "falhou" : invite ? "convite" : "temp"}`);
+  if (mailFailed) return { error: `Conta criada, mas o email de convite falhou. Use "Enviar link" outra vez ou defina uma password temporária.` };
+  if (!invite) return { ok: `Conta criada para ${email}. No primeiro login vai ter de escolher uma password nova.` };
   return { ok: `Conta criada. ${email} recebeu um email para escolher a password (válido ${LINK_HOURS.invite} horas).` };
+}
+
+/** Áreas do backoffice a que uma conta com acesso por áreas tem acesso. */
+export async function saveStaffPermissions(userId: string, form: FormData) {
+  const staff = await requireAdmin();
+  if (!(await canManage(staff, userId))) return;
+  const allowed = new Set(ALL_PERMS);
+  const perms = [...new Set(form.getAll("perm").map(String))].filter((p) => allowed.has(p));
+  const [u] = await getDb().update(staffUser).set({ permissions: perms }).where(eq(staffUser.id, userId)).returning({ name: staffUser.name });
+  await audit(staff, "user-permissions", null, { userId, perms });
+  revalidatePath("/backoffice/utilizadores");
+  redirect(`/backoffice/utilizadores?acessos=${encodeURIComponent(u?.name ?? "")}`);
 }
 
 /** Contas de Desenvolvimento só são geridas por quem é Desenvolvimento. */
@@ -256,15 +275,16 @@ export async function setStaffBlocked(userId: string, blocked: boolean) {
 }
 
 /**
- * "Ver como" (só Desenvolvimento): o backoffice passa a comportar-se como o papel
- * escolhido (menu, páginas e ações). "developer" volta à vista completa.
+ * "Ver como" (só Desenvolvimento): o backoffice passa a comportar-se como a
+ * Administração ("admin") ou como uma pessoa ("u:<id>": menu, páginas e ações com as
+ * permissões dela). "developer" volta à vista completa.
  */
-export async function setViewAs(role: Role) {
+export async function setViewAs(view: string) {
   await requireDeveloper();
   const jar = await cookies();
-  if (role === "developer") jar.delete(VIEW_AS_COOKIE);
+  if (view !== "admin" && !/^u:[\w-]+$/.test(view)) jar.delete(VIEW_AS_COOKIE);
   else
-    jar.set(VIEW_AS_COOKIE, role, {
+    jar.set(VIEW_AS_COOKIE, view, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

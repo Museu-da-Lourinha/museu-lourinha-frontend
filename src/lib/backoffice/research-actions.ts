@@ -3,7 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm, requireStaff } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, publications, researchProjects } from "@/lib/db/schema";
 import { UploadError, uploadImage } from "@/lib/media/storage";
@@ -23,7 +23,7 @@ function refreshSite(...paths: string[]) {
 }
 
 async function log(action: string, details: Record<string, unknown>) {
-  const staff = await requireAdmin();
+  const staff = await requireStaff();
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action, details });
 }
 
@@ -32,7 +32,7 @@ async function log(action: string, details: Record<string, unknown>) {
 const PROJECT_FIELDS = ["title", "funding", "desc", "researchers", "institutions", "period", "amount", "footnote"] as const;
 
 export async function saveProject(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const titlePt = str(f, "titlePt");
   if (!titlePt) return { error: "O título (PT) é obrigatório." };
   const status = str(f, "status");
@@ -64,7 +64,7 @@ export async function saveProject(id: string | null, _: FormState, f: FormData):
 }
 
 export async function deleteProject(id: string) {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const [p] = await getDb().delete(researchProjects).where(eq(researchProjects.id, id)).returning({ title: researchProjects.titlePt });
   await log("project-delete", { id, title: p?.title });
   refreshSite("/backoffice/site/projetos");
@@ -73,7 +73,7 @@ export async function deleteProject(id: string) {
 
 /** Passa um projeto de "a decorrer" para "passados" (ou volta), ficando no topo do novo grupo. */
 export async function setProjectStatus(id: string, status: "ongoing" | "past") {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const db = getDb();
   const group = await db.select({ sort: researchProjects.sort }).from(researchProjects).where(eq(researchProjects.status, status));
   const [p] = await db
@@ -87,7 +87,7 @@ export async function setProjectStatus(id: string, status: "ongoing" | "past") {
 
 /** Nova ordem de um grupo (a decorrer / passados), ao arrastar no backoffice. */
 export async function reorderProjects(status: "ongoing" | "past", ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const group = await getDb().select({ id: researchProjects.id }).from(researchProjects).where(eq(researchProjects.status, status));
   const r = await saveOrder(ids, group.map((x) => x.id), (t, id, sort) => t.update(researchProjects).set({ sort }).where(eq(researchProjects.id, id)));
   if (!r.error) refreshSite("/backoffice/site/projetos");
@@ -97,7 +97,7 @@ export async function reorderProjects(status: "ongoing" | "past", ids: string[])
 /* ---------------- Publicações ---------------- */
 
 export async function savePublication(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requirePerm("site.producao");
   const citation = str(f, "citation").replace(/\s*\n\s*/g, " ");
   if (!citation) return { error: "A referência é obrigatória." };
   const kind = str(f, "kind");
@@ -136,7 +136,7 @@ export async function savePublication(id: string | null, _: FormState, f: FormDa
 }
 
 export async function deletePublication(id: string) {
-  await requireAdmin();
+  await requirePerm("site.producao");
   const [p] = await getDb().delete(publications).where(eq(publications.id, id)).returning({ year: publications.year, kind: publications.kind, citation: publications.citation });
   await log("publication-delete", { id, year: p?.year, citation: p?.citation.slice(0, 120) });
   refreshSite("/backoffice/site/producao");
@@ -145,7 +145,7 @@ export async function deletePublication(id: string) {
 
 /** Nova ordem dentro de um ano (artigos ou livros), ao arrastar no backoffice. */
 export async function reorderPublications(kind: "article" | "book", year: number, ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.producao");
   const group = await getDb()
     .select({ id: publications.id })
     .from(publications)

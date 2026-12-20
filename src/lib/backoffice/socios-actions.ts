@@ -3,7 +3,7 @@
 import { and, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { invoiceQuotaPayment } from "@/lib/socios/invoice.server";
 import { getDb } from "@/lib/db";
 import { auditLog, memberQuotas, members, type Member } from "@/lib/db/schema";
@@ -36,7 +36,7 @@ async function audit(staff: { id: string; email: string }, action: string, detai
 
 /** Criar (id null) ou guardar um sócio. */
 export async function saveMember(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista");
   const name = str(f, "name");
   const email = str(f, "email").toLowerCase() || null;
   const tier = str(f, "tier");
@@ -110,7 +110,7 @@ export async function saveMember(id: string | null, _: FormState, f: FormData): 
 }
 
 export async function deleteMember(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.apagar");
   const [m] = await getDb().delete(members).where(eq(members.id, id)).returning({ name: members.name, number: members.number });
   if (m) await audit(staff, "member-delete", { id, ...m });
   done();
@@ -119,7 +119,7 @@ export async function deleteMember(id: string) {
 
 /** Registar uma quota paga fora do site (receção, transferência, MB WAY…). */
 export async function addQuota(memberId: string, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista", "socios.quotas");
   const year = Number(str(f, "year"));
   const amount = Number(str(f, "amount").replace(",", "."));
   const method = str(f, "method");
@@ -150,7 +150,7 @@ export async function addQuota(memberId: string, _: FormState, f: FormData): Pro
 
 /** Anular uma quota registada por engano. */
 export async function voidQuota(memberId: string, quotaId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista", "socios.quotas");
   const [q] = await getDb()
     .update(memberQuotas)
     .set({ status: "anulada" })
@@ -162,7 +162,7 @@ export async function voidQuota(memberId: string, quotaId: string) {
 
 /** Enviar ao sócio o link de acesso à área de sócio. */
 export async function sendMemberAccess(memberId: string): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista");
   const [m] = await getDb().select().from(members).where(eq(members.id, memberId));
   if (!m?.email) return { error: "Este sócio não tem email." };
   if (!mailConfigured() && process.env.VERCEL_ENV === "production") return { error: "O envio de emails do site ainda não está configurado." };
@@ -178,7 +178,7 @@ export async function sendMemberAccess(memberId: string): Promise<FormState> {
 
 /** Lembrete aos sócios ativos com a quota de `year` por pagar (só os que têm email e valor fixo). */
 export async function sendQuotaReminders(year: number, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.quotas");
   const subject = str(f, "subject");
   const body = str(f, "body");
   if (!subject || subject.length > 200) return { error: "Escreva o assunto." };
@@ -223,7 +223,7 @@ function waNumber(phone: string | null): string | null {
  * Devolve o endereço wa.me com o texto já escrito; quem está no backoffice carrega em enviar.
  */
 export async function whatsappQuotaLink(memberId: string): Promise<{ url?: string; error?: string }> {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.quotas", "socios.lista");
   const [m] = await getDb().select().from(members).where(eq(members.id, memberId));
   if (!m) return { error: "Sócio não encontrado." };
   const to = waNumber(m.phone);
@@ -275,7 +275,7 @@ async function checkAgainstDb(rows: ReturnType<typeof parseImport>["rows"]) {
 
 /** Passo 1: lê o ficheiro e mostra o que vai ser importado (sem gravar). */
 export async function previewImport(_: ImportPreview, f: FormData): Promise<ImportPreview> {
-  await requireAdmin();
+  await requirePerm("socios.importar");
   const text = String(f.get("csv") ?? "");
   if (!text.trim()) return { error: "Escolha um ficheiro CSV." };
   if (text.length > 2_000_000) return { error: "Ficheiro demasiado grande." };
@@ -283,7 +283,7 @@ export async function previewImport(_: ImportPreview, f: FormData): Promise<Impo
   if (p.error) return { error: p.error, unknownColumns: p.unknownColumns };
   await checkAgainstDb(p.rows);
   if (f.get("go") === "1") {
-    const staff = await requireAdmin();
+    const staff = await requirePerm("socios.importar");
     const good = p.rows.filter((r) => !r.errors.length);
     if (!good.length) return { error: "Nenhuma linha sem erros para importar." };
     const db = getDb();
@@ -329,7 +329,7 @@ export async function previewImport(_: ImportPreview, f: FormData): Promise<Impo
 
 /** Emite já a fatura de um pagamento online de quota no Vendus (quando a automática falhou). */
 export async function issueQuotaInvoice(memberId: string, paymentId: string) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("socios.lista", "socios.quotas");
   const result = await invoiceQuotaPayment(paymentId);
   await audit(staff, "quota-invoice-vendus", { memberId, paymentId, result });
   revalidatePath(`/backoffice/socios/${memberId}`);

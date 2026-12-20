@@ -19,6 +19,8 @@ export const user = pgTable("user", {
   banExpires: timestamp("ban_expires", { withTimezone: true }),
   // backoffice: password dada por um administrador, a trocar no próximo login
   mustChangePassword: boolean("must_change_password").notNull().default(false),
+  // backoffice: áreas a que tem acesso (papel "user"); ver src/lib/backoffice/nav.ts
+  permissions: text("permissions").array().notNull().default([]),
 });
 
 export const session = pgTable(

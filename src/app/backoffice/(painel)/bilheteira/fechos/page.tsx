@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { closuresBetween, loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
 import { deleteClosure } from "@/lib/backoffice/catalog-actions";
@@ -8,7 +8,7 @@ import { ClosureForm } from "@/components/backoffice/ClosureForm";
 export const metadata = { title: "Datas fechadas" };
 
 export default async function FechosPage() {
-  await requireAdmin();
+  await requirePerm("bilheteira.fechos");
   const today = lisbonToday().date;
   const [list, catalog] = await Promise.all([closuresBetween(today, addDays(today, 400)), loadCatalog()]);
   const name = (slug: string | null) => (slug ? (catalog.find((p) => p.slug === slug)?.name.pt ?? slug) : "Todas as visitas");

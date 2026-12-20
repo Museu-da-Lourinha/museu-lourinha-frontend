@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { asc, desc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { gealBodies, gealDocuments } from "@/lib/db/schema";
 import { reorderBodies, reorderDocuments } from "@/lib/backoffice/geal-actions";
@@ -10,7 +10,7 @@ import { EditLink } from "@/components/backoffice/EditLink";
 export const metadata = { title: "GEAL · Órgãos e documentos" };
 
 export default async function GealAdminPage() {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const db = getDb();
   const [bodies, docs] = await Promise.all([
     db.select().from(gealBodies).orderBy(asc(gealBodies.sort)),

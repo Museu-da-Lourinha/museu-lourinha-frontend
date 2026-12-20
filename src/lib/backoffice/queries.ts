@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "@/lib/db";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { auditLog, orderLines, orders, paymentEvents, schoolVisits, tickets } from "@/lib/db/schema";
 import { loadCatalog } from "@/lib/bilheteira/catalog.server";
 import { addDays, lisbonToday } from "@/lib/bilheteira/availability";
@@ -20,7 +20,7 @@ export function defaultPeriod(days = 30): Period {
 
 /** Vendas pagas (por data de pagamento, hora de Lisboa) num período. */
 export async function salesStats(p: Period) {
-  await requireStaff();
+  await requirePerm("bilheteira.vendas", "estatisticas");
   const db = getDb();
   const paidDay = sql`(${orders.paidAt} at time zone 'Europe/Lisbon')::date`;
   const where = and(eq(orders.status, "paid"), gte(paidDay, p.from), lte(paidDay, p.to));
@@ -84,7 +84,7 @@ export async function salesStats(p: Period) {
 
 /** Ocupação das sessões entre duas datas (vendidos, pendentes, entradas feitas). */
 export async function sessionOccupancy(from: string, to: string) {
-  await requireStaff();
+  await requirePerm("bilheteira.sessoes", "bilheteira.vendas");
   const db = getDb();
   const rows = await db
     .select({
@@ -124,7 +124,7 @@ export async function sessionOccupancy(from: string, to: string) {
 export type OrderFilters = { q?: string; status?: string; visit?: string; page?: number };
 
 export async function listOrders(f: OrderFilters, pageSize = 50) {
-  await requireStaff();
+  await requirePerm("bilheteira.encomendas");
   const db = getDb();
   const conds: SQL[] = [];
   const q = f.q?.trim();
@@ -149,7 +149,7 @@ export async function listOrders(f: OrderFilters, pageSize = 50) {
 }
 
 export async function orderDetail(id: string) {
-  await requireStaff();
+  await requirePerm("bilheteira.encomendas");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = getDb();
   const [o] = await db.select().from(orders).where(eq(orders.id, id));
@@ -165,7 +165,7 @@ export async function orderDetail(id: string) {
 
 /** Todas as encomendas pagas/reembolsadas num período de visita (exportação CSV). */
 export async function ordersForExport(from: string, to: string) {
-  await requireStaff();
+  await requirePerm("bilheteira.encomendas");
   const db = getDb();
   return db
     .select()
@@ -176,7 +176,7 @@ export async function ordersForExport(from: string, to: string) {
 
 /** Atividade do Museu num período (página Estatísticas): encomendas, entradas e visitas escolares. */
 export async function activityStats(p: Period) {
-  await requireStaff();
+  await requirePerm("estatisticas");
   const db = getDb();
   const lisbon = (c: AnyPgColumn) => sql`(${c} at time zone 'Europe/Lisbon')::date`;
   const inPeriod = (c: AnyPgColumn) => and(gte(lisbon(c), p.from), lte(lisbon(c), p.to));

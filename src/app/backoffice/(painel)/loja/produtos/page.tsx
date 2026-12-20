@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { categoryTree, listProducts } from "@/lib/backoffice/shop-queries";
 import { eur } from "@/lib/backoffice/format";
 import { LOW_STOCK, saleActive } from "@/lib/shop/catalog";
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export default async function ProdutosPage({ searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const sp = await searchParams;
   const [tree, rows] = await Promise.all([
     categoryTree(),

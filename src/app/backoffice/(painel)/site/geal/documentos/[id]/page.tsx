@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { gealDocuments } from "@/lib/db/schema";
 import { deleteDocument } from "@/lib/backoffice/geal-actions";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 export const metadata = { title: "GEAL · Documento" };
 
 export default async function DocumentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string }> }) {
-  await requireAdmin();
+  await requirePerm("site.geal");
   const { id } = await params;
   const { ok } = await searchParams;
   const db = getDb();

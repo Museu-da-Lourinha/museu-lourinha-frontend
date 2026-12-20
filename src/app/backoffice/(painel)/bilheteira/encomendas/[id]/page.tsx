@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { orderDetail } from "@/lib/backoffice/queries";
 import { METHOD, STATUS, dateLong, dateTime, eur } from "@/lib/backoffice/format";
 import { issueInvoice, markInvoiced, refundOrder, resendTicketEmail, resolveAttention, undoCheckIn } from "@/lib/backoffice/actions";
@@ -21,7 +21,7 @@ const ACTION: Record<string, string> = {
 };
 
 export default async function EncomendaPage({ params }: { params: Promise<{ id: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("bilheteira.encomendas");
   /** Entradas anteriores a isto só a administração pode anular (ver undoCheckIn). */
   const undoLimit = new Date(new Date().getTime() - 15 * 60_000);
   const { id } = await params;
@@ -48,7 +48,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
       {o.needsAttention && (
         <div className="bo-msg warn" style={{ marginBottom: 20 }}>
           Paga depois de expirar, quando a sessão já estava cheia. Confirme se há lugar ou reembolse.
-          {staff.isAdmin && (
+          {staff.can("extra.problemas") && (
             <form action={resolveAttention.bind(null, o.id)} style={{ display: "inline", marginLeft: 10 }}>
               <button className="bo-btn-sm" type="submit">
                 Há lugar, resolver
@@ -123,8 +123,8 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
                     {t.status === "used" && ` · entrou ${dateTime(t.usedAt)}`}
                   </div>
                 </span>
-                {t.status === "used" && !staff.isAdmin && t.usedAt && t.usedAt < undoLimit ? (
-                  <span className="bo-badge mute" title="Passados 15 minutos, só a administração pode anular uma entrada">
+                {t.status === "used" && !staff.can("extra.checkin") && t.usedAt && t.usedAt < undoLimit ? (
+                  <span className="bo-badge mute" title="Passados 15 minutos, só quem tem a permissão para anular check-ins antigos o pode fazer">
                     Entrou
                   </span>
                 ) : t.status === "used" ? (
@@ -199,7 +199,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
               <p className="bo-muted">
                 Venda na receção: as devoluções fazem-se na <Link href={`/backoffice/caixa/vendas/${o.posSaleId}`}>venda</Link>.
               </p>
-            ) : staff.isAdmin && o.status === "paid" && (
+            ) : staff.can("extra.reembolsos") && o.status === "paid" && (
               <details>
                 <summary className="bo-btn-sm bad" style={{ display: "inline-block", cursor: "pointer" }}>
                   Anular e reembolsar…
@@ -224,7 +224,7 @@ export default async function EncomendaPage({ params }: { params: Promise<{ id: 
         </div>
       )}
 
-      <CreditNotes back={`/backoffice/bilheteira/encomendas/${o.id}`} isAdmin={staff.isAdmin} notes={notes} vendus={vendus} />
+      <CreditNotes back={`/backoffice/bilheteira/encomendas/${o.id}`} isAdmin={staff.can("extra.reembolsos")} notes={notes} vendus={vendus} />
 
       <div className="bo-section" style={{ marginTop: 20 }}>
         <h2 className="bo-h2">Histórico</h2>

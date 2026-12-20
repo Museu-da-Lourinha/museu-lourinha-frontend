@@ -1,5 +1,5 @@
 import { asc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { shopShippingRates, shopShippingZones } from "@/lib/db/schema";
 import { countryOptions } from "@/lib/shop/countries";
@@ -11,7 +11,7 @@ import { ZoneForm } from "@/components/backoffice/loja/ZoneForm";
 export const metadata = { title: "Loja · Envios" };
 
 export default async function EnviosPage() {
-  await requireAdmin();
+  await requirePerm("loja.envios");
   const db = getDb();
   const [zones, rates] = await Promise.all([
     db.select().from(shopShippingZones).orderBy(asc(shopShippingZones.sort)),

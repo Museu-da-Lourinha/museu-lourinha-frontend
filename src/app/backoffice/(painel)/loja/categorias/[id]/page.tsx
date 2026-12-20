@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { categoryTree } from "@/lib/backoffice/shop-queries";
 import { deleteShopCategory } from "@/lib/backoffice/shop-actions";
 import { ShopCategoryForm } from "@/components/backoffice/loja/ShopCategoryForm";
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export default async function CategoriaPage({ params, searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("loja.categorias");
   const { id } = await params;
   const { em, ok } = await searchParams;
   const tree = await categoryTree();

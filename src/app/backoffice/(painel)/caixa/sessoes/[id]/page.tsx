@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import {
   tillById,
   tillMovementsOf,
@@ -36,7 +36,7 @@ type Props = {
 
 /** Caixa aberta: resumo, movimentos e fecho. Caixa fechada: relatório (imprimível). */
 export default async function SessaoCaixaPage({ params, searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("caixa.sessoes");
   const { id } = await params;
   const { fechada } = await searchParams;
   const s = await tillById(id);

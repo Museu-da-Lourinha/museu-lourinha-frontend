@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { shopOrders } from "@/lib/db/schema";
 import { METHOD, STATUS, dateTime, eur } from "@/lib/backoffice/format";
@@ -13,7 +13,7 @@ const PAGE = 50;
 type Props = { searchParams: Promise<{ q?: string; estado?: string; prep?: string; p?: string }> };
 
 export default async function LojaEncomendasPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("loja.encomendas");
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p) || 1);
   const where: SQL[] = [];

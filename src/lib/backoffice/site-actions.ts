@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, siteHighlights } from "@/lib/db/schema";
 import type { FormState } from "./catalog-actions";
@@ -16,7 +16,7 @@ const orNull = (v: string) => v || null;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function saveHighlight(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.destaques");
   const titlePt = str(f, "titlePt");
   if (!titlePt) return { error: "O título em português é obrigatório." };
   const startsOn = str(f, "startsOn");
@@ -55,7 +55,7 @@ export async function saveHighlight(id: string | null, _: FormState, f: FormData
 }
 
 export async function deleteHighlight(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.destaques");
   await getDb().delete(siteHighlights).where(eq(siteHighlights.id, id));
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "highlight-delete", details: { id } });
   revalidatePath("/backoffice/site/destaques");

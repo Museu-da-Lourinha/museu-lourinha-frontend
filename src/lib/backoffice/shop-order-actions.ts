@@ -2,7 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { requireAdmin, requireStaff, type Staff } from "@/lib/auth/session";
+import { type Staff, requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, shopOrders, shopShippingRates, shopShippingZones } from "@/lib/db/schema";
 import { invoiceShopOrder } from "@/lib/shop/invoice.server";
@@ -26,7 +26,7 @@ export type FulfillmentStep = "preparado" | "enviado" | "entregue" | "novo";
 
 /** Avança (ou recua) a preparação de uma encomenda paga. "enviado" pode levar o código dos CTT. */
 export async function setShopFulfillment(orderId: string, step: FulfillmentStep, form?: FormData) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("loja.encomendas");
   const tracking = String(form?.get("tracking") ?? "").trim().slice(0, 60) || null;
   const now = new Date();
   const [o] = await getDb()
@@ -45,7 +45,7 @@ export async function setShopFulfillment(orderId: string, step: FulfillmentStep,
 }
 
 export async function saveShopStaffNote(orderId: string, form: FormData) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("loja.encomendas");
   const note = String(form.get("note") ?? "").trim().slice(0, 1000) || null;
   const [o] = await getDb().update(shopOrders).set({ staffNote: note }).where(eq(shopOrders.id, orderId)).returning({ number: shopOrders.number });
   if (o) await audit(staff, "loja-nota", orderId, { number: o.number });
@@ -53,28 +53,28 @@ export async function saveShopStaffNote(orderId: string, form: FormData) {
 }
 
 export async function retryShopInvoice(orderId: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.problemas");
   const result = await invoiceShopOrder(orderId);
   await audit(staff, "loja-fatura", orderId, { result });
   back(orderId);
 }
 
 export async function resendShopEmail(orderId: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.problemas");
   const ok = await sendShopEmails(orderId, { force: true });
   await audit(staff, "loja-email", orderId, { ok });
   back(orderId);
 }
 
 export async function resolveShopAttention(orderId: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.problemas");
   await getDb().update(shopOrders).set({ needsAttention: false }).where(eq(shopOrders.id, orderId));
   await audit(staff, "loja-alerta-resolvido", orderId);
   back(orderId);
 }
 
 export async function cancelShopOrder(orderId: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("extra.reembolsos");
   const ok = await cancelPendingShopOrder(orderId);
   await audit(staff, "loja-anulada", orderId, { ok });
   back(orderId);
@@ -89,7 +89,7 @@ export type ZoneFormState = { error?: string; ok?: string };
  * Escalões: campos rate_kg_N / rate_eur_N ("até X kg" custa Y €).
  */
 export async function saveShippingZone(zoneId: string, _: ZoneFormState, form: FormData): Promise<ZoneFormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("loja.envios");
   const db = getDb();
   const [zone] = await db.select().from(shopShippingZones).where(eq(shopShippingZones.id, zoneId));
   if (!zone) return { error: "Zona não encontrada." };

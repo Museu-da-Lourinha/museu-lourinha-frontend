@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { imageFromForm } from "./image-field";
 import { getDb } from "@/lib/db";
 import { auditLog, closures, orderLines, products, ticketTypes } from "@/lib/db/schema";
@@ -57,7 +57,7 @@ const slugify = (s: string) =>
 const intOrNull = (v: string) => (v === "" ? null : Number.isInteger(Number(v)) && Number(v) >= 0 ? Number(v) : NaN);
 
 export async function saveProduct(slug: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("bilheteira.catalogo");
   const namePt = str(f, "namePt");
   if (!namePt) return { error: "O nome em português é obrigatório." };
   const sessions = parseSessions(str(f, "sessions"));
@@ -112,7 +112,7 @@ export async function saveProduct(slug: string | null, _: FormState, f: FormData
 }
 
 export async function saveTicket(productSlug: string, id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("bilheteira.catalogo");
   const namePt = str(f, "namePt");
   const price = Number(str(f, "price").replace(",", "."));
   const minQty = Number(str(f, "minQty") || 1);
@@ -160,7 +160,7 @@ export async function saveTicket(productSlug: string, id: string | null, _: Form
 
 /** Apaga um tipo de bilhete sem vendas; com vendas só se pode desativar. */
 export async function deleteTicket(productSlug: string, id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("bilheteira.catalogo");
   const db = getDb();
   const [{ n }] = await db.select({ n: count() }).from(orderLines).where(eq(orderLines.ticketTypeId, id));
   if (n > 0) {
@@ -175,7 +175,7 @@ export async function deleteTicket(productSlug: string, id: string) {
 }
 
 export async function addClosure(_: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("bilheteira.fechos");
   const from = str(f, "from");
   const to = str(f, "to") || from;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from) return { error: "Datas inválidas." };
@@ -195,7 +195,7 @@ export async function addClosure(_: FormState, f: FormData): Promise<FormState> 
 }
 
 export async function deleteClosure(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("bilheteira.fechos");
   await getDb().delete(closures).where(eq(closures.id, id));
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "closure-delete", details: { id } });
   revalidatePath("/backoffice/bilheteira/fechos");

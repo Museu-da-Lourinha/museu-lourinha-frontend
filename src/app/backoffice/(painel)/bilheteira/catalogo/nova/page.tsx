@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { ProductForm } from "@/components/backoffice/ProductForm";
 
 export const metadata = { title: "Nova visita" };
 
 export default async function NovaVisitaPage() {
-  await requireAdmin();
+  await requirePerm("bilheteira.catalogo");
   return (
     <>
       <p className="bo-muted">

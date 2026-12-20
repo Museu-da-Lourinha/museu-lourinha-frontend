@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { posInvoicingEnabled, posSaleDetail } from "@/lib/caixa/sales.server";
 import { retryPosInvoice } from "@/lib/caixa/actions";
 import { creditNotesFor } from "@/lib/caixa/refunds.server";
@@ -17,7 +17,7 @@ const METHOD_LABEL: Record<string, string> = { numerario: "Numerário", cartao: 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ nova?: string }> };
 
 export default async function VendaCaixaPage({ params, searchParams }: Props) {
-  const staff = await requireStaff();
+  const staff = await requirePerm("caixa.vendas");
   const { id } = await params;
   const { nova } = await searchParams;
   const d = await posSaleDetail(id);
@@ -135,9 +135,9 @@ export default async function VendaCaixaPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <CreditNotes back={`/backoffice/caixa/vendas/${s.id}`} isAdmin={staff.isAdmin} notes={notes} vendus={vendus} />
+      <CreditNotes back={`/backoffice/caixa/vendas/${s.id}`} isAdmin={staff.can("extra.reembolsos")} notes={notes} vendus={vendus} />
 
-      {staff.isAdmin && refundable.length > 0 && (
+      {staff.can("extra.reembolsos") && refundable.length > 0 && (
         <div className="bo-section">
           <details>
             <summary className="bo-btn-sm bad" style={{ display: "inline-block", cursor: "pointer" }}>

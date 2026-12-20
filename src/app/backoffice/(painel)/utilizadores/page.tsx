@@ -11,23 +11,28 @@ import { CreateUserForm } from "@/components/backoffice/CreateUserForm";
 export const metadata = { title: "Utilizadores" };
 
 /** Contas do backoffice (só administração). */
-export default async function UtilizadoresPage({ searchParams }: { searchParams: Promise<{ link?: string; temp?: string }> }) {
+export default async function UtilizadoresPage({ searchParams }: { searchParams: Promise<{ link?: string; temp?: string; acessos?: string }> }) {
   const me = await requireAdmin();
-  const { link: linkSentTo, temp } = await searchParams;
+  const { link: linkSentTo, temp, acessos } = await searchParams;
   const users = await getDb().select().from(user).orderBy(desc(user.createdAt));
 
   return (
     <>
       <h1 className="bo-h1">Utilizadores</h1>
       <p className="bo-sub">
-        <strong>Receção</strong>: check-in, encomendas, fatura e reenvio de emails. <strong>Administração</strong>: tudo, incluindo
-        reembolsos e contas.{" "}
+        <strong>Acesso por áreas</strong>: só as partes do menu escolhidas em &quot;Escolher acessos&quot;. <strong>Administração</strong>:
+        acesso total, incluindo as contas.{" "}
         {me.realRole === "developer" && (
           <>
-            <strong>Desenvolvimento</strong>: o mesmo que a Administração, e pode ver o backoffice como os outros papéis.
+            <strong>Desenvolvimento</strong>: o mesmo que a Administração, e pode ver o backoffice como outra pessoa.
           </>
         )}
       </p>
+      {acessos && (
+        <p className="bo-msg ok" role="status">
+          Acessos de {acessos} guardados.
+        </p>
+      )}
       {linkSentTo && (
         <p className="bo-msg ok" role="status">
           Link enviado para {linkSentTo} (válido 24 horas).
@@ -68,7 +73,18 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
                     {self && <span className="bo-muted"> (eu)</span>}
                     <span className="bo-users-email">{u.email}</span>
                   </td>
-                  <td>{ROLE_LABEL[role]}</td>
+                  <td>
+                    {role === "user" ? (
+                      <>
+                        Acesso por áreas
+                        <span className="bo-users-email">
+                          {u.permissions.length === 0 ? "Nenhuma área ainda" : u.permissions.length === 1 ? "1 permissão" : `${u.permissions.length} permissões`}
+                        </span>
+                      </>
+                    ) : (
+                      ROLE_LABEL[role]
+                    )}
+                  </td>
                   <td>
                     <span className={`bo-badge ${u.banned ? "bad" : "ok"}`}>{u.banned ? "Bloqueada" : "Ativa"}</span>
                   </td>
@@ -90,10 +106,15 @@ export default async function UtilizadoresPage({ searchParams }: { searchParams:
                             Definir password temporária
                           </Link>
                         )}
+                        {role === "user" && (
+                          <Link href={`/backoffice/utilizadores/${u.id}/acessos`} role="menuitem">
+                            Escolher acessos
+                          </Link>
+                        )}
                         {otherRoles.map((r) => (
                           <form action={setStaffRole.bind(null, u.id, r)} key={r}>
                             <button role="menuitem" type="submit">
-                              Passar a {ROLE_LABEL[r].toLowerCase()}
+                              {r === "user" ? "Passar a acesso por áreas" : r === "admin" ? "Dar acesso total (Administração)" : "Passar a Desenvolvimento"}
                             </button>
                           </form>
                         ))}

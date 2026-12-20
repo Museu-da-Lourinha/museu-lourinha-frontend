@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { syncStockIfStale } from "@/lib/shop/vendus-stock.server";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { posInvoicingEnabled, posShopOptions, posTicketOptions } from "@/lib/caixa/sales.server";
 import { openTill } from "@/lib/caixa/till.server";
 import { dateTime } from "@/lib/backoffice/format";
@@ -11,7 +11,7 @@ export const metadata = { title: "Caixa" };
 export const dynamic = "force-dynamic";
 
 export default async function CaixaPage() {
-  await requireStaff();
+  await requirePerm("caixa.vender");
   const till = await openTill();
   if (!till)
     return (

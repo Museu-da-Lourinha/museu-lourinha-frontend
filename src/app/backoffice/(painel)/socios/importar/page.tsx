@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { IMPORT_COLUMNS } from "@/lib/socios/import";
 import { ImportForm } from "@/components/backoffice/socios/ImportForm";
 
@@ -6,7 +6,7 @@ export const metadata = { title: "Importar sócios" };
 
 /** Importar a lista de sócios que o Museu já tem (CSV exportado do Excel). */
 export default async function ImportarSociosPage() {
-  await requireAdmin();
+  await requirePerm("socios.importar");
   return (
     <>
       <h1 className="bo-h1">Importar lista de sócios</h1>

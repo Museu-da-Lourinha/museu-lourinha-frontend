@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 
 /** Exportação CSV (Excel PT: separador ";" e BOM UTF-8) das encomendas pagas/reembolsadas por data de visita. */
 export async function GET(req: Request) {
-  if (!(await currentStaff())) return new Response("unauthorized", { status: 401 });
+  const staff = await currentStaff();
+  if (!staff) return new Response("unauthorized", { status: 401 });
+  if (!["bilheteira.encomendas"].some((p) => staff.can(p))) return new Response("forbidden", { status: 403 });
   const sp = new URL(req.url).searchParams;
   const ok = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
   const today = lisbonToday().date;

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { categoryTree, getProductFull } from "@/lib/backoffice/shop-queries";
 import {
   deleteShopImage,
@@ -44,7 +44,7 @@ type Props = {
 };
 
 export default async function ProdutoPage({ params, searchParams }: Props) {
-  await requireAdmin();
+  await requirePerm("loja.produtos");
   const { id } = await params;
   const { ok, copia } = await searchParams;
   const tree = await categoryTree();

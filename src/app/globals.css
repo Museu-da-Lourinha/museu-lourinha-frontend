@@ -1023,27 +1023,62 @@
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.7);
   }
-  .bo-viewas div {
-    display: flex;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
+  .bo-viewas .bo-select {
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink);
+    font-size: 14px;
   }
-  .bo-viewas button {
-    flex: 1;
-    padding: 5px 4px;
+  .bo-viewas[aria-busy="true"] .bo-select {
+    opacity: 0.6;
+  }
+  .bo-perms-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .bo-perms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .bo-perms-group {
+    margin: 0;
+    padding: 12px 14px 14px;
+    border: 0;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bo-perms-group legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 4px;
     font-family: var(--display);
     font-weight: 700;
-    font-size: 12px;
-    color: #fff;
-  }
-  .bo-viewas button + button {
-    border-left: 1.5px solid rgba(255, 255, 255, 0.4);
-  }
-  .bo-viewas button[aria-pressed="true"] {
-    background: var(--lima);
     color: var(--azulao);
   }
-  .bo-viewas button:disabled {
-    opacity: 0.6;
+  .bo-perms-group label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .bo-perms-group input[type="checkbox"] {
+    margin-top: 4px;
+    accent-color: var(--azulao);
+  }
+  .bo-perms-extra {
+    margin-bottom: 20px;
+  }
+  .bo-perms-extra small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
   }
   .bo-viewas-banner {
     display: flex;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { asc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { museumStaff } from "@/lib/db/schema";
 import { reorderStaff } from "@/lib/backoffice/staff-actions";
@@ -11,7 +11,7 @@ import { EditLink } from "@/components/backoffice/EditLink";
 export const metadata = { title: "Colaboradores do Museu" };
 
 export default async function ColaboradoresPage() {
-  await requireAdmin();
+  await requirePerm("site.colaboradores");
   const list = await getDb().select().from(museumStaff).orderBy(asc(museumStaff.sort), asc(museumStaff.name));
   return (
     <>

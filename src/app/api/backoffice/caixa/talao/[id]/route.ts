@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic";
  * impressão do browser: escolher a impressora de talões (80 mm). ?via=2 imprime a 2.ª via.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await currentStaff())) return new Response("unauthorized", { status: 401 });
+  const staff = await currentStaff();
+  if (!staff) return new Response("unauthorized", { status: 401 });
+  if (!["caixa.vendas", "caixa.vender"].some((p) => staff.can(p))) return new Response("forbidden", { status: 403 });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("not found", { status: 404 });
   const cfg = vendusConfig();

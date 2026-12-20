@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { researchProjects } from "@/lib/db/schema";
 import { PROJECT_ORDER } from "@/lib/site/research";
@@ -15,7 +15,7 @@ const GROUPS = [
 ] as const;
 
 export default async function ProjetosPage() {
-  await requireAdmin();
+  await requirePerm("site.projetos");
   const all = await getDb().select().from(researchProjects).orderBy(...PROJECT_ORDER);
   return (
     <>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { siteHighlights } from "@/lib/db/schema";
 import { activeHighlight } from "@/lib/site/highlights";
@@ -10,7 +10,7 @@ import { EditLink } from "@/components/backoffice/EditLink";
 export const metadata = { title: "Destaques" };
 
 export default async function DestaquesPage() {
-  await requireAdmin();
+  await requirePerm("site.destaques");
   const [list, active] = await Promise.all([
     getDb().select().from(siteHighlights).orderBy(desc(siteHighlights.updatedAt)),
     activeHighlight("pt"),

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, desc, eq, gte, ilike, lt, ne, or, type SQL } from "drizzle-orm";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { schoolPrebookings, schoolVisits, type SchoolPrebooking, type SchoolVisit } from "@/lib/db/schema";
 import { dateLong, dateTime } from "@/lib/backoffice/format";
@@ -32,7 +32,7 @@ type Row = { kind: "visit"; v: SchoolVisit } | { kind: "pre"; p: SchoolPrebookin
  * depois a linha passa a ser o pedido, que fica ligado à pré-reserva).
  */
 export default async function VisitasEscolaresPage({ searchParams }: Props) {
-  await requireStaff();
+  await requirePerm("visitas");
   const sp = await searchParams;
   const tab = TABS.some(([k]) => k === sp.ver) ? sp.ver! : "pendentes";
   const q = (sp.q ?? "").trim();

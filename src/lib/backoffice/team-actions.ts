@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/session";
+import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { auditLog, teamMembers } from "@/lib/db/schema";
 import { UploadError, uploadImage } from "@/lib/media/storage";
@@ -24,7 +24,7 @@ function refreshSite() {
 }
 
 export async function saveTeamMember(id: string | null, _: FormState, f: FormData): Promise<FormState> {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.equipa");
   const namePt = str(f, "namePt");
   const rolePt = str(f, "rolePt");
   if (!namePt || !rolePt) return { error: "Nome e função (PT) são obrigatórios." };
@@ -69,7 +69,7 @@ export async function saveTeamMember(id: string | null, _: FormState, f: FormDat
 }
 
 export async function deleteTeamMember(id: string) {
-  const staff = await requireAdmin();
+  const staff = await requirePerm("site.equipa");
   const [m] = await getDb().delete(teamMembers).where(eq(teamMembers.id, id)).returning({ name: teamMembers.namePt });
   await getDb().insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "team-delete", details: { id, name: m?.name } });
   refreshSite();
@@ -78,7 +78,7 @@ export async function deleteTeamMember(id: string) {
 
 /** Nova ordem (arrastar no backoffice). */
 export async function reorderTeam(ids: string[]) {
-  await requireAdmin();
+  await requirePerm("site.equipa");
   const all = await getDb().select({ id: teamMembers.id }).from(teamMembers);
   const r = await saveOrder(ids, all.map((x) => x.id), (t, id, sort) => t.update(teamMembers).set({ sort }).where(eq(teamMembers.id, id)));
   if (!r.error) refreshSite();
