@@ -3,11 +3,10 @@ import { notFound } from "next/navigation";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { auditLog, prebookingNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { dateTime } from "@/lib/backoffice/format";
 import { STATUS_LABEL, visitRows } from "@/lib/school-visits";
 import { deleteSchoolVisit, setSchoolVisitPaid } from "@/lib/backoffice/school-visit-actions";
-import { PrebookingNotes } from "@/components/backoffice/PrebookingNotes";
 import { SchoolVisitForm } from "@/components/backoffice/SchoolVisitForm";
 import { ConfirmButton } from "@/components/backoffice/ConfirmButton";
 import { SchoolVisitConfirmDialog } from "@/components/backoffice/SchoolVisitConfirmDialog";
@@ -29,11 +28,8 @@ export default async function SchoolVisitPage({ params }: Props) {
     .where(and(eq(auditLog.action, "school-visit-confirmation-sent"), sql`${auditLog.details}->>'id' = ${v.id}`))
     .orderBy(desc(auditLog.createdAt))
     .limit(1);
-  // Pré-reserva que deu origem a este pedido (se houver), com as notas internas.
+  // Pré-reserva que deu origem a este pedido (se houver).
   const [pre] = await getDb().select().from(schoolPrebookings).where(eq(schoolPrebookings.visitId, v.id)).limit(1);
-  const notes = pre
-    ? await getDb().select().from(prebookingNotes).where(eq(prebookingNotes.prebookingId, pre.id)).orderBy(desc(prebookingNotes.createdAt))
-    : [];
   const draft = confirmationDraft(v, staff.name);
   const sentBy = (sent?.details as { by?: string } | null)?.by;
   const canConfirm = v.status === "pendente" || v.status === "confirmada";
@@ -116,14 +112,9 @@ export default async function SchoolVisitPage({ params }: Props) {
       </div>
 
       {pre && (
-        <section className="bo-section" style={{ maxWidth: 760 }}>
-          <h2 className="bo-h2">Notas da pré-reserva</h2>
-          <p className="bo-muted" style={{ marginBottom: 12 }}>
-            Este pedido veio de uma <Link href={`/backoffice/visitas-escolares/pre-reservas/${pre.id}`}>pré-reserva</Link> feita a{" "}
-            {dateTime(pre.createdAt)}.
-          </p>
-          <PrebookingNotes id={pre.id} notes={notes.map((n) => ({ id: n.id, body: n.body, author: n.authorName, when: dateTime(n.createdAt) }))} />
-        </section>
+        <p className="bo-muted" style={{ maxWidth: 760 }}>
+          Este pedido veio de uma <Link href={`/backoffice/visitas-escolares/pre-reservas/${pre.id}`}>pré-reserva</Link> feita a {dateTime(pre.createdAt)}.
+        </p>
       )}
 
       {staff.can("extra.apagar") && (

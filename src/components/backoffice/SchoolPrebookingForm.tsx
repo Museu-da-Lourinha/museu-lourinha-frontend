@@ -10,7 +10,7 @@ import { Select } from "@/components/backoffice/Select";
  * - Escola: nome da escola, email, telefone, nº de alunos, data e atividade. Ao guardar, a escola recebe
  *   um email com o link para o formulário já preenchido.
  * - Grupo (ex.: amigos): só email, telefone e nº de pessoas; não segue email.
- * Nos dois casos pode levar logo uma nota interna.
+ * Nos dois casos pode levar notas internas (passam para o pedido quando a escola envia o formulário).
  * Usado no painel lateral do calendário (a data vem do dia escolhido).
  */
 export function SchoolPrebookingForm({
@@ -93,7 +93,7 @@ export function SchoolPrebookingForm({
         </>
       )}
       <label>
-        Nota interna (opcional)
+        Notas internas (opcional)
         <textarea maxLength={2000} name="note" rows={3} />
       </label>
       {state.error && (

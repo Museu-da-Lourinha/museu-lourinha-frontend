@@ -102,8 +102,13 @@ export async function createSchoolVisit(input: SchoolVisitInput, ip: string | nu
       .update(schoolPrebookings)
       .set({ status: "preenchida", visitId: row.id, filledAt: new Date() })
       .where(and(eq(schoolPrebookings.token, input.pre), eq(schoolPrebookings.status, "enviada")))
-      .returning({ id: schoolPrebookings.id });
+      .returning({ id: schoolPrebookings.id, notes: schoolPrebookings.notes });
     fromPrebooking = done.length > 0;
+    // As notas internas da pré-reserva passam para o pedido (o mesmo campo "Notas internas").
+    if (done[0]?.notes) {
+      await db.update(schoolVisits).set({ notes: done[0].notes }).where(eq(schoolVisits.id, row.id));
+      row.notes = done[0].notes;
+    }
   }
 
   try {

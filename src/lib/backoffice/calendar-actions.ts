@@ -1,9 +1,9 @@
 "use server";
 
-import { and, count, gte, inArray, lte, ne } from "drizzle-orm";
+import { and, gte, inArray, lte, ne } from "drizzle-orm";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { prebookingNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { lowTideWindows, type LowTideWindow } from "@/lib/tides";
 import { externalCalendar, type ExternalEvent } from "@/lib/external-calendar";
 import { portugueseHolidays } from "@/lib/holidays";
@@ -11,7 +11,7 @@ import { weatherForecast, type DayWeather } from "@/lib/weather";
 
 export type CalendarItem =
   | { kind: "visit"; id: string; title: string; time: string; status: string; activity: string; students: number }
-  | { kind: "pre"; id: string; group: boolean; title: string; activity: string | null; students: number; notes: number }
+  | { kind: "pre"; id: string; group: boolean; title: string; activity: string | null; students: number; notes: string | null }
   | { kind: "ext"; id: string; title: string; time: string | null; location: string | null }
   | { kind: "holiday"; id: string; title: string };
 
@@ -60,17 +60,6 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
     weatherForecast(),
   ]);
 
-  // Nº de notas de cada pré-reserva do mês.
-  const noteCount = new Map<string, number>();
-  if (pres.length) {
-    const rows = await db
-      .select({ id: prebookingNotes.prebookingId, n: count() })
-      .from(prebookingNotes)
-      .where(inArray(prebookingNotes.prebookingId, pres.map((p) => p.id)))
-      .groupBy(prebookingNotes.prebookingId);
-    for (const r of rows) noteCount.set(r.id, Number(r.n));
-  }
-
   const days: CalendarDay[] = [];
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
@@ -91,7 +80,7 @@ export async function loadCalendarMonth(month: string): Promise<CalendarMonth> {
           title: p.kind === "grupo" ? `Grupo · ${p.email}` : (p.schoolName ?? p.email),
           activity: p.activity,
           students: p.students,
-          notes: noteCount.get(p.id) ?? 0,
+          notes: p.notes,
         })),
     ];
     // Feriados primeiro, depois por hora; sem hora (dia inteiro, pré-reservas) no fim.

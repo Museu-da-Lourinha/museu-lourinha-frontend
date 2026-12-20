@@ -92,8 +92,6 @@ export default async function EstatisticasPage({ searchParams }: Props) {
     country,
     referrer,
     device,
-    browser,
-    os,
     utm,
     sales,
     activity,
@@ -105,8 +103,6 @@ export default async function EstatisticasPage({ searchParams }: Props) {
     visitsBy("country", site, 12),
     visitsBy("referrerHostname", site, 12),
     visitsBy("deviceType", site, 5),
-    visitsBy("browserName", site, 8),
-    visitsBy("osName", site, 8),
     visitsBy("utmCampaign", site, 10),
     salesStats(period),
     activityStats(period),
@@ -260,20 +256,6 @@ export default async function EstatisticasPage({ searchParams }: Props) {
               head="Tipo"
               res={device}
               label={(k) => DEVICE[k] ?? (k || "Desconhecido")}
-            />
-          </div>
-          <div className="bo-grid2 bo-gap">
-            <Ranking
-              title="Browser"
-              head="Browser"
-              res={browser}
-              label={(k) => k || "Desconhecido"}
-            />
-            <Ranking
-              title="Sistema operativo"
-              head="Sistema"
-              res={os}
-              label={(k) => k || "Desconhecido"}
             />
           </div>
           {/* Campanhas (UTM) só existem com o add-on Web Analytics Plus da Vercel. */}

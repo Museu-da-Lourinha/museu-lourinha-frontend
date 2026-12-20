@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { auditLog, prebookingNotes, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
+import { auditLog, schoolPrebookings, schoolVisits } from "@/lib/db/schema";
 import { ACTIVITIES, SCHOOL_VISIT_STATUS, type SchoolVisitStatus } from "@/lib/school-visits";
 import { newPrebookingToken, prebookingLink, sendPrebookingEmail } from "@/lib/school-prebookings";
 import { mailConfigured } from "@/lib/bilheteira/email/send";
@@ -126,11 +126,6 @@ export async function deleteSchoolVisit(id: string) {
 
 const NOTE_MAX = 2000;
 
-/** Guarda uma nota interna numa pré-reserva (com quem e quando). */
-async function insertNote(prebookingId: string, body: string, staff: { id: string; name: string }) {
-  await getDb().insert(prebookingNotes).values({ prebookingId, body, authorId: staff.id, authorName: staff.name });
-}
-
 /**
  * Nova pré-reserva, de dois tipos ("kind"):
  * - escola: guarda os dados e envia à escola o email com o link para o formulário já preenchido;
@@ -177,10 +172,10 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
       visitDate,
       activity,
       locale,
+      notes: note || null,
       createdBy: staff.email,
     })
     .returning();
-  if (note) await insertNote(pb.id, note, staff);
   await db.insert(auditLog).values({
     userId: staff.id,
     userEmail: staff.email,
@@ -204,18 +199,17 @@ export async function createSchoolPrebooking(_: FormState, f: FormData): Promise
   return { ok: `Pré-reserva criada e email enviado para ${email}.` };
 }
 
-/** Nota interna numa pré-reserva (fica com o nome de quem a escreveu e a hora). */
-export async function addPrebookingNote(id: string, _: FormState, f: FormData): Promise<FormState> {
+/** Notas internas de uma pré-reserva (o mesmo campo que passa para o pedido de visita). */
+export async function savePrebookingNotes(id: string, f: FormData) {
   const staff = await requirePerm("visitas");
-  const body = str(f, "note");
-  if (!body) return { error: "Escreva a nota." };
-  if (body.length > NOTE_MAX) return { error: `A nota tem de ter no máximo ${NOTE_MAX} caracteres.` };
-  const [pb] = await getDb().select({ id: schoolPrebookings.id }).from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
-  if (!pb) return { error: "Pré-reserva não encontrada." };
-  await insertNote(id, body, staff);
+  const notes = str(f, "notes").slice(0, NOTE_MAX);
+  const db = getDb();
+  const [pb] = await db.select({ id: schoolPrebookings.id, notes: schoolPrebookings.notes }).from(schoolPrebookings).where(eq(schoolPrebookings.id, id));
+  if (!pb || (pb.notes ?? "") === notes) return;
+  await db.update(schoolPrebookings).set({ notes: notes || null }).where(eq(schoolPrebookings.id, id));
+  await db.insert(auditLog).values({ userId: staff.id, userEmail: staff.email, action: "school-prebooking-notes", details: { id } });
   revalidatePath(`/backoffice/visitas-escolares/pre-reservas/${id}`);
   revalidatePath("/backoffice/visitas-escolares");
-  return { ok: "Nota guardada." };
 }
 
 export async function resendSchoolPrebooking(id: string) {
