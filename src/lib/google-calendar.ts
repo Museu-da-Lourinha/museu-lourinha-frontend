@@ -61,6 +61,9 @@ const addDays = (date: string, n: number) => {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 
+/** Horas das marés ("MA 07:29h MB 14:01h"): uma por dia no calendário do Museu, não interessam ao backoffice. */
+const TIDES = /^\s*M[AB]\s*\d{1,2}\s*[:hH]\s*\d{2}/;
+
 /** Eventos entre duas datas (AAAA-MM-DD, inclusive), em hora de Lisboa. */
 export async function googleEvents(from: string, to: string): Promise<ExternalEvent[]> {
   const auth = await googleToken();
@@ -81,6 +84,7 @@ export async function googleEvents(from: string, to: string): Promise<ExternalEv
     for (const e of j.items ?? []) {
       if (e.status === "cancelled") continue;
       const subject = e.summary || "(sem título)";
+      if (TIDES.test(subject)) continue;
       const location = e.location || null;
       if (e.start.date) {
         // Dia inteiro: aparece em todos os dias (o fim é exclusivo).
