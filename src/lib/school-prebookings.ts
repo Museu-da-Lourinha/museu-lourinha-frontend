@@ -103,7 +103,7 @@ export async function sendPrebookingEmail(pb: SchoolPrebooking) {
   <tr><td style="${font}padding:8px 30px 26px;font-size:14px;line-height:1.5;color:#5d6475">${esc(t("after"))}</td></tr>
   <tr><td style="${font}background:#0f1733;color:#c9cfdc;font-size:13px;line-height:1.6;padding:22px 30px">
     ${esc(t("questions"))}<br>
-    <a href="mailto:visitasml@museulourinha.org" style="color:${lima}">visitasml@museulourinha.org</a> · <a href="tel:+351261414003" style="color:${lima}">+351 261 414 003</a>
+    <a href="mailto:visitasml@gmail.com" style="color:${lima}">visitasml@gmail.com</a> · <a href="tel:+351261414003" style="color:${lima}">+351 261 414 003</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 
@@ -120,9 +120,9 @@ export async function sendPrebookingEmail(pb: SchoolPrebooking) {
     "",
     t("after"),
     "",
-    `${t("questions")} visitasml@museulourinha.org · +351 261 414 003`,
+    `${t("questions")} visitasml@gmail.com · +351 261 414 003`,
   ].join("\n");
 
-  const replyTo = process.env.SCHOOL_VISITS_EMAIL || "visitasml@museulourinha.org";
+  const replyTo = process.env.SCHOOL_VISITS_EMAIL || "visitasml@gmail.com";
   await sendMail({ to: pb.email, subject: t("subject"), html, text, replyTo });
 }

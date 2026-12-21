@@ -147,7 +147,7 @@ BETTER_AUTH_SECRET=             # ≥ 32 caracteres aleatórios (sessões do bac
 BETTER_AUTH_URL=                # URL do site
 NEXT_PUBLIC_BILHETEIRA=regiondo # 'propria' quando for ao ar
 BLOB_READ_WRITE_TOKEN=          # Vercel Blob: imagens e PDFs do backoffice (os PDFs vão diretamente do browser para o Blob)
-SCHOOL_VISITS_EMAIL=            # quem recebe os pedidos de visita escolar (por omissão visitasml@museulourinha.org)
+SCHOOL_VISITS_EMAIL=            # quem recebe os pedidos de visita escolar (por omissão visitasml@gmail.com)
 ```
 
 ## Dependências novas (a aprovar)

@@ -4,7 +4,7 @@
  * caixa do calendário por uma application access policy).
  *
  * Variáveis: MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET e MS_CALENDAR_USER
- * (ex.: visitasml@museulourinha.org). Sem elas, o calendário do backoffice
+ * (ex.: visitasml@gmail.com). Sem elas, o calendário do backoffice
  * mostra só os dados do site.
  */
 

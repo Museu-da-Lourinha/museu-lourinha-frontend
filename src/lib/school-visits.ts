@@ -144,7 +144,7 @@ export function visitRows(v: SchoolVisit): [string, string][] {
 }
 
 async function notifyMuseum(v: SchoolVisit, fromPrebooking = false) {
-  const to = process.env.SCHOOL_VISITS_EMAIL || "visitasml@museulourinha.org";
+  const to = process.env.SCHOOL_VISITS_EMAIL || "visitasml@gmail.com";
   const base = process.env.SITE_URL || process.env.BETTER_AUTH_URL || "";
   const link = `${base}/backoffice/visitas-escolares/${v.id}`;
   const rows = visitRows(v);

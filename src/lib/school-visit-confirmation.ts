@@ -66,10 +66,10 @@ export async function sendConfirmationEmail(to: string, subject: string, body: s
   <tr><td style="padding:30px 30px 14px">${paras}</td></tr>
   <tr><td style="${font}background:#0f1733;color:#c9cfdc;font-size:13px;line-height:1.6;padding:22px 30px">
     ${questions}<br>
-    <a href="mailto:visitasml@museulourinha.org" style="color:${lima}">visitasml@museulourinha.org</a> · <a href="tel:+351261414003" style="color:${lima}">+351 261 414 003</a>
+    <a href="mailto:visitasml@gmail.com" style="color:${lima}">visitasml@gmail.com</a> · <a href="tel:+351261414003" style="color:${lima}">+351 261 414 003</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 
-  const replyTo = process.env.SCHOOL_VISITS_EMAIL || "visitasml@museulourinha.org";
+  const replyTo = process.env.SCHOOL_VISITS_EMAIL || "visitasml@gmail.com";
   await sendMail({ to, subject, html, text: body, replyTo });
 }
