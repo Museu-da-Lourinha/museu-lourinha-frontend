@@ -10,7 +10,6 @@ const PARTNERS = [
   { key: "cml", src: "/img/parceiros/cml.png" },
   { key: "jfl", src: "/img/parceiros/jfl.png" },
   { key: "bombeiros", src: "/img/parceiros/bombeiros.png" },
-  { key: "gao", src: "/img/parceiros/gao.jpg" },
   { key: "louricoop", src: "/img/parceiros/louricoop.jpg" },
   { key: "oesteSafe", src: "/img/parceiros/oeste-safe.png" },
   { key: "hvl", src: "/img/parceiros/hvl.png" },
@@ -19,6 +18,7 @@ const PARTNERS = [
 const PATRONS = [
   { key: "caixaAgricola", src: "/img/patronos/caixa-agricola.png" },
   { key: "valouro", src: "/img/patronos/valouro.png" },
+  { key: "gao", src: "/img/patronos/gao.jpg" },
 ];
 
 
